@@ -25,7 +25,8 @@ export async function seed({ places = true } = {}) {
   if (!places) return;
   const { places: items } = JSON.parse(fs.readFileSync(path.join(dataDir, 'places.seed.json'), 'utf8'));
   for (const p of items) {
-    await upsertPlace({ ...p, status: 'published', source: 'seed', source_ref: p.slug });
+    const osmRef = typeof p.coord_source === 'string' ? p.coord_source.match(/(node|way|relation)\/\d+/)?.[0] : undefined;
+    await upsertPlace({ ...p, status: 'published', source: 'seed', source_ref: p.slug, osm_ref: osmRef ?? null });
   }
   console.log(`✓ ${ref.categories.length} kategoriya, ${ref.regions.length} hudud, ${items.length} joy`);
 }

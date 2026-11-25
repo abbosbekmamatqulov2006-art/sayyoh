@@ -1,7 +1,7 @@
 import { formatPrice } from '../core/format.js';
 import { listCategories, listRegions, logEvent, searchPlaces } from '../core/places.js';
 import type { Lang, PlaceDto, PlaceFilters } from '../core/types.js';
-import { parseIntentRules, type Intent } from './intent.js';
+import { findCities, normalize, parseIntentRules, type Intent } from './intent.js';
 import { explainLLM, llmEnabled, parseIntentLLM } from './llm.js';
 
 export interface RecommendInput {
@@ -35,8 +35,12 @@ function relatedCategories(cats: string[]): string[] {
   return [...out];
 }
 
-function score(p: PlaceDto, intent: Intent): number {
+function score(p: PlaceDto, intent: Intent, cities: string[] = []): number {
   let s = 0;
+  if (cities.length) {
+    const hay = normalize(`${p.name} ${p.description ?? ''}`);
+    if (cities.some((c) => hay.includes(c))) s += 3;
+  }
   s += 3 * p.suitableFor.filter((x) => intent.suitableFor.includes(x as any)).length;
   s += 2 * p.tags.filter((x) => intent.tags.includes(x)).length;
   if (intent.regions.includes(p.region.slug)) s += 4;
@@ -121,6 +125,7 @@ export async function recommend(input: RecommendInput): Promise<RecommendResult>
   }
   if (!intent) intent = parseIntentRules(input.text);
 
+  const cities = findCities(input.text);
   const needLocation = Boolean(intent.nearMe && !hasPoint);
   let filters = toFilters(intent, input);
   let res = await searchPlaces(filters, lang);
@@ -145,8 +150,15 @@ export async function recommend(input: RecommendInput): Promise<RecommendResult>
     res = { items: [...res.items, ...next.items.filter((p) => !seen.has(p.id))], total: next.total };
   }
 
+  // So'rovda shahar nomi bo'lsa, o'sha shahardagi yaqin kategoriyadagi joylarni ham nomzodlarga qo'shamiz
+  if (cities.length && filters.category?.length) {
+    const wider = await searchPlaces({ ...filters, category: relatedCategories(filters.category), limit: 50 }, lang);
+    const seen = new Set(res.items.map((p) => p.id));
+    res = { ...res, items: [...res.items, ...wider.items.filter((p) => !seen.has(p.id))] };
+  }
+
   const places = res.items
-    .map((p, idx) => ({ p, s: score(p, intent!) - idx * 0.001 }))
+    .map((p, idx) => ({ p, s: score(p, intent!, cities) - idx * 0.001 }))
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)
     .map((x) => x.p);

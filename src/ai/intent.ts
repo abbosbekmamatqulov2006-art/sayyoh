@@ -94,6 +94,30 @@ function parseBudget(t: string): { maxPrice?: number; freeOnly?: boolean } {
   return {};
 }
 
+// Shahar va qishloq nomlari (o'zak). So'rovda bo'lsa, nomi yoki tavsifida shu so'z bor joylar yuqoriga chiqadi.
+const CITY_STEMS = [
+  'toshkent', 'samarqand', 'buxoro', 'xiva', 'urganch', 'nukus', "mo'ynoq", 'termiz', 'boysun', 'denov', 'shahrisabz',
+  'qarshi', 'kitob', "qo'qon", "marg'ilon", 'rishton', "farg'ona", 'andijon', 'namangan', 'jizzax', 'zomin', 'guliston',
+  'navoiy', 'nurota', 'karmana', 'chimyon', 'chorvoq', 'burchmulla', 'parkent', 'chirchiq', 'yangiobod', 'urgut',
+  'konigil', "g'ijduvon", 'vobkent', 'hazorasp', "jarqo'rg'on", 'shohimardon', 'miraki',
+];
+const CITY_ALIASES: Record<string, string> = {
+  tashkent: 'toshkent', ташкент: 'toshkent', samarkand: 'samarqand', самарканд: 'samarqand', bukhara: 'buxoro',
+  бухар: 'buxoro', khiva: 'xiva', хива: 'xiva', termez: 'termiz', термез: 'termiz', нукус: 'nukus',
+  shakhrisabz: 'shahrisabz', шахрисабз: 'shahrisabz', kokand: "qo'qon", коканд: "qo'qon", margilan: "marg'ilon",
+  маргилан: "marg'ilon", fergana: "farg'ona", фергана: "farg'ona", andijan: 'andijon', андижан: 'andijon',
+  наманган: 'namangan', zaamin: 'zomin', заамин: 'zomin', chimgan: 'chimyon', чимган: 'chimyon',
+  charvak: 'chorvoq', чарвак: 'chorvoq', karshi: 'qarshi', карши: 'qarshi', urgench: 'urganch', ургенч: 'urganch',
+};
+
+export function findCities(text: string): string[] {
+  const t = normalize(text);
+  const out = new Set<string>();
+  for (const c of CITY_STEMS) if (t.includes(c)) out.add(c);
+  for (const [alias, c] of Object.entries(CITY_ALIASES)) if (t.includes(alias)) out.add(c);
+  return [...out];
+}
+
 function uniq<T>(a: T[]): T[] {
   return [...new Set(a)];
 }

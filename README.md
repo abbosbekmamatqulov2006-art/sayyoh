@@ -23,7 +23,7 @@ joy egalari uchun ariza va moderatsiya.
 npm install
 cp .env.example .env          # DATABASE_URL, ADMIN_TOKEN, TELEGRAM_BOT_TOKEN ni to'ldiring
 npm run migrate               # jadvallarni yaratadi
-npm run seed                  # 11 kategoriya, 14 hudud, 30 ta namunaviy joy
+npm run seed                  # 11 kategoriya, 14 hudud, 115 ta joy
 npm run dev                   # API + bot: http://localhost:3000
 ```
 
@@ -84,18 +84,37 @@ Admin (`Authorization: Bearer $ADMIN_TOKEN`):
 
 ## Ma'lumot yig'ish
 
-- **OpenStreetMap:** `npm run import:osm -- --region toshkent-sh` (`--dry-run`, `--with-food`). Joylar `draft` holatida
-  tushadi, moderator ko'rib `published` qiladi. Saytda "© OpenStreetMap contributors" yozuvi turishi shart (ODbL).
-- **Joy egalari:** `/add.html` formasi yoki botdagi "➕ Joy qo'shish".
-- **Qo'lda:** admin API orqali.
-- Boshqa saytlar va Telegram kanallaridan matn yoki rasmni ruxsatsiz ko'chirmang: rasmlarga mualliflik huquqi bor.
-  Rasmlarni joy egasidan, o'zimiz olgan suratlardan yoki ochiq litsenziyali manbalardan (Wikimedia Commons) oling
-  va `place_photos.author/license` ni to'ldiring.
+**Boshlang'ich ro'yxat** (`data/places.seed.json`): barcha 14 hudud bo'yicha 115 ta asosiy joy — UNESCO va dastlabki
+ro'yxat obyektlari, viloyatlarning asosiy ziyoratgohlari, muzeylari, tabiat maskanlari. Har bir joyda `info_source`
+(ma'lumot olingan sahifa) bor. 14 tasining koordinatasi OpenStreetMap'dan olingan va tasdiqlangan (`coord_source`),
+qolganlari taxminiy, lekin hammasi viloyat chegarasi ichida ekani tekshirilgan.
+
+**OpenStreetMap importi** — bu yerda asosiy hajm keladi (parklar, mehmonxonalar, muzeylar, sharsharalar, restoranlar):
+
+```bash
+npm run import:osm -- --all --dry-run      # avval: har bir hududda nechta obyekt chiqishini ko'rish
+npm run import:osm -- --all                # barcha 14 hudud (so'rovlar orasida 10 s tanaffus)
+npm run import:osm -- --all --with-food    # restoran va kafelar ham
+npm run import:osm -- --region samarqand   # bitta hudud
+npm run import:osm -- --link-only          # faqat bog'lash qadami
+```
+
+- OSM'dan kelgan joylar `draft` holatida tushadi; moderator ko'rib `published` qiladi.
+- "Masjid", "Park" kabi umumiy nomli obyektlar o'tkazib yuboriladi; teglar va "kimlar uchun" OSM teglaridan to'ldiriladi.
+- Import oxirida **bog'lash** ishlaydi: qo'lda kiritilgan joy bir hududda, 5 km ichida va nomi o'xshash OSM obyekti
+  topilsa, koordinatasi OSM'dan olinib tasdiqlanadi, OSM dublikati arxivlanadi.
+- Saytda "© OpenStreetMap contributors" yozuvi turishi shart (ODbL).
+
+**Joy egalari:** `/add.html` formasi yoki botdagi "➕ Joy qo'shish". **Qo'lda:** admin API.
+
+Boshqa saytlar va Telegram kanallaridan matn yoki rasmni ruxsatsiz ko'chirmang: rasmlarga mualliflik huquqi bor.
+Rasmlarni joy egasidan, o'zimiz olgan suratlardan yoki ochiq litsenziyali manbalardan (Wikimedia Commons) oling
+va `place_photos.author/license` ni to'ldiring.
 
 ## Muhim eslatmalar
 
-- `data/places.seed.json` dagi 30 ta joy — namuna. Koordinatalar taxminiy (`coordinates_verified=false`, bot va saytda
-  "⚠️ Manzil hali tekshirilmagan" chiqadi). Telefon va narxlar ataylab bo'sh.
+- Seed'dagi tasdiqlanmagan koordinatalar (`coordinates_verified=false`) bot va saytda "⚠️ Manzil hali tekshirilmagan"
+  deb chiqadi. Telefon va narxlar ataylab bo'sh — faqat joy egasi yoki rasmiy manbadan olinadi.
 - Xarita plitkalari hozir `tile.openstreetmap.org` dan olinadi. Bu server katta trafik uchun mo'ljallanmagan —
   ishga tushirishdan oldin tijoriy provayderga (MapTiler, Stadia va h.k.) yoki o'z plitka serverimizga o'tish kerak.
 - Bot `long polling` rejimida ishlaydi. Serverda webhook'ga o'tkazish 2-haftaning vazifasi.

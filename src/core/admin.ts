@@ -47,6 +47,8 @@ export const placeInput = z.object({
   source: z.string().default('manual'),
   source_ref: z.string().nullish(),
   is_featured: z.boolean().default(false),
+  info_source: z.string().url().nullish(),
+  osm_ref: z.string().max(60).nullish(),
 });
 export type PlaceInput = z.input<typeof placeInput>;
 
@@ -97,6 +99,9 @@ export async function upsertPlace(input: PlaceInput): Promise<number> {
      p.price_note ?? null, p.opening_hours ?? null, p.tags.map((t) => t.toLowerCase()), p.suitable_for, p.status,
      p.coordinates_verified, p.source, p.source_ref ?? null, p.is_featured],
   );
+  if (p.info_source || p.osm_ref) {
+    await query(`UPDATE places SET info_source = $2, osm_ref = $3 WHERE id = $1`, [res.rows[0].id, p.info_source ?? null, p.osm_ref ?? null]);
+  }
   return res.rows[0].id;
 }
 

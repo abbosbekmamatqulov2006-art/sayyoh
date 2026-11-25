@@ -1,37 +1,2670 @@
 {
-  "_note": "Boshlang'ich namuna. Koordinatalar taxminiy (coordinates_verified=false) — har biri 2GIS/Yandex'da tekshirilib, admin API orqali tasdiqlanishi kerak. Telefon va narxlar ataylab bo'sh: ularni faqat rasmiy manba yoki joy egasidan olish kerak.",
-  "places": [
-    { "slug": "hazrati-imom-majmuasi", "category": "ziyoratgoh", "region": "toshkent-sh", "name_uz": "Hazrati Imom majmuasi", "name_ru": "Комплекс Хазрати Имам", "name_en": "Hazrati Imam Complex", "description_uz": "Toshkentning diniy markazi: Baroqxon madrasasi, Hazrati Imom jome masjidi va Usmon Mushafi saqlanadigan kutubxona bir joyda.", "lat": 41.3387, "lon": 69.2402, "tags": ["pilgrimage", "history", "architecture"], "suitable_for": ["family", "elderly", "solo", "couples"] },
-    { "slug": "kokaldosh-madrasasi", "category": "tarixiy", "region": "toshkent-sh", "name_uz": "Ko'kaldosh madrasasi", "name_ru": "Медресе Кукельдаш", "name_en": "Kukeldash Madrasah", "description_uz": "XVI asrda qurilgan madrasa, Chorsu bozori yonida joylashgan.", "lat": 41.3251, "lon": 69.2384, "tags": ["history", "architecture"], "suitable_for": ["family", "elderly", "solo", "couples"] },
-    { "slug": "chorsu-bozori", "category": "diqqatga-sazovor", "region": "toshkent-sh", "name_uz": "Chorsu bozori", "name_ru": "Базар Чорсу", "name_en": "Chorsu Bazaar", "description_uz": "Ko'k gumbazli an'anaviy bozor: ziravorlar, quruq mevalar, non va milliy taomlar.", "lat": 41.3266, "lon": 69.2363, "price_min": 0, "price_note": "kirish", "tags": ["food", "shopping", "culture"], "suitable_for": ["family", "friends", "solo", "couples"] },
-    { "slug": "amir-temur-xiyoboni", "category": "park", "region": "toshkent-sh", "name_uz": "Amir Temur xiyoboni", "name_ru": "Сквер Амира Темура", "name_en": "Amir Temur Square", "description_uz": "Shahar markazidagi xiyobon, Amir Temur haykali va sayr qilish uchun yo'laklar.", "lat": 41.3112, "lon": 69.2797, "price_min": 0, "tags": ["walk", "city"], "suitable_for": ["family", "kids", "couples", "friends", "solo", "elderly"] },
-    { "slug": "temuriylar-tarixi-muzeyi", "category": "muzey", "region": "toshkent-sh", "name_uz": "Temuriylar tarixi davlat muzeyi", "name_ru": "Государственный музей истории Темуридов", "name_en": "State Museum of Timurid History", "description_uz": "Amir Temur va temuriylar davriga bag'ishlangan muzey, ko'k gumbazli bino.", "lat": 41.3125, "lon": 69.2823, "tags": ["history", "museum"], "suitable_for": ["family", "elderly", "solo", "couples"] },
-    { "slug": "ozbekiston-tarixi-muzeyi", "category": "muzey", "region": "toshkent-sh", "name_uz": "O'zbekiston tarixi davlat muzeyi", "name_ru": "Государственный музей истории Узбекистана", "name_en": "State Museum of History of Uzbekistan", "description_uz": "Qadimgi davrdan bugungacha bo'lgan O'zbekiston tarixiga oid eksponatlar.", "lat": 41.3162, "lon": 69.2744, "tags": ["history", "museum"], "suitable_for": ["family", "kids", "elderly", "solo"] },
-    { "slug": "toshkent-teleminorasi", "category": "diqqatga-sazovor", "region": "toshkent-sh", "name_uz": "Toshkent teleminorasi", "name_ru": "Ташкентская телебашня", "name_en": "Tashkent TV Tower", "description_uz": "Markaziy Osiyodagi eng baland inshootlardan biri, kuzatuv maydonchasidan shahar manzarasi ko'rinadi.", "lat": 41.3454, "lon": 69.2849, "tags": ["view", "city"], "suitable_for": ["family", "kids", "couples", "friends"] },
-    { "slug": "toshkent-hayvonot-bogi", "category": "zoo", "region": "toshkent-sh", "name_uz": "Toshkent hayvonot bog'i", "name_ru": "Ташкентский зоопарк", "name_en": "Tashkent Zoo", "description_uz": "Shahardagi yirik hayvonot bog'i, bolali oilalar uchun mashhur dam olish joyi.", "lat": 41.3466, "lon": 69.2972, "tags": ["animals", "outdoor"], "suitable_for": ["family", "kids"] },
-    { "slug": "toshkent-botanika-bogi", "category": "park", "region": "toshkent-sh", "name_uz": "Toshkent botanika bog'i", "name_ru": "Ташкентский ботанический сад", "name_en": "Tashkent Botanical Garden", "description_uz": "Turli iqlim mintaqalaridan keltirilgan o'simliklar o'stiriladigan katta bog'.", "lat": 41.3436, "lon": 69.3058, "tags": ["nature", "walk", "outdoor"], "suitable_for": ["family", "kids", "couples", "elderly", "solo"] },
-    { "slug": "yapon-bogi", "category": "park", "region": "toshkent-sh", "name_uz": "Yapon bog'i", "name_ru": "Японский сад", "name_en": "Japanese Garden", "description_uz": "Yapon uslubidagi bog': ko'l, ko'priklar va sokin sayr yo'laklari.", "lat": 41.3411, "lon": 69.2885, "tags": ["nature", "walk", "romantic", "photo"], "suitable_for": ["couples", "family", "elderly", "solo"] },
-    { "slug": "magic-city", "category": "kongilochar", "region": "toshkent-sh", "name_uz": "Magic City", "name_ru": "Magic City", "name_en": "Magic City", "description_uz": "Ko'ngilochar park: attraksionlar, kechki yoritilgan fontan, kafe va do'konlar.", "lat": 41.3036, "lon": 69.2446, "tags": ["attractions", "evening", "walk"], "suitable_for": ["family", "kids", "couples", "friends"] },
-    { "slug": "tashkent-city-park", "category": "park", "region": "toshkent-sh", "name_uz": "Tashkent City Park", "name_ru": "Tashkent City Park", "name_en": "Tashkent City Park", "description_uz": "Tashkent City majmuasidagi bog': ko'l, fontanlar va kechki sayr uchun joy.", "lat": 41.3158, "lon": 69.2493, "tags": ["walk", "evening", "city"], "suitable_for": ["family", "kids", "couples", "friends", "elderly"] },
-    { "slug": "minor-masjidi", "category": "ziyoratgoh", "region": "toshkent-sh", "name_uz": "Minor masjidi", "name_ru": "Мечеть Минор", "name_en": "Minor Mosque", "description_uz": "Anhor kanali bo'yidagi oq marmar masjid, 2014-yilda qurilgan.", "lat": 41.3233, "lon": 69.2869, "price_min": 0, "tags": ["pilgrimage", "architecture", "photo"], "suitable_for": ["family", "elderly", "solo", "couples"] },
-    { "slug": "shahidlar-xotirasi-majmuasi", "category": "muzey", "region": "toshkent-sh", "name_uz": "Shahidlar xotirasi majmuasi", "name_ru": "Мемориальный комплекс «Шахидлар хотираси»", "name_en": "Memorial to the Victims of Repression", "description_uz": "Qatag'on qurbonlari xotirasiga bag'ishlangan yodgorlik majmuasi va muzey.", "lat": 41.3371, "lon": 69.2859, "tags": ["history", "museum", "walk"], "suitable_for": ["family", "elderly", "solo"] },
-    { "slug": "mustaqillik-maydoni", "category": "diqqatga-sazovor", "region": "toshkent-sh", "name_uz": "Mustaqillik maydoni", "name_ru": "Площадь Независимости", "name_en": "Independence Square", "description_uz": "Poytaxtning bosh maydoni: favvoralar, xiyobonlar va Ezgu niyat arkasi.", "lat": 41.3092, "lon": 69.2711, "price_min": 0, "tags": ["walk", "city", "photo"], "suitable_for": ["family", "kids", "couples", "friends", "solo", "elderly"] },
-    { "slug": "markaziy-osiyo-plov-markazi", "category": "restoran", "region": "toshkent-sh", "name_uz": "Markaziy Osiyo plov markazi (Besh qozon)", "name_ru": "Центр плова «Беш Козон»", "name_en": "Central Asian Plov Centre (Besh Qozon)", "description_uz": "Katta qozonlarda palov tayyorlanadigan mashhur oshxona, odatda tushlik vaqtida gavjum.", "lat": 41.3428, "lon": 69.2874, "tags": ["food", "plov", "national"], "suitable_for": ["family", "friends", "solo", "couples"] },
-    { "slug": "hilton-tashkent-city", "category": "mehmonxona", "region": "toshkent-sh", "name_uz": "Hilton Tashkent City", "name_ru": "Hilton Tashkent City", "name_en": "Hilton Tashkent City", "description_uz": "Tashkent City majmuasidagi xalqaro tarmoq mehmonxonasi.", "lat": 41.3149, "lon": 69.2475, "tags": ["hotel", "premium"], "suitable_for": ["couples", "family", "solo"] },
-    { "slug": "hyatt-regency-tashkent", "category": "mehmonxona", "region": "toshkent-sh", "name_uz": "Hyatt Regency Tashkent", "name_ru": "Hyatt Regency Tashkent", "name_en": "Hyatt Regency Tashkent", "description_uz": "Shahar markazida, Amir Temur ko'chasidagi xalqaro tarmoq mehmonxonasi.", "lat": 41.3158, "lon": 69.2808, "tags": ["hotel", "premium"], "suitable_for": ["couples", "family", "solo"] },
-
-    { "slug": "chimyon", "category": "tabiat", "region": "toshkent-v", "name_uz": "Chimyon tog'lari", "name_ru": "Чимган", "name_en": "Chimgan Mountains", "description_uz": "Toshkentdan taxminan 80 km uzoqlikdagi tog'li hudud: yozda piyoda sayr, qishda chang'i.", "lat": 41.5520, "lon": 70.0110, "tags": ["mountain", "nature", "ski", "hiking"], "suitable_for": ["family", "friends", "couples", "solo"] },
-    { "slug": "chorvoq-suv-ombori", "category": "tabiat", "region": "toshkent-v", "name_uz": "Chorvoq suv ombori", "name_ru": "Чарвакское водохранилище", "name_en": "Charvak Reservoir", "description_uz": "Tog'lar orasidagi katta suv ombori, yozgi dam olish va suzish uchun mashhur.", "lat": 41.6300, "lon": 69.9700, "tags": ["water", "mountain", "nature", "summer"], "suitable_for": ["family", "kids", "friends", "couples"] },
-    { "slug": "amirsoy-tog-kurorti", "category": "dam-olish", "region": "toshkent-v", "name_uz": "Amirsoy tog' kurorti", "name_ru": "Горный курорт Амирсай", "name_en": "Amirsoy Mountain Resort", "description_uz": "Chang'i trassalari, kanat yo'li va yil davomida ishlaydigan tog' kurorti.", "lat": 41.4920, "lon": 69.9160, "tags": ["ski", "mountain", "resort"], "suitable_for": ["family", "friends", "couples"] },
-    { "slug": "beldersoy", "category": "dam-olish", "region": "toshkent-v", "name_uz": "Beldersoy", "name_ru": "Бельдерсай", "name_en": "Beldersay", "description_uz": "Chimyon yonidagi kanat yo'li va chang'i hududi, tog' manzaralari.", "lat": 41.5600, "lon": 70.0300, "tags": ["ski", "mountain", "view"], "suitable_for": ["family", "friends", "couples"] },
-    { "slug": "zangiota-majmuasi", "category": "ziyoratgoh", "region": "toshkent-v", "name_uz": "Zangiota majmuasi", "name_ru": "Комплекс Зангиата", "name_en": "Zangiata Complex", "description_uz": "Zangi ota maqbarasi joylashgan me'moriy majmua, Toshkent viloyatining yirik ziyoratgohi.", "lat": 41.1900, "lon": 69.1380, "tags": ["pilgrimage", "history", "architecture"], "suitable_for": ["family", "elderly", "solo"] },
-    { "slug": "ugom-chotqol-milliy-bogi", "category": "tabiat", "region": "toshkent-v", "name_uz": "Ugom-Chotqol milliy tabiat bog'i", "name_ru": "Угам-Чаткальский национальный парк", "name_en": "Ugam-Chatkal National Park", "description_uz": "G'arbiy Tyan-Shandagi keng muhofaza etiladigan hudud: tog'lar, daralar va sharsharalar.", "lat": 41.7500, "lon": 70.1000, "tags": ["mountain", "nature", "hiking", "waterfall"], "suitable_for": ["friends", "solo", "couples"] },
-
-    { "slug": "registon-maydoni", "category": "tarixiy", "region": "samarqand", "name_uz": "Registon maydoni", "name_ru": "Площадь Регистан", "name_en": "Registan Square", "description_uz": "Ulug'bek, Sherdor va Tillakori madrasalari o'rab turgan Samarqandning bosh maydoni.", "lat": 39.6547, "lon": 66.9758, "tags": ["history", "architecture", "photo"], "suitable_for": ["family", "kids", "couples", "friends", "solo", "elderly"] },
-    { "slug": "shohi-zinda", "category": "ziyoratgoh", "region": "samarqand", "name_uz": "Shohi Zinda majmuasi", "name_ru": "Ансамбль Шахи-Зинда", "name_en": "Shah-i-Zinda Ensemble", "description_uz": "Ko'k koshinli maqbaralar ko'chasi, Samarqandning muhim ziyoratgohlaridan biri.", "lat": 39.6627, "lon": 66.9878, "tags": ["pilgrimage", "history", "architecture"], "suitable_for": ["family", "elderly", "solo", "couples"] },
-    { "slug": "guri-amir", "category": "tarixiy", "region": "samarqand", "name_uz": "Go'ri Amir maqbarasi", "name_ru": "Мавзолей Гур-Эмир", "name_en": "Gur-e-Amir Mausoleum", "description_uz": "Amir Temur va temuriylar dafn etilgan maqbara.", "lat": 39.6484, "lon": 66.9691, "tags": ["history", "architecture"], "suitable_for": ["family", "elderly", "solo", "couples"] },
-    { "slug": "poi-kalon", "category": "tarixiy", "region": "buxoro", "name_uz": "Poi Kalon majmuasi", "name_ru": "Ансамбль Пои-Калян", "name_en": "Po-i-Kalyan Ensemble", "description_uz": "Minorai Kalon, Kalon masjidi va Mir Arab madrasasidan iborat Buxoroning ramziy majmuasi.", "lat": 39.7759, "lon": 64.4145, "tags": ["history", "architecture", "photo"], "suitable_for": ["family", "elderly", "solo", "couples", "friends"] },
-    { "slug": "ark-qalasi", "category": "tarixiy", "region": "buxoro", "name_uz": "Ark qal'asi", "name_ru": "Крепость Арк", "name_en": "Ark Fortress", "description_uz": "Buxoro amirlarining qadimiy qarorgohi, ichida muzey ekspozitsiyalari bor.", "lat": 39.7779, "lon": 64.4106, "tags": ["history", "museum"], "suitable_for": ["family", "kids", "elderly", "solo"] },
-    { "slug": "ichan-qala", "category": "tarixiy", "region": "xorazm", "name_uz": "Ichan qal'a", "name_ru": "Ичан-Кала", "name_en": "Itchan Kala", "description_uz": "Xivaning devor bilan o'ralgan ichki shahri: madrasalar, minoralar va saroylar.", "lat": 41.3786, "lon": 60.3608, "tags": ["history", "architecture", "photo"], "suitable_for": ["family", "kids", "couples", "friends", "solo", "elderly"] }
-  ]
+ "_note": "Barcha 14 hudud bo'yicha boshlang'ich ro'yxat. coordinates_verified=true bo'lgan joylar koordinatasi OpenStreetMap'dan olingan (coord_source). Qolganlari taxminiy — OSM importi yoki qo'lda tekshiruv bilan aniqlashtiriladi. info_source — joy haqidagi ma'lumot olingan manba. Telefon va narxlar ataylab bo'sh: faqat joy egasi yoki rasmiy manbadan.",
+ "places": [
+  {
+   "slug": "hazrati-imom-majmuasi",
+   "category": "ziyoratgoh",
+   "region": "toshkent-sh",
+   "name_uz": "Hazrati Imom majmuasi",
+   "name_ru": "Комплекс Хазрати Имам",
+   "name_en": "Hazrati Imam Complex",
+   "description_uz": "Toshkentning diniy markazi: Baroqxon madrasasi, Hazrati Imom jome masjidi va Usmon Mushafi saqlanadigan kutubxona bir joyda.",
+   "lat": 41.337467,
+   "lon": 69.241261,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": null,
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap relation/19934455 (ODbL)"
+  },
+  {
+   "slug": "kokaldosh-madrasasi",
+   "category": "tarixiy",
+   "region": "toshkent-sh",
+   "name_uz": "Ko'kaldosh madrasasi",
+   "name_ru": "Медресе Кукельдаш",
+   "name_en": "Kukeldash Madrasah",
+   "description_uz": "XVI asrda qurilgan madrasa, Chorsu bozori yonida joylashgan.",
+   "lat": 41.323408,
+   "lon": 69.236274,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": null,
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap relation/2324986 (ODbL)"
+  },
+  {
+   "slug": "chorsu-bozori",
+   "category": "diqqatga-sazovor",
+   "region": "toshkent-sh",
+   "name_uz": "Chorsu bozori",
+   "name_ru": "Базар Чорсу",
+   "name_en": "Chorsu Bazaar",
+   "description_uz": "Ko'k gumbazli an'anaviy bozor: ziravorlar, quruq mevalar, non va milliy taomlar.",
+   "lat": 41.3266,
+   "lon": 69.2363,
+   "price_min": 0,
+   "price_note": "kirish",
+   "tags": [
+    "food",
+    "shopping",
+    "culture"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "amir-temur-xiyoboni",
+   "category": "park",
+   "region": "toshkent-sh",
+   "name_uz": "Amir Temur xiyoboni",
+   "name_ru": "Сквер Амира Темура",
+   "name_en": "Amir Temur Square",
+   "description_uz": "Shahar markazidagi xiyobon, Amir Temur haykali va sayr qilish uchun yo'laklar.",
+   "lat": 41.3112,
+   "lon": 69.2797,
+   "price_min": 0,
+   "tags": [
+    "walk",
+    "city"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "temuriylar-tarixi-muzeyi",
+   "category": "muzey",
+   "region": "toshkent-sh",
+   "name_uz": "Temuriylar tarixi davlat muzeyi",
+   "name_ru": "Государственный музей истории Темуридов",
+   "name_en": "State Museum of Timurid History",
+   "description_uz": "Amir Temur va temuriylar davriga bag'ishlangan muzey, ko'k gumbazli bino.",
+   "lat": 41.3125,
+   "lon": 69.2823,
+   "tags": [
+    "history",
+    "museum"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "ozbekiston-tarixi-muzeyi",
+   "category": "muzey",
+   "region": "toshkent-sh",
+   "name_uz": "O'zbekiston tarixi davlat muzeyi",
+   "name_ru": "Государственный музей истории Узбекистана",
+   "name_en": "State Museum of History of Uzbekistan",
+   "description_uz": "Qadimgi davrdan bugungacha bo'lgan O'zbekiston tarixiga oid eksponatlar.",
+   "lat": 41.3162,
+   "lon": 69.2744,
+   "tags": [
+    "history",
+    "museum"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "elderly",
+    "solo"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "toshkent-teleminorasi",
+   "category": "diqqatga-sazovor",
+   "region": "toshkent-sh",
+   "name_uz": "Toshkent teleminorasi",
+   "name_ru": "Ташкентская телебашня",
+   "name_en": "Tashkent TV Tower",
+   "description_uz": "Markaziy Osiyodagi eng baland inshootlardan biri, kuzatuv maydonchasidan shahar manzarasi ko'rinadi.",
+   "lat": 41.3454,
+   "lon": 69.2849,
+   "tags": [
+    "view",
+    "city"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "toshkent-hayvonot-bogi",
+   "category": "zoo",
+   "region": "toshkent-sh",
+   "name_uz": "Toshkent hayvonot bog'i",
+   "name_ru": "Ташкентский зоопарк",
+   "name_en": "Tashkent Zoo",
+   "description_uz": "Shahardagi yirik hayvonot bog'i, bolali oilalar uchun mashhur dam olish joyi.",
+   "lat": 41.3466,
+   "lon": 69.2972,
+   "tags": [
+    "animals",
+    "outdoor"
+   ],
+   "suitable_for": [
+    "family",
+    "kids"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "toshkent-botanika-bogi",
+   "category": "park",
+   "region": "toshkent-sh",
+   "name_uz": "Toshkent botanika bog'i",
+   "name_ru": "Ташкентский ботанический сад",
+   "name_en": "Tashkent Botanical Garden",
+   "description_uz": "Turli iqlim mintaqalaridan keltirilgan o'simliklar o'stiriladigan katta bog'.",
+   "lat": 41.3436,
+   "lon": 69.3058,
+   "tags": [
+    "nature",
+    "walk",
+    "outdoor"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "elderly",
+    "solo"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "yapon-bogi",
+   "category": "park",
+   "region": "toshkent-sh",
+   "name_uz": "Yapon bog'i",
+   "name_ru": "Японский сад",
+   "name_en": "Japanese Garden",
+   "description_uz": "Yapon uslubidagi bog': ko'l, ko'priklar va sokin sayr yo'laklari.",
+   "lat": 41.3411,
+   "lon": 69.2885,
+   "tags": [
+    "nature",
+    "walk",
+    "romantic",
+    "photo"
+   ],
+   "suitable_for": [
+    "couples",
+    "family",
+    "elderly",
+    "solo"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "magic-city",
+   "category": "kongilochar",
+   "region": "toshkent-sh",
+   "name_uz": "Magic City",
+   "name_ru": "Magic City",
+   "name_en": "Magic City",
+   "description_uz": "Ko'ngilochar park: attraksionlar, kechki yoritilgan fontan, kafe va do'konlar.",
+   "lat": 41.3036,
+   "lon": 69.2446,
+   "tags": [
+    "attractions",
+    "evening",
+    "walk"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "tashkent-city-park",
+   "category": "park",
+   "region": "toshkent-sh",
+   "name_uz": "Tashkent City Park",
+   "name_ru": "Tashkent City Park",
+   "name_en": "Tashkent City Park",
+   "description_uz": "Tashkent City majmuasidagi bog': ko'l, fontanlar va kechki sayr uchun joy.",
+   "lat": 41.3158,
+   "lon": 69.2493,
+   "tags": [
+    "walk",
+    "evening",
+    "city"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "elderly"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "minor-masjidi",
+   "category": "ziyoratgoh",
+   "region": "toshkent-sh",
+   "name_uz": "Minor masjidi",
+   "name_ru": "Мечеть Минор",
+   "name_en": "Minor Mosque",
+   "description_uz": "Anhor kanali bo'yidagi oq marmar masjid, 2014-yilda qurilgan.",
+   "lat": 41.3233,
+   "lon": 69.2869,
+   "price_min": 0,
+   "tags": [
+    "pilgrimage",
+    "architecture",
+    "photo"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "shahidlar-xotirasi-majmuasi",
+   "category": "muzey",
+   "region": "toshkent-sh",
+   "name_uz": "Shahidlar xotirasi majmuasi",
+   "name_ru": "Мемориальный комплекс «Шахидлар хотираси»",
+   "name_en": "Memorial to the Victims of Repression",
+   "description_uz": "Qatag'on qurbonlari xotirasiga bag'ishlangan yodgorlik majmuasi va muzey.",
+   "lat": 41.3371,
+   "lon": 69.2859,
+   "tags": [
+    "history",
+    "museum",
+    "walk"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "mustaqillik-maydoni",
+   "category": "diqqatga-sazovor",
+   "region": "toshkent-sh",
+   "name_uz": "Mustaqillik maydoni",
+   "name_ru": "Площадь Независимости",
+   "name_en": "Independence Square",
+   "description_uz": "Poytaxtning bosh maydoni: favvoralar, xiyobonlar va Ezgu niyat arkasi.",
+   "lat": 41.3092,
+   "lon": 69.2711,
+   "price_min": 0,
+   "tags": [
+    "walk",
+    "city",
+    "photo"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "markaziy-osiyo-plov-markazi",
+   "category": "restoran",
+   "region": "toshkent-sh",
+   "name_uz": "Markaziy Osiyo plov markazi (Besh qozon)",
+   "name_ru": "Центр плова «Беш Козон»",
+   "name_en": "Central Asian Plov Centre (Besh Qozon)",
+   "description_uz": "Katta qozonlarda palov tayyorlanadigan mashhur oshxona, odatda tushlik vaqtida gavjum.",
+   "lat": 41.3428,
+   "lon": 69.2874,
+   "tags": [
+    "food",
+    "plov",
+    "national"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "hilton-tashkent-city",
+   "category": "mehmonxona",
+   "region": "toshkent-sh",
+   "name_uz": "Hilton Tashkent City",
+   "name_ru": "Hilton Tashkent City",
+   "name_en": "Hilton Tashkent City",
+   "description_uz": "Tashkent City majmuasidagi xalqaro tarmoq mehmonxonasi.",
+   "lat": 41.3149,
+   "lon": 69.2475,
+   "tags": [
+    "hotel",
+    "premium"
+   ],
+   "suitable_for": [
+    "couples",
+    "family",
+    "solo"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "hyatt-regency-tashkent",
+   "category": "mehmonxona",
+   "region": "toshkent-sh",
+   "name_uz": "Hyatt Regency Tashkent",
+   "name_ru": "Hyatt Regency Tashkent",
+   "name_en": "Hyatt Regency Tashkent",
+   "description_uz": "Shahar markazida, Amir Temur ko'chasidagi xalqaro tarmoq mehmonxonasi.",
+   "lat": 41.3158,
+   "lon": 69.2808,
+   "tags": [
+    "hotel",
+    "premium"
+   ],
+   "suitable_for": [
+    "couples",
+    "family",
+    "solo"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "chimyon",
+   "category": "tabiat",
+   "region": "toshkent-v",
+   "name_uz": "Chimyon tog'lari",
+   "name_ru": "Чимган",
+   "name_en": "Chimgan Mountains",
+   "description_uz": "Toshkentdan taxminan 80 km uzoqlikdagi tog'li hudud: yozda piyoda sayr, qishda chang'i.",
+   "lat": 41.552,
+   "lon": 70.011,
+   "tags": [
+    "mountain",
+    "nature",
+    "ski",
+    "hiking"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples",
+    "solo"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "chorvoq-suv-ombori",
+   "category": "tabiat",
+   "region": "toshkent-v",
+   "name_uz": "Chorvoq suv ombori",
+   "name_ru": "Чарвакское водохранилище",
+   "name_en": "Charvak Reservoir",
+   "description_uz": "Tog'lar orasidagi katta suv ombori, yozgi dam olish va suzish uchun mashhur.",
+   "lat": 41.63,
+   "lon": 69.97,
+   "tags": [
+    "water",
+    "mountain",
+    "nature",
+    "summer"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "friends",
+    "couples"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "amirsoy-tog-kurorti",
+   "category": "dam-olish",
+   "region": "toshkent-v",
+   "name_uz": "Amirsoy tog' kurorti",
+   "name_ru": "Горный курорт Амирсай",
+   "name_en": "Amirsoy Mountain Resort",
+   "description_uz": "Chang'i trassalari, kanat yo'li va yil davomida ishlaydigan tog' kurorti.",
+   "lat": 41.492,
+   "lon": 69.916,
+   "tags": [
+    "ski",
+    "mountain",
+    "resort"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "beldersoy",
+   "category": "dam-olish",
+   "region": "toshkent-v",
+   "name_uz": "Beldersoy",
+   "name_ru": "Бельдерсай",
+   "name_en": "Beldersay",
+   "description_uz": "Chimyon yonidagi kanat yo'li va chang'i hududi, tog' manzaralari.",
+   "lat": 41.56,
+   "lon": 70.03,
+   "tags": [
+    "ski",
+    "mountain",
+    "view"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "zangiota-majmuasi",
+   "category": "ziyoratgoh",
+   "region": "toshkent-v",
+   "name_uz": "Zangiota majmuasi",
+   "name_ru": "Комплекс Зангиата",
+   "name_en": "Zangiata Complex",
+   "description_uz": "Zangi ota maqbarasi joylashgan me'moriy majmua, Toshkent viloyatining yirik ziyoratgohi.",
+   "lat": 41.196964,
+   "lon": 69.157922,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo"
+   ],
+   "info_source": null,
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap node/12990102423 (ODbL)"
+  },
+  {
+   "slug": "ugom-chotqol-milliy-bogi",
+   "category": "tabiat",
+   "region": "toshkent-v",
+   "name_uz": "Ugom-Chotqol milliy tabiat bog'i",
+   "name_ru": "Угам-Чаткальский национальный парк",
+   "name_en": "Ugam-Chatkal National Park",
+   "description_uz": "G'arbiy Tyan-Shandagi keng muhofaza etiladigan hudud: tog'lar, daralar va sharsharalar.",
+   "lat": 41.75,
+   "lon": 70.1,
+   "tags": [
+    "mountain",
+    "nature",
+    "hiking",
+    "waterfall"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "registon-maydoni",
+   "category": "tarixiy",
+   "region": "samarqand",
+   "name_uz": "Registon maydoni",
+   "name_ru": "Площадь Регистан",
+   "name_en": "Registan Square",
+   "description_uz": "Ulug'bek, Sherdor va Tillakori madrasalari o'rab turgan Samarqandning bosh maydoni.",
+   "lat": 39.6547,
+   "lon": 66.9758,
+   "tags": [
+    "history",
+    "architecture",
+    "photo"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "shohi-zinda",
+   "category": "ziyoratgoh",
+   "region": "samarqand",
+   "name_uz": "Shohi Zinda majmuasi",
+   "name_ru": "Ансамбль Шахи-Зинда",
+   "name_en": "Shah-i-Zinda Ensemble",
+   "description_uz": "Ko'k koshinli maqbaralar ko'chasi, Samarqandning muhim ziyoratgohlaridan biri.",
+   "lat": 39.661812,
+   "lon": 66.98788,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": null,
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap relation/17141903 (ODbL)"
+  },
+  {
+   "slug": "guri-amir",
+   "category": "tarixiy",
+   "region": "samarqand",
+   "name_uz": "Go'ri Amir maqbarasi",
+   "name_ru": "Мавзолей Гур-Эмир",
+   "name_en": "Gur-e-Amir Mausoleum",
+   "description_uz": "Amir Temur va temuriylar dafn etilgan maqbara.",
+   "lat": 39.6484,
+   "lon": 66.9691,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "poi-kalon",
+   "category": "tarixiy",
+   "region": "buxoro",
+   "name_uz": "Poi Kalon majmuasi",
+   "name_ru": "Ансамбль Пои-Калян",
+   "name_en": "Po-i-Kalyan Ensemble",
+   "description_uz": "Minorai Kalon, Kalon masjidi va Mir Arab madrasasidan iborat Buxoroning ramziy majmuasi.",
+   "lat": 39.775892,
+   "lon": 64.414135,
+   "tags": [
+    "history",
+    "architecture",
+    "photo"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples",
+    "friends"
+   ],
+   "info_source": null,
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap relation/5335620 (ODbL)"
+  },
+  {
+   "slug": "ark-qalasi",
+   "category": "tarixiy",
+   "region": "buxoro",
+   "name_uz": "Ark qal'asi",
+   "name_ru": "Крепость Арк",
+   "name_en": "Ark Fortress",
+   "description_uz": "Buxoro amirlarining qadimiy qarorgohi, ichida muzey ekspozitsiyalari bor.",
+   "lat": 39.7779,
+   "lon": 64.4106,
+   "tags": [
+    "history",
+    "museum"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "elderly",
+    "solo"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "ichan-qala",
+   "category": "tarixiy",
+   "region": "xorazm",
+   "name_uz": "Ichan qal'a",
+   "name_ru": "Ичан-Кала",
+   "name_en": "Itchan Kala",
+   "description_uz": "Xivaning devor bilan o'ralgan ichki shahri: madrasalar, minoralar va saroylar.",
+   "lat": 41.3786,
+   "lon": 60.3608,
+   "tags": [
+    "history",
+    "architecture",
+    "photo"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": null
+  },
+  {
+   "slug": "ozbekiston-davlat-sanat-muzeyi",
+   "category": "muzey",
+   "region": "toshkent-sh",
+   "name_uz": "O'zbekiston davlat san'at muzeyi",
+   "name_ru": "Государственный музей искусств Узбекистана",
+   "name_en": "State Museum of Arts of Uzbekistan",
+   "description_uz": "Mamlakatning yirik san'at muzeyi; binosi Toshkent modernizmi namunasi sifatida UNESCO ro'yxatiga kiritilgan.",
+   "lat": 41.3043,
+   "lon": 69.2772,
+   "tags": [
+    "museum",
+    "art"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.advantour.com/rus/uzbekistan/unesco-world-heritage-sites.htm"
+  },
+  {
+   "slug": "amaliy-sanat-muzeyi",
+   "category": "muzey",
+   "region": "toshkent-sh",
+   "name_uz": "Amaliy san'at muzeyi",
+   "name_ru": "Музей прикладного искусства",
+   "name_en": "Museum of Applied Arts",
+   "description_uz": "Milliy hunarmandchilik namunalari: kashtachilik, kulolchilik, yog'och o'ymakorligi; bino o'zi ham bezakli.",
+   "lat": 41.2996,
+   "lon": 69.265,
+   "tags": [
+    "museum",
+    "art",
+    "crafts"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://gov.uz/ru/madaniymeros/departments/subordinate"
+  },
+  {
+   "slug": "paltov-sharsharasi",
+   "category": "tabiat",
+   "region": "toshkent-v",
+   "name_uz": "Paltov sharsharasi",
+   "name_ru": "Водопад Палтау",
+   "name_en": "Paltau Waterfall",
+   "description_uz": "Bo'stonliq tumanida, Burchmulla yonidagi taxminan 35–40 metrli sharshara; yo'lning oxirgi qismi piyoda.",
+   "lat": 41.616,
+   "lon": 70.095,
+   "tags": [
+    "waterfall",
+    "nature",
+    "hiking",
+    "mountain"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples",
+    "solo"
+   ],
+   "info_source": "https://centralasia-adventures.com/en/sights/uzbekistan/paltau.html"
+  },
+  {
+   "slug": "burchmulla",
+   "category": "tabiat",
+   "region": "toshkent-v",
+   "name_uz": "Burchmulla",
+   "name_ru": "Бричмулла",
+   "name_en": "Brichmulla",
+   "description_uz": "Chorvoq suv omboridan yuqoridagi tog' qishlog'i: dam olish maskanlari, daryo bo'yi va tog' manzaralari.",
+   "lat": 41.635,
+   "lon": 70.125,
+   "tags": [
+    "mountain",
+    "nature",
+    "water"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples",
+    "solo"
+   ],
+   "info_source": "https://centralasia-adventures.com/en/sights/tashkent-region"
+  },
+  {
+   "slug": "yangiobod",
+   "category": "dam-olish",
+   "region": "toshkent-v",
+   "name_uz": "Yangiobod",
+   "name_ru": "Янгиабад",
+   "name_en": "Yangiabad",
+   "description_uz": "Ohangaron tumanidagi tog' kurort shaharchasi: o'rmonlar, sharsharalar va salqin havo.",
+   "lat": 41.114,
+   "lon": 70.087,
+   "tags": [
+    "mountain",
+    "nature",
+    "summer"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples",
+    "solo"
+   ],
+   "info_source": "https://centralasia-adventures.com/en/sights/tashkent-region"
+  },
+  {
+   "slug": "parkent-quyosh-pechi",
+   "category": "diqqatga-sazovor",
+   "region": "toshkent-v",
+   "name_uz": "Parkent quyosh pechi (\"Quyosh\" instituti)",
+   "name_ru": "Солнечная печь в Паркенте",
+   "name_en": "Parkent Solar Furnace",
+   "description_uz": "Tog' yonbag'ridagi ulkan oynali quyosh pechi — noyob ilmiy inshoot, ekskursiyalar uyushtiriladi.",
+   "lat": 41.3383,
+   "lon": 69.7408,
+   "tags": [
+    "science",
+    "view"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "friends",
+    "solo"
+   ],
+   "info_source": "https://uzbekistan.travel/storage/app/media/Otabek/Parkent%20jurnali/%D0%9F%D0%B0%D1%80%D0%BA%D0%B5%D0%BD%D1%82_%D0%B0%D0%BD%D0%B3%D0%BB.pdf"
+  },
+  {
+   "slug": "chirchiq-akvaparki",
+   "category": "kongilochar",
+   "region": "toshkent-v",
+   "name_uz": "Chirchiq akvaparki",
+   "name_ru": "Аквапарк Чирчик",
+   "name_en": "Chirchiq Aquapark",
+   "description_uz": "Chirchiq shahridagi yozgi akvapark: basseynlar va suv attraksionlari.",
+   "lat": 41.47,
+   "lon": 69.582,
+   "tags": [
+    "water",
+    "summer",
+    "attractions"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "friends"
+   ],
+   "info_source": "https://au.trip.com/travel-guide/destination/tashkent-region-1699340"
+  },
+  {
+   "slug": "bibixonim-masjidi",
+   "category": "tarixiy",
+   "region": "samarqand",
+   "name_uz": "Bibixonim masjidi",
+   "name_ru": "Мечеть Биби-Ханым",
+   "name_en": "Bibi-Khanym Mosque",
+   "description_uz": "1404-yilda Amir Temur buyrug'i bilan qurilgan ulkan jome masjidi, Siyob bozori ro'parasida.",
+   "lat": 39.6608,
+   "lon": 66.9791,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://advantour.com/us/uzbekistan/samarkand.htm"
+  },
+  {
+   "slug": "siyob-bozori",
+   "category": "diqqatga-sazovor",
+   "region": "samarqand",
+   "name_uz": "Siyob bozori",
+   "name_ru": "Сиабский базар",
+   "name_en": "Siab Bazaar",
+   "description_uz": "Samarqandning eng katta bozori: non, quruq mevalar, shirinliklar va ziravorlar.",
+   "lat": 39.662,
+   "lon": 66.9806,
+   "tags": [
+    "food",
+    "shopping",
+    "culture"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.orexca.com/uzbekistan/samarkand/monuments_samarkand.htm",
+   "price_min": 0
+  },
+  {
+   "slug": "ulugbek-rasadxonasi",
+   "category": "muzey",
+   "region": "samarqand",
+   "name_uz": "Mirzo Ulug'bek rasadxonasi",
+   "name_ru": "Обсерватория Улугбека",
+   "name_en": "Ulugh Beg Observatory",
+   "description_uz": "XV asrda Ulug'bek qurdirgan rasadxona qoldiqlari: yer ostidagi ulkan sekstant va kichik muzey.",
+   "lat": 39.6747,
+   "lon": 67.0059,
+   "tags": [
+    "history",
+    "science",
+    "museum"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.audleytravel.com/us/uzbekistan/places-to-go/samarkand"
+  },
+  {
+   "slug": "afrosiyob-muzeyi",
+   "category": "muzey",
+   "region": "samarqand",
+   "name_uz": "Afrosiyob muzeyi",
+   "name_ru": "Музей Афрасиаба",
+   "name_en": "Afrasiab Museum",
+   "description_uz": "Qadimgi Samarqand xarobalari yonidagi muzey; VII asr devoriy suratlari bilan mashhur.",
+   "lat": 39.6684,
+   "lon": 66.9905,
+   "tags": [
+    "history",
+    "museum",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://gowithguide.com/uzbekistan/tour/samarqand-interesting-discover-samarkand-beyond-the-city-25370"
+  },
+  {
+   "slug": "xoja-doniyor-maqbarasi",
+   "category": "ziyoratgoh",
+   "region": "samarqand",
+   "name_uz": "Xo'ja Doniyor maqbarasi",
+   "name_ru": "Мавзолей Ходжа Данияр",
+   "name_en": "Tomb of Saint Daniel",
+   "description_uz": "Siyob ariq bo'yidagi uzun qabrli maqbara, uch din vakillari uchun ham ziyoratgoh.",
+   "lat": 39.6773,
+   "lon": 66.992,
+   "tags": [
+    "pilgrimage",
+    "history"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.advantour.com/uzbekistan/samarkand/attractions.htm"
+  },
+  {
+   "slug": "imom-buxoriy-majmuasi",
+   "category": "ziyoratgoh",
+   "region": "samarqand",
+   "name_uz": "Imom Buxoriy yodgorlik majmuasi",
+   "name_ru": "Мемориальный комплекс Имама аль-Бухари",
+   "name_en": "Imam al-Bukhari Memorial Complex",
+   "description_uz": "Hadis olimi Imom Buxoriy qabri ustidagi majmua: maqbara, masjid va muzey.",
+   "lat": 39.7536,
+   "lon": 66.865,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://guides.travel.sygic.com/production/en/Samarkand"
+  },
+  {
+   "slug": "ruhobod-maqbarasi",
+   "category": "ziyoratgoh",
+   "region": "samarqand",
+   "name_uz": "Ruhobod maqbarasi",
+   "name_ru": "Мавзолей Рухабад",
+   "name_en": "Rukhobod Mausoleum",
+   "description_uz": "Go'ri Amir yaqinidagi XIV asr maqbarasi, shahar markazidagi eng qadimiy binolardan.",
+   "lat": 39.650002,
+   "lon": 66.968016,
+   "tags": [
+    "pilgrimage",
+    "history"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://uzbekistan.travel/i/samarkand/",
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap way/211098189 (ODbL)"
+  },
+  {
+   "slug": "konigil-qogoz-ustaxonasi",
+   "category": "diqqatga-sazovor",
+   "region": "samarqand",
+   "name_uz": "Konigil qishlog'i va qog'oz ustaxonasi",
+   "name_ru": "Конигил: бумажная мастерская",
+   "name_en": "Konigil paper workshop",
+   "description_uz": "Shahar chetidagi qishloq: an'anaviy usulda tut qog'ozi tayyorlanishini ko'rish mumkin.",
+   "lat": 39.693,
+   "lon": 67.039,
+   "tags": [
+    "crafts",
+    "culture",
+    "nature"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "solo"
+   ],
+   "info_source": "https://uzbekembassy.com.my/files/tourism/Samarkand%202D%20tour.pdf"
+  },
+  {
+   "slug": "boqiy-shahar-samarqand",
+   "category": "kongilochar",
+   "region": "samarqand",
+   "name_uz": "Silk Road Samarkand (Boqiy shahar)",
+   "name_ru": "Silk Road Samarkand (Вечный город)",
+   "name_en": "Silk Road Samarkand (Eternal City)",
+   "description_uz": "Yangi turistik majmua: \"Boqiy shahar\" ko'chalari, kanal bo'yi, kechki sayr va tomoshalar.",
+   "lat": 39.688,
+   "lon": 67.042,
+   "tags": [
+    "evening",
+    "walk",
+    "culture"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://kun.uz/en/news/2025/05/24/samarkand-the-east-that-inspires"
+  },
+  {
+   "slug": "urgut-chor-chinor",
+   "category": "park",
+   "region": "samarqand",
+   "name_uz": "Urgut: Chor Chinor bog'i",
+   "name_ru": "Ургут: сад Чор-Чинор",
+   "name_en": "Urgut: Chor Chinor garden",
+   "description_uz": "Asriy chinorlar o'sadigan bog' va mashhur Urgut bozori; tog' etagidagi salqin maskan.",
+   "lat": 39.399,
+   "lon": 67.258,
+   "tags": [
+    "nature",
+    "walk",
+    "shopping"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.audleytravel.com/us/uzbekistan/places-to-go/samarkand"
+  },
+  {
+   "slug": "labi-hovuz",
+   "category": "diqqatga-sazovor",
+   "region": "buxoro",
+   "name_uz": "Labi Hovuz majmuasi",
+   "name_ru": "Ансамбль Ляби-Хауз",
+   "name_en": "Lyabi-Hauz Ensemble",
+   "description_uz": "1620-yil atrofida qurilgan hovuz atrofidagi maydon: Nodir Devonbegi madrasasi va xonaqosi, choyxonalar.",
+   "lat": 39.7744,
+   "lon": 64.4195,
+   "tags": [
+    "history",
+    "architecture",
+    "evening",
+    "food"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.lonelyplanet.com/uzbekistan/central-uzbekistan/bukhara/attractions",
+   "price_min": 0
+  },
+  {
+   "slug": "ismoil-somoniy-maqbarasi",
+   "category": "tarixiy",
+   "region": "buxoro",
+   "name_uz": "Ismoil Somoniy maqbarasi",
+   "name_ru": "Мавзолей Саманидов",
+   "name_en": "Samanid Mausoleum",
+   "description_uz": "IX–X asrlar oxirida qurilgan, Buxoroning eng qadimiy yodgorliklaridan biri; Somoniylar bog'ida.",
+   "lat": 39.7766,
+   "lon": 64.4004,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://orexca.com/monuments_bukhara.shtml"
+  },
+  {
+   "slug": "chashmai-ayub",
+   "category": "ziyoratgoh",
+   "region": "buxoro",
+   "name_uz": "Chashmai Ayub maqbarasi",
+   "name_ru": "Мавзолей Чашма-Аюб",
+   "name_en": "Chashma-Ayub Mausoleum",
+   "description_uz": "Xorazm uslubidagi konussimon gumbazli maqbara; ichida suv muzeyi bor.",
+   "lat": 39.7779,
+   "lon": 64.403,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "museum"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://wanderlog.com/view/klsbggbaif"
+  },
+  {
+   "slug": "bolo-hovuz-masjidi",
+   "category": "ziyoratgoh",
+   "region": "buxoro",
+   "name_uz": "Bolo Hovuz masjidi",
+   "name_ru": "Мечеть Боло-Хауз",
+   "name_en": "Bolo Hauz Mosque",
+   "description_uz": "1712-yilda qurilgan, baland yog'och ustunli ayvoni bilan mashhur masjid, Ark ro'parasida.",
+   "lat": 39.777747,
+   "lon": 64.407378,
+   "tags": [
+    "pilgrimage",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://wanderlog.com/view/klsbggbaif",
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap way/163272972 (ODbL)"
+  },
+  {
+   "slug": "chor-minor",
+   "category": "tarixiy",
+   "region": "buxoro",
+   "name_uz": "Chor Minor",
+   "name_ru": "Чор-Минор",
+   "name_en": "Chor Minor",
+   "description_uz": "To'rtta moviy gumbazli minorasi bor kichik madrasa darvozaxonasi, shahar ramzlaridan.",
+   "lat": 39.7746,
+   "lon": 64.4254,
+   "tags": [
+    "history",
+    "architecture",
+    "photo"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.expedia.ie/Bukhara-Region.dx685365478400040960"
+  },
+  {
+   "slug": "magoki-attori",
+   "category": "tarixiy",
+   "region": "buxoro",
+   "name_uz": "Mag'oki Attori masjidi",
+   "name_ru": "Мечеть Магоки-Аттори",
+   "name_en": "Magoki-Attori Mosque",
+   "description_uz": "Mo'g'ullardan oldingi davrdan saqlangan masjid; ichida gilam muzeyi joylashgan.",
+   "lat": 39.7735,
+   "lon": 64.4163,
+   "tags": [
+    "history",
+    "museum"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.dolorestravel.com/en/guide/attractions"
+  },
+  {
+   "slug": "sitorai-mohi-xosa",
+   "category": "muzey",
+   "region": "buxoro",
+   "name_uz": "Sitorai Mohi Xosa saroyi",
+   "name_ru": "Дворец Ситораи Мохи-Хоса",
+   "name_en": "Sitorai Mohi-Khosa Palace",
+   "description_uz": "Buxoro amirining shahar tashqarisidagi yozgi saroyi; bog'ida tovuslar yuradi.",
+   "lat": 39.8094,
+   "lon": 64.4391,
+   "tags": [
+    "history",
+    "museum",
+    "garden"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.advantour.com/uzbekistan/bukhara/things-to-do.htm"
+  },
+  {
+   "slug": "bahouddin-naqshband-majmuasi",
+   "category": "ziyoratgoh",
+   "region": "buxoro",
+   "name_uz": "Bahouddin Naqshband majmuasi",
+   "name_ru": "Комплекс Бахауддина Накшбанда",
+   "name_en": "Bahouddin Naqshband Complex",
+   "description_uz": "Naqshbandiya tariqati asoschisi maqbarasi atrofidagi majmua, Buxorodan taxminan 12 km.",
+   "lat": 39.801582,
+   "lon": 64.537081,
+   "tags": [
+    "pilgrimage",
+    "history"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.centralasia-travel.com/en/countries/uzbekistan/places/bukhara",
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap node/7139367626 (ODbL)"
+  },
+  {
+   "slug": "chor-bakr",
+   "category": "ziyoratgoh",
+   "region": "buxoro",
+   "name_uz": "Chor Bakr majmuasi",
+   "name_ru": "Некрополь Чор-Бакр",
+   "name_en": "Chor-Bakr Necropolis",
+   "description_uz": "XVI asr nekropoli: masjid, xonaqo va minora; Ipak yo'li obyektlari qatorida UNESCO ro'yxatida.",
+   "lat": 39.774347,
+   "lon": 64.333718,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.worldheritagesite.org/community/els-slots/silk-roads-zarafshan-karakum-corridor/",
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap node/7139367625 (ODbL)"
+  },
+  {
+   "slug": "vobkent-minorasi",
+   "category": "tarixiy",
+   "region": "buxoro",
+   "name_uz": "Vobkent minorasi",
+   "name_ru": "Минарет Вабкент",
+   "name_en": "Vobkent Minaret",
+   "description_uz": "XII asr minorasi, Buxorodan shimolda, Vobkent shahrida.",
+   "lat": 40.0285,
+   "lon": 64.5145,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.worldheritagesite.org/list/Bukhara"
+  },
+  {
+   "slug": "somoniylar-bogi",
+   "category": "park",
+   "region": "buxoro",
+   "name_uz": "Somoniylar bog'i",
+   "name_ru": "Парк Саманидов",
+   "name_en": "Samanid Park",
+   "description_uz": "Ismoil Somoniy maqbarasi joylashgan katta shahar bog'i: sayr yo'laklari va bolalar uchun attraksionlar.",
+   "lat": 39.7756,
+   "lon": 64.399,
+   "tags": [
+    "walk",
+    "kids"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.centralasia-travel.com/en/countries/uzbekistan/places/bukhara",
+   "price_min": 0
+  },
+  {
+   "slug": "xiva-juma-masjidi",
+   "category": "tarixiy",
+   "region": "xorazm",
+   "name_uz": "Juma masjidi (Xiva)",
+   "name_ru": "Джума-мечеть (Хива)",
+   "name_en": "Juma Mosque (Khiva)",
+   "description_uz": "Gumbazsiz masjid: tomini 200 dan ortiq o'ymakor yog'och ustun ko'tarib turadi, ba'zilari X asrga oid.",
+   "lat": 41.3787,
+   "lon": 60.36,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.nationalgeographic.com/travel/best-of-the-world-2026/article/khiva-uzbekistan"
+  },
+  {
+   "slug": "pahlavon-mahmud-maqbarasi",
+   "category": "ziyoratgoh",
+   "region": "xorazm",
+   "name_uz": "Pahlavon Mahmud maqbarasi",
+   "name_ru": "Мавзолей Пахлавана Махмуда",
+   "name_en": "Pahlavan Mahmud Mausoleum",
+   "description_uz": "Xivaning homiysi — shoir va polvon Pahlavon Mahmud maqbarasi; ziyoratchilar ko'p keladi.",
+   "lat": 41.3767,
+   "lon": 60.3603,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://orexca.com/uzbekistan/khiva.htm"
+  },
+  {
+   "slug": "kohna-ark",
+   "category": "muzey",
+   "region": "xorazm",
+   "name_uz": "Ko'hna Ark",
+   "name_ru": "Кухна-Арк",
+   "name_en": "Kunya-Ark Fortress",
+   "description_uz": "Xiva xonlarining qarorgohi: qabulxona, masjid va kuzatuv minorasi.",
+   "lat": 41.3781,
+   "lon": 60.3578,
+   "tags": [
+    "history",
+    "museum",
+    "view"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.centralasia-travel.com/en/countries/uzbekistan/places/khiva"
+  },
+  {
+   "slug": "kalta-minor",
+   "category": "tarixiy",
+   "region": "xorazm",
+   "name_uz": "Kalta minor",
+   "name_ru": "Минарет Кальта-Минор",
+   "name_en": "Kalta Minor Minaret",
+   "description_uz": "Xivadagi qurilishi tugallanmay qolgan, butunlay sirli koshinlar bilan qoplangan keng minora.",
+   "lat": 41.379,
+   "lon": 60.3578,
+   "tags": [
+    "history",
+    "architecture",
+    "photo"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://orexca.com/uzbekistan/khiva.htm"
+  },
+  {
+   "slug": "islom-xoja-minorasi",
+   "category": "tarixiy",
+   "region": "xorazm",
+   "name_uz": "Islom Xo'ja madrasasi va minorasi",
+   "name_ru": "Медресе и минарет Ислам-Ходжа",
+   "name_en": "Islam Khodja Minaret",
+   "description_uz": "1910-yilda qurilgan, Xivaning eng baland minorasi; tepasiga chiqib shahar manzarasini ko'rish mumkin.",
+   "lat": 41.3768,
+   "lon": 60.3613,
+   "tags": [
+    "history",
+    "view"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples",
+    "solo"
+   ],
+   "info_source": "https://www-lonelyplanet-com-6c06.imagizer.com/uzbekistan/khorezm/khiva/attractions"
+  },
+  {
+   "slug": "toshhovli-saroyi",
+   "category": "muzey",
+   "region": "xorazm",
+   "name_uz": "Toshhovli saroyi",
+   "name_ru": "Дворец Таш-Хаули",
+   "name_en": "Tosh-Hovli Palace",
+   "description_uz": "Xivada 1830–1838-yillarda Olloqulixon qurdirgan saroy; ko'k koshin va o'ymakor ustunlar bilan bezatilgan.",
+   "lat": 41.3792,
+   "lon": 60.3632,
+   "tags": [
+    "history",
+    "museum",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.centralasia-travel.com/en/countries/uzbekistan/places/khiva"
+  },
+  {
+   "slug": "nurullaboy-saroyi",
+   "category": "muzey",
+   "region": "xorazm",
+   "name_uz": "Nurullaboy saroyi",
+   "name_ru": "Дворец Нуруллабая",
+   "name_en": "Nurullaboy Palace",
+   "description_uz": "Ichan qal'adan tashqaridagi saroy: Xiva va Rossiya uslublari qorishgan, qandillari podsho sovg'asi.",
+   "lat": 41.3826,
+   "lon": 60.3618,
+   "tags": [
+    "history",
+    "museum"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.nationalgeographic.com/travel/best-of-the-world-2026/article/khiva-uzbekistan"
+  },
+  {
+   "slug": "hazorasp-qalasi",
+   "category": "tarixiy",
+   "region": "xorazm",
+   "name_uz": "Hazorasp qal'asi",
+   "name_ru": "Крепость Хазарасп",
+   "name_en": "Khazarasp Fortress",
+   "description_uz": "Qadimiy Xorazm qal'asi devorlari; UNESCO dastlabki ro'yxatida.",
+   "lat": 41.32,
+   "lon": 61.074,
+   "tags": [
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo"
+   ],
+   "info_source": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Uzbekistan"
+  },
+  {
+   "slug": "savitskiy-muzeyi",
+   "category": "muzey",
+   "region": "qoraqalpogiston",
+   "name_uz": "I. Savitskiy nomidagi san'at muzeyi",
+   "name_ru": "Музей искусств им. И. Савицкого",
+   "name_en": "Savitsky Museum of Art",
+   "description_uz": "Nukusdagi muzey: sobiq Ittifoqdagi rus avangardining eng yirik to'plamlaridan biri saqlanadi.",
+   "lat": 42.4645,
+   "lon": 59.6137,
+   "tags": [
+    "museum",
+    "art"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.lonelyplanet.com/uzbekistan/karakalpakstan/nukus/attractions"
+  },
+  {
+   "slug": "qoraqalpogiston-olkashunoslik-muzeyi",
+   "category": "muzey",
+   "region": "qoraqalpogiston",
+   "name_uz": "Qoraqalpog'iston tarix va o'lkashunoslik muzeyi",
+   "name_ru": "Музей истории и краеведения Каракалпакстана",
+   "name_en": "Karakalpakstan State Museum of Local History",
+   "description_uz": "Mintaqa tarixi, tabiati va qoraqalpoq madaniyatiga oid ekspozitsiyalar.",
+   "lat": 42.461,
+   "lon": 59.609,
+   "tags": [
+    "museum",
+    "history"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.bradtguides.com/destinations/asia/karakalpakstan/"
+  },
+  {
+   "slug": "mizdahkon",
+   "category": "ziyoratgoh",
+   "region": "qoraqalpogiston",
+   "name_uz": "Mizdahkon majmuasi",
+   "name_ru": "Некрополь Миздахкан",
+   "name_en": "Mizdakhan Necropolis",
+   "description_uz": "Xo'jayli yaqinidagi qadimiy nekropol va maqbaralar; Nukusdan taxminan 20 km.",
+   "lat": 42.405,
+   "lon": 59.38,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.lonelyplanet.com/uzbekistan/karakalpakstan/nukus/attractions"
+  },
+  {
+   "slug": "chilpiq",
+   "category": "tarixiy",
+   "region": "qoraqalpogiston",
+   "name_uz": "Chilpiq dahmasi",
+   "name_ru": "Чильпик",
+   "name_en": "Chilpik Dakhma",
+   "description_uz": "Tepalik ustidagi 2000 yillik zardushtiylar \"sukunat minorasi\"; quyosh botishi manzarasi mashhur.",
+   "lat": 42.2525,
+   "lon": 60.072,
+   "tags": [
+    "history",
+    "archaeology",
+    "view"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://issuu.com/hertspress/docs/oca_47_online/s/18698495"
+  },
+  {
+   "slug": "moynoq-kemalar-qabristoni",
+   "category": "diqqatga-sazovor",
+   "region": "qoraqalpogiston",
+   "name_uz": "Mo'ynoq: kemalar qabristoni",
+   "name_ru": "Муйнак: кладбище кораблей",
+   "name_en": "Muynak Ship Graveyard",
+   "description_uz": "Orol dengizi bo'yidagi sobiq port; qumda qolgan kemalar va Orol tarixi muzeyi.",
+   "lat": 43.77,
+   "lon": 59.027,
+   "tags": [
+    "history",
+    "photo"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://eurasia.travel/?p=11990"
+  },
+  {
+   "slug": "ayoz-qala",
+   "category": "tarixiy",
+   "region": "qoraqalpogiston",
+   "name_uz": "Ayoz qal'a",
+   "name_ru": "Аяз-Кала",
+   "name_en": "Ayaz Kala",
+   "description_uz": "Qadimiy Xorazm mudofaa tizimiga kirgan uchta qal'a majmuasi; yaqinida o'tov lager bor.",
+   "lat": 41.995,
+   "lon": 61.01,
+   "tags": [
+    "history",
+    "archaeology",
+    "view"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://weproject.media/en/articles/detail/discover-karakalpakstan-ancient-fortresses-the-aral-sea-and-desert-landscapes/?amp=y"
+  },
+  {
+   "slug": "tuproq-qala",
+   "category": "tarixiy",
+   "region": "qoraqalpogiston",
+   "name_uz": "Tuproq qal'a",
+   "name_ru": "Топрак-Кала",
+   "name_en": "Toprak Kala",
+   "description_uz": "Qadimiy Xorazm qal'asi xarobalari; qazishmalarda devoriy rasm va zargarlik buyumlari topilgan.",
+   "lat": 41.928,
+   "lon": 60.823,
+   "tags": [
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo"
+   ],
+   "info_source": "https://eurasia.travel/?p=11990"
+  },
+  {
+   "slug": "sulton-uvays-bobo",
+   "category": "ziyoratgoh",
+   "region": "qoraqalpogiston",
+   "name_uz": "Sulton Uvays bobo ziyoratgohi",
+   "name_ru": "Зиярат Султан Увайс",
+   "name_en": "Sultan Uvays Shrine",
+   "description_uz": "Sulton Uvays tog'idagi mashhur ziyoratgoh.",
+   "lat": 41.9333,
+   "lon": 60.65,
+   "tags": [
+    "pilgrimage",
+    "mountain"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://uk.trip.com/travel-guide/destination/karakalpakstan-1699332"
+  },
+  {
+   "slug": "rabot-i-malik",
+   "category": "tarixiy",
+   "region": "navoiy",
+   "name_uz": "Rabot-i Malik karvonsaroyi va sardobasi",
+   "name_ru": "Рабати-Малик",
+   "name_en": "Rabati Malik Caravanserai",
+   "description_uz": "XI asr karvonsaroyi qoldiqlari va yonidagi gumbazli suv ombori (sardoba), Navoiy–Buxoro yo'lida.",
+   "lat": 40.1385,
+   "lon": 65.132,
+   "tags": [
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.wanderlustmagazine.com/?p=74516"
+  },
+  {
+   "slug": "nurota-chashma-majmuasi",
+   "category": "ziyoratgoh",
+   "region": "navoiy",
+   "name_uz": "Nurota: Chashma majmuasi",
+   "name_ru": "Нурата: комплекс Чашма",
+   "name_en": "Nurata Chashma Complex",
+   "description_uz": "Muqaddas buloq atrofidagi ziyoratgoh; yonida Iskandar Zulqarnaynga nisbat beriladigan qal'a qoldiqlari.",
+   "lat": 40.562,
+   "lon": 65.689,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "water"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://gov.uz/en/nurota/news/view/92060"
+  },
+  {
+   "slug": "sarmishsoy-petrogliflari",
+   "category": "tarixiy",
+   "region": "navoiy",
+   "name_uz": "Sarmishsoy petrogliflari",
+   "name_ru": "Петроглифы Сармишсая",
+   "name_en": "Sarmishsay Petroglyphs",
+   "description_uz": "Darada minglab qoyatosh suratlari; bronza davriga oid, piyoda sayr orqali ko'riladi.",
+   "lat": 40.23,
+   "lon": 65.6,
+   "tags": [
+    "history",
+    "archaeology",
+    "hiking"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.routard.com/fr/guide/asie/ouzbekistan/navoi"
+  },
+  {
+   "slug": "aydarkol",
+   "category": "tabiat",
+   "region": "jizzax",
+   "name_uz": "Aydarko'l",
+   "name_ru": "Озеро Айдаркуль",
+   "name_en": "Aydarkul Lake",
+   "description_uz": "Qizilqumdagi ulkan ko'l: o'tov lagerlar, tuyada sayr va baliq ovi. Ko'l Jizzax va Navoiy (Nurota) hududlariga tutash.",
+   "lat": 40.883,
+   "lon": 66.917,
+   "tags": [
+    "water",
+    "nature",
+    "desert",
+    "yurt"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples"
+   ],
+   "info_source": "https://www.orexca.com/uzbekistan/aydarkul_lake.htm"
+  },
+  {
+   "slug": "sentob-qishlogi",
+   "category": "dam-olish",
+   "region": "navoiy",
+   "name_uz": "Sentob qishlog'i",
+   "name_ru": "Кишлак Сентоб",
+   "name_en": "Sentob village",
+   "description_uz": "Nurota tog'laridagi qishloq: oilaviy mehmon uylari, ekoturizm; BMT Turizm tashkiloti \"eng yaxshi turistik qishloq\" deb tan olgan.",
+   "lat": 40.66,
+   "lon": 66.4,
+   "tags": [
+    "nature",
+    "mountain",
+    "village"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples",
+    "solo"
+   ],
+   "info_source": "https://euronews.com/travel/2025/10/07/navoi-uzbekistan-eco-villages-desert-yurts-and-ancient-heritage-in-central-asia"
+  },
+  {
+   "slug": "mir-said-bahrom-maqbarasi",
+   "category": "ziyoratgoh",
+   "region": "navoiy",
+   "name_uz": "Mir Said Bahrom maqbarasi",
+   "name_ru": "Мавзолей Мир-Саида Бахрома",
+   "name_en": "Mir-Sayid Bakhrom Mausoleum",
+   "description_uz": "Karmanadagi X–XI asr maqbarasi; UNESCO dastlabki ro'yxatida.",
+   "lat": 40.1386,
+   "lon": 65.3554,
+   "tags": [
+    "pilgrimage",
+    "history"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Uzbekistan"
+  },
+  {
+   "slug": "andijon-bobur-bogi",
+   "category": "park",
+   "region": "andijon",
+   "name_uz": "Bobur bog'i (Bog'ishamol)",
+   "name_ru": "Парк Бабура (Богишамол)",
+   "name_en": "Babur Memorial Park",
+   "description_uz": "Bog'ishamol tepaligidagi yodgorlik bog'i: Bobur uy-muzeyi, osma yo'l va shahar manzarasi.",
+   "lat": 40.747,
+   "lon": 72.405,
+   "tags": [
+    "walk",
+    "view",
+    "museum",
+    "kids"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.advantour.com/us/uzbekistan/andijan/bobur-park.htm"
+  },
+  {
+   "slug": "andijon-jome-majmuasi",
+   "category": "tarixiy",
+   "region": "andijon",
+   "name_uz": "Andijon Jome majmuasi",
+   "name_ru": "Комплекс Джами (Андижан)",
+   "name_en": "Andijan Jami Complex",
+   "description_uz": "Jome masjidi va madrasasi; madrasa binosida viloyat tarix va madaniyat muzeyi joylashgan.",
+   "lat": 40.7891,
+   "lon": 72.3458,
+   "tags": [
+    "history",
+    "museum",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://api-portal.gov.uz/uploads/146/2026/05/08/99d94839-edf6-112a-d353-e2ce2d16141c_media_.pdf"
+  },
+  {
+   "slug": "bobur-adabiy-muzeyi",
+   "category": "muzey",
+   "region": "andijon",
+   "name_uz": "Bobur adabiy muzeyi",
+   "name_ru": "Литературный музей Бабура",
+   "name_en": "Babur Literary Museum",
+   "description_uz": "Eski bozor yaqinidagi muzey: Bobur va \"Boburnoma\"ga bag'ishlangan ekspozitsiya.",
+   "lat": 40.79,
+   "lon": 72.343,
+   "tags": [
+    "museum",
+    "history",
+    "literature"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://visitsilkroad.org/?p=1552"
+  },
+  {
+   "slug": "afsonalar-vodiysi",
+   "category": "kongilochar",
+   "region": "namangan",
+   "name_uz": "Afsonalar vodiysi",
+   "name_ru": "Парк «Долина легенд»",
+   "name_en": "Valley of Legends",
+   "description_uz": "Namangandagi tematik park: ertak qahramonlari, attraksionlar va oilaviy dam olish.",
+   "lat": 41.01,
+   "lon": 71.65,
+   "tags": [
+    "attractions",
+    "kids",
+    "walk"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "friends"
+   ],
+   "info_source": "https://uzbekistan.travel/en/o/pilgrimage-tour-andijan-and-namangan-regions/"
+  },
+  {
+   "slug": "mullo-qirgiz-madrasasi",
+   "category": "tarixiy",
+   "region": "namangan",
+   "name_uz": "Mullo Qirg'iz madrasasi",
+   "name_ru": "Медресе Муллы Киргиза",
+   "name_en": "Mullah Kyrgyz Madrasa",
+   "description_uz": "XX asr boshidagi madrasa, Farg'ona vodiysi me'morchiligining namunasi.",
+   "lat": 40.9965,
+   "lon": 71.6745,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://backpackmoments.com/?p=3635"
+  },
+  {
+   "slug": "xoja-amin-maqbarasi",
+   "category": "ziyoratgoh",
+   "region": "namangan",
+   "name_uz": "Xo'ja Amin maqbarasi (Xo'jamni qabri)",
+   "name_ru": "Мавзолей Ходжа Амина",
+   "name_en": "Khoja Amin Mausoleum",
+   "description_uz": "XVIII asr maqbarasi va masjidi; mozaik bezaklari bilan ajralib turadi.",
+   "lat": 40.998836,
+   "lon": 71.68415,
+   "tags": [
+    "pilgrimage",
+    "history"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://traveltomorrow.com/?p=302",
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap way/625102188 (ODbL)"
+  },
+  {
+   "slug": "namangan-bobur-bogi",
+   "category": "park",
+   "region": "namangan",
+   "name_uz": "Bobur bog'i (Namangan)",
+   "name_ru": "Парк Бабура (Наманган)",
+   "name_en": "Babur Park (Namangan)",
+   "description_uz": "Shahar markazidagi bog'; yaqinida tabiiy tarix muzeyi bor.",
+   "lat": 41.0005,
+   "lon": 71.67,
+   "tags": [
+    "walk",
+    "kids"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://traveltomorrow.com/?p=302",
+   "price_min": 0
+  },
+  {
+   "slug": "axsikent",
+   "category": "tarixiy",
+   "region": "namangan",
+   "name_uz": "Axsikent arxeologik yodgorligi",
+   "name_ru": "Ахсикент",
+   "name_en": "Akhsiket",
+   "description_uz": "Farg'ona vodiysining qadimiy poytaxti xarobalari; UNESCO dastlabki ro'yxatida.",
+   "lat": 40.88,
+   "lon": 71.53,
+   "tags": [
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo"
+   ],
+   "info_source": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Uzbekistan"
+  },
+  {
+   "slug": "xudoyorxon-saroyi",
+   "category": "muzey",
+   "region": "fargona",
+   "name_uz": "Xudoyorxon saroyi (Qo'qon)",
+   "name_ru": "Дворец Худояр-хана",
+   "name_en": "Khudoyar Khan Palace",
+   "description_uz": "1873-yilda qurilgan Qo'qon xonining saroyi; ichida o'lkashunoslik muzeyi.",
+   "lat": 40.5367,
+   "lon": 70.944,
+   "tags": [
+    "history",
+    "museum",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.lonelyplanet.com/uzbekistan/fergana-valley/attractions"
+  },
+  {
+   "slug": "qoqon-jome-masjidi",
+   "category": "tarixiy",
+   "region": "fargona",
+   "name_uz": "Qo'qon Jome masjidi",
+   "name_ru": "Джума-мечеть (Коканд)",
+   "name_en": "Kokand Jami Mosque",
+   "description_uz": "1812-yilda qurilgan, Qo'qonning eng katta masjidi; amaliy san'at muzeyi joylashgan.",
+   "lat": 40.529,
+   "lon": 70.937,
+   "tags": [
+    "history",
+    "architecture",
+    "museum"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://backpackmoments.com/?p=3635"
+  },
+  {
+   "slug": "norbotabiy-madrasasi",
+   "category": "tarixiy",
+   "region": "fargona",
+   "name_uz": "Norbo'tabiy madrasasi",
+   "name_ru": "Медресе Нарбутабия",
+   "name_en": "Norbutabiy Madrasa",
+   "description_uz": "Qo'qondagi XVIII asr madrasasi.",
+   "lat": 40.5325,
+   "lon": 70.933,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.expedia.com/es/things-to-do/null.a2939653.detalles-actividades"
+  },
+  {
+   "slug": "yodgorlik-ipak-fabrikasi",
+   "category": "diqqatga-sazovor",
+   "region": "fargona",
+   "name_uz": "\"Yodgorlik\" ipak fabrikasi (Marg'ilon)",
+   "name_ru": "Шёлковая фабрика «Ёдгорлик»",
+   "name_en": "Yodgorlik Silk Factory",
+   "description_uz": "Ipak qo'lda tayyorlanishini — pilladan to'qimagacha — ko'rish mumkin; yakshanba kuni yopiq.",
+   "lat": 40.47,
+   "lon": 71.718,
+   "tags": [
+    "crafts",
+    "culture",
+    "shopping"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.lonelyplanet.com/uzbekistan/fergana-valley/attractions"
+  },
+  {
+   "slug": "kumtepa-bozori",
+   "category": "diqqatga-sazovor",
+   "region": "fargona",
+   "name_uz": "Kumtepa bozori",
+   "name_ru": "Базар Кумтепа",
+   "name_en": "Kumtepa Bazaar",
+   "description_uz": "Marg'ilondan 5 km g'arbdagi an'anaviy bozor.",
+   "lat": 40.471,
+   "lon": 71.665,
+   "tags": [
+    "shopping",
+    "culture"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://www.lonelyplanet.com/uzbekistan/fergana-valley/attractions",
+   "price_min": 0
+  },
+  {
+   "slug": "rishton-kulolchilik",
+   "category": "diqqatga-sazovor",
+   "region": "fargona",
+   "name_uz": "Rishton kulolchilik ustaxonalari",
+   "name_ru": "Риштанская керамика",
+   "name_en": "Rishtan ceramics workshops",
+   "description_uz": "\"O'zbekistonning asosiy kulolchilik ustaxonasi\" deb ataladigan shaharcha: yuzdan ortiq usta ishlaydi.",
+   "lat": 40.357,
+   "lon": 71.284,
+   "tags": [
+    "crafts",
+    "culture",
+    "shopping"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://uzbekistan.travel/storage/app/media/FerghanaValley.pdf"
+  },
+  {
+   "slug": "shohimardon",
+   "category": "tabiat",
+   "region": "fargona",
+   "name_uz": "Shohimardon",
+   "name_ru": "Шахимардан",
+   "name_en": "Shohimardon",
+   "description_uz": "Tog'lar orasidagi dam olish maskani: Ko'ksuv daryosi, Ko'lyirkin ko'li, osma yo'l.",
+   "lat": 39.984,
+   "lon": 71.802,
+   "tags": [
+    "mountain",
+    "water",
+    "nature"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Uzbekistan"
+  },
+  {
+   "slug": "alfargoniy-bogi",
+   "category": "park",
+   "region": "fargona",
+   "name_uz": "Al-Farg'oniy bog'i",
+   "name_ru": "Парк Аль-Фаргани",
+   "name_en": "Ahmad al-Fergani Park",
+   "description_uz": "Farg'ona shahrining markaziy bog'i: sayr yo'laklari va attraksionlar.",
+   "lat": 40.384,
+   "lon": 71.783,
+   "tags": [
+    "walk",
+    "kids"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://www.advantour.com/uzbekistan/tours/extention-fergana-valley.htm?class=1&person=1",
+   "price_min": 0
+  },
+  {
+   "slug": "oqsaroy",
+   "category": "tarixiy",
+   "region": "qashqadaryo",
+   "name_uz": "Oqsaroy saroyi (Shahrisabz)",
+   "name_ru": "Дворец Ак-Сарай",
+   "name_en": "Ak-Saray Palace",
+   "description_uz": "Amir Temur farmoni bilan qurilgan saroyning ulkan peshtoq qoldiqlari; yonida Amir Temur haykali.",
+   "lat": 39.0625,
+   "lon": 66.829,
+   "tags": [
+    "history",
+    "architecture",
+    "photo"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://gov.uz/oz/uzbektourism/news/view/211035"
+  },
+  {
+   "slug": "dorus-saodat",
+   "category": "ziyoratgoh",
+   "region": "qashqadaryo",
+   "name_uz": "Dor us-Saodat majmuasi",
+   "name_ru": "Комплекс Дорус-Саодат",
+   "name_en": "Dorus-Saodat Complex",
+   "description_uz": "Temuriylar maqbarasi: Amir Temurning o'g'li Jahongir dafn etilgan.",
+   "lat": 39.05,
+   "lon": 66.831,
+   "tags": [
+    "pilgrimage",
+    "history"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://blogs.timesofisrael.com/ancient-and-unique-uzbekistan-qashqadaryo-iv/"
+  },
+  {
+   "slug": "kok-gumbaz-masjidi",
+   "category": "tarixiy",
+   "region": "qashqadaryo",
+   "name_uz": "Ko'k Gumbaz masjidi (Dor ut-Tilovat)",
+   "name_ru": "Мечеть Кок-Гумбаз",
+   "name_en": "Kok Gumbaz Mosque",
+   "description_uz": "XV asrda Ulug'bek qurdirgan jome masjidi, Dor ut-Tilovat majmuasi tarkibida.",
+   "lat": 39.049614,
+   "lon": 66.82721,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://gov.uz/oz/uzbektourism/news/view/211035",
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap way/171374621 (ODbL)"
+  },
+  {
+   "slug": "miraki",
+   "category": "dam-olish",
+   "region": "qashqadaryo",
+   "name_uz": "Miraki dam olish mahallasi",
+   "name_ru": "Мираки",
+   "name_en": "Miraki",
+   "description_uz": "Hisor tog' etagida, Shahrisabzdan taxminan 30 km: tog' havosi, daryo va mehmon uylar.",
+   "lat": 38.962,
+   "lon": 67.115,
+   "tags": [
+    "mountain",
+    "nature",
+    "summer"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://gov.uz/oz/uzbektourism/news/view/211035"
+  },
+  {
+   "slug": "langar-ota",
+   "category": "ziyoratgoh",
+   "region": "qashqadaryo",
+   "name_uz": "Hazrati Langar ota ziyoratgohi",
+   "name_ru": "Святыня Лангар-ата",
+   "name_en": "Langar-Ota Sanctuary",
+   "description_uz": "Tog' qishlog'idagi qadimiy ziyoratgoh, Qashqadaryo va Samarqand chegarasi yaqinida.",
+   "lat": 38.683173,
+   "lon": 66.759972,
+   "tags": [
+    "pilgrimage",
+    "mountain"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://yuz.uz/uz/news/tilsimlarga-tola-tarixiy-maskan-qr-kod-uchun",
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap node/7139317633 (ODbL)"
+  },
+  {
+   "slug": "qarshi-odina-masjidi",
+   "category": "tarixiy",
+   "region": "qashqadaryo",
+   "name_uz": "Odina masjidi (Qarshi)",
+   "name_ru": "Мечеть Одина (Карши)",
+   "name_en": "Odina Mosque (Karshi)",
+   "description_uz": "Qarshi shahridagi tarixiy masjid.",
+   "lat": 38.867703,
+   "lon": 65.803305,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://yuz.uz/uz/news/qashqadaryoda-17-ta-yirik-turistik-obekt-sayyohlarni-qabul-qilmoqda",
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap relation/14170945 (ODbL)"
+  },
+  {
+   "slug": "hakim-at-termiziy",
+   "category": "ziyoratgoh",
+   "region": "surxondaryo",
+   "name_uz": "Al-Hakim at-Termiziy majmuasi",
+   "name_ru": "Комплекс аль-Хаким ат-Термези",
+   "name_en": "Al-Hakim at-Termizi Complex",
+   "description_uz": "Termizning bosh ziyoratgohi: so'fiy olim maqbarasi va atrofidagi bog'.",
+   "lat": 37.265867,
+   "lon": 67.189196,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "garden"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://uzbekistan.travel/en/i/termez/",
+   "coordinates_verified": true,
+   "coord_source": "OpenStreetMap way/351273147 (ODbL)"
+  },
+  {
+   "slug": "sulton-saodat",
+   "category": "ziyoratgoh",
+   "region": "surxondaryo",
+   "name_uz": "Sulton Saodat majmuasi",
+   "name_ru": "Комплекс Султан-Саодат",
+   "name_en": "Sultan Saodat Complex",
+   "description_uz": "Termiz sayyidlari sulolasining maqbaralar majmuasi.",
+   "lat": 37.258,
+   "lon": 67.219,
+   "tags": [
+    "pilgrimage",
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://orexca.com/monuments_termez.shtml"
+  },
+  {
+   "slug": "fayoztepa",
+   "category": "tarixiy",
+   "region": "surxondaryo",
+   "name_uz": "Fayoztepa buddaviylik ibodatxonasi",
+   "name_ru": "Фаязтепа",
+   "name_en": "Fayaz Tepa",
+   "description_uz": "I asrga oid buddaviylik monastiri xarobalari.",
+   "lat": 37.2625,
+   "lon": 67.201,
+   "tags": [
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://kupi.com/en/explore/uzbekistan/termez"
+  },
+  {
+   "slug": "qoratepa",
+   "category": "tarixiy",
+   "region": "surxondaryo",
+   "name_uz": "Qoratepa",
+   "name_ru": "Кара-Тепе",
+   "name_en": "Kara Tepa",
+   "description_uz": "Qadimiy Termizdagi buddaviylik majmuasi qoldiqlari.",
+   "lat": 37.268,
+   "lon": 67.183,
+   "tags": [
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo"
+   ],
+   "info_source": "https://factsanddetails.com/central-asia/Uzbekistan/sub8_3h/entry-6872.html"
+  },
+  {
+   "slug": "qirqqiz-qalasi",
+   "category": "tarixiy",
+   "region": "surxondaryo",
+   "name_uz": "Qirqqiz qal'asi",
+   "name_ru": "Крепость Кырк-Кыз",
+   "name_en": "Kirk-Kiz Fortress",
+   "description_uz": "Termiz g'arbidagi xom g'ishtli to'rtburchak qal'a; \"qirq qiz\" afsonasi bilan bog'liq.",
+   "lat": 37.234,
+   "lon": 67.245,
+   "tags": [
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://api-portal.gov.uz/uploads/86f04ad7-c766-83e9-d20d-19bdf961e4c5_media_.pdf"
+  },
+  {
+   "slug": "zurmala-stupasi",
+   "category": "tarixiy",
+   "region": "surxondaryo",
+   "name_uz": "Zurmala stupasi",
+   "name_ru": "Ступа Зурмала",
+   "name_en": "Zurmala Stupa",
+   "description_uz": "Miloddan avvalgi II asrga oid buddaviylik stupasi qoldig'i.",
+   "lat": 37.229,
+   "lon": 67.259,
+   "tags": [
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo"
+   ],
+   "info_source": "https://orexca.com/uzbekistan/termez/monuments_termez.htm"
+  },
+  {
+   "slug": "jarqorgon-minorasi",
+   "category": "tarixiy",
+   "region": "surxondaryo",
+   "name_uz": "Jarqo'rg'on minorasi",
+   "name_ru": "Минарет Джаркурган",
+   "name_en": "Jarkurgan Minaret",
+   "description_uz": "XII asr minorasi; nozik g'isht naqshlari bilan mashhur.",
+   "lat": 37.508,
+   "lon": 67.415,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://orexca.com/monuments_termez.shtml"
+  },
+  {
+   "slug": "termiz-arxeologiya-muzeyi",
+   "category": "muzey",
+   "region": "surxondaryo",
+   "name_uz": "Termiz arxeologiya muzeyi",
+   "name_ru": "Термезский археологический музей",
+   "name_en": "Termez Archaeological Museum",
+   "description_uz": "Surxon vohasidagi qazishmalardan topilgan buyumlar: buddaviylik, zardushtiylik va islom davri.",
+   "lat": 37.2266,
+   "lon": 67.28,
+   "tags": [
+    "museum",
+    "history",
+    "archaeology"
+   ],
+   "suitable_for": [
+    "family",
+    "kids",
+    "couples",
+    "friends",
+    "solo",
+    "elderly"
+   ],
+   "info_source": "https://visitsilkroad.org/destination/uzbekistan/surkhandarya/"
+  },
+  {
+   "slug": "zomin-milliy-bogi",
+   "category": "tabiat",
+   "region": "jizzax",
+   "name_uz": "Zomin milliy tabiat bog'i",
+   "name_ru": "Национальный парк «Заамин»",
+   "name_en": "Zaamin National Park",
+   "description_uz": "Turkiston tizmasining shimoliy yonbag'ridagi tog' o'rmonlari; \"O'zbekiston Shveysariyasi\" deb ataladi.",
+   "lat": 39.613,
+   "lon": 68.501,
+   "tags": [
+    "mountain",
+    "nature",
+    "hiking"
+   ],
+   "suitable_for": [
+    "family",
+    "friends",
+    "couples",
+    "solo"
+   ],
+   "info_source": "https://en.wikipedia.org/wiki/Zaamin_National_Park"
+  },
+  {
+   "slug": "zomin-sanatoriysi",
+   "category": "dam-olish",
+   "region": "jizzax",
+   "name_uz": "\"Zomin\" sanatoriysi",
+   "name_ru": "Санаторий «Заамин»",
+   "name_en": "Zaamin Sanatorium",
+   "description_uz": "Milliy bog' hududida, dengiz sathidan taxminan 2000 m balandlikdagi sog'lomlashtirish maskani.",
+   "lat": 39.623,
+   "lon": 68.513,
+   "tags": [
+    "resort",
+    "mountain",
+    "health"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "couples"
+   ],
+   "info_source": "https://uzbekistan.travel/en/o/10-reasons-to-visit-jizzakh-region/"
+  },
+  {
+   "slug": "zomin-qoriqxonasi",
+   "category": "tabiat",
+   "region": "jizzax",
+   "name_uz": "Zomin davlat qo'riqxonasi",
+   "name_ru": "Заповедник «Заамин»",
+   "name_en": "Zaamin State Reserve",
+   "description_uz": "Turkiston tizmasidagi muhofaza etiladigan hudud: archa o'rmonlari va noyob hayvonlar; tashrif ruxsat bilan.",
+   "lat": 39.58,
+   "lon": 68.45,
+   "tags": [
+    "nature",
+    "mountain"
+   ],
+   "suitable_for": [
+    "friends",
+    "solo"
+   ],
+   "info_source": "https://gov.uz/en/eco/news/view/22746"
+  },
+  {
+   "slug": "sardoba-yodgorligi",
+   "category": "tarixiy",
+   "region": "sirdaryo",
+   "name_uz": "Sardoba yodgorligi",
+   "name_ru": "Сардоба",
+   "name_en": "Sardoba cistern",
+   "description_uz": "Karvon yo'lida suv saqlash uchun qurilgan qadimiy gumbazli inshoot.",
+   "lat": 40.43,
+   "lon": 68.2,
+   "tags": [
+    "history"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://api-portal.gov.uz/uploads/6f912f34-a354-b410-5789-5895d1790428_media_.pdf"
+  },
+  {
+   "slug": "guliston-avliyo-nikolay",
+   "category": "diqqatga-sazovor",
+   "region": "sirdaryo",
+   "name_uz": "Avliyo Nikolay ibodatxonasi (Guliston)",
+   "name_ru": "Храм Святого Николая (Гулистан)",
+   "name_en": "St Nicholas Church (Guliston)",
+   "description_uz": "1945-yilda ibodatxona sifatida qurilgan, me'moriy yodgorlik.",
+   "lat": 40.489,
+   "lon": 68.785,
+   "tags": [
+    "history",
+    "architecture"
+   ],
+   "suitable_for": [
+    "family",
+    "elderly",
+    "solo",
+    "couples"
+   ],
+   "info_source": "https://en.wikipedia.com/wiki/Guliston"
+  }
+ ]
 }
