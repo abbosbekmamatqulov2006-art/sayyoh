@@ -5,6 +5,7 @@ import { upsertPlace } from '../src/core/admin.js';
 import { closePool, query } from '../src/core/db.js';
 import { districtKey, findDistrict, recomputeDistrictCenters } from '../src/core/districts.js';
 import { cyrToLat, tidyName } from '../src/core/translit.js';
+import { assembleRings, locate, makeShape } from '../src/core/geo.js';
 import { processRegionDump } from '../scripts/import-osm.js';
 import { hotelCategory, objectCategory } from '../scripts/import-registry.js';
 import { resetDb } from './helpers.js';
@@ -69,6 +70,42 @@ describe('OSM dump importi (tumanlar bilan)', () => {
   it('matndagi tuman nomi topiladi (kirill ham)', async () => {
     expect((await findDistrict('toshkent-v', 'Бўстонлиқ тумани'))?.name_uz).toBe('Bo‘stonliq tumani');
     expect(await findDistrict('toshkent-v', 'Chinoz tumani')).toBeNull();
+  });
+});
+
+describe('geometriya (v3 format)', () => {
+  it('bo‘laklardan halqa yig‘iladi, ichki shahar ustun', () => {
+    // Katta tuman: 0..10 kvadrat, ikki bo'lak (biri teskari yo'nalishda); ichida shahar: 4..6
+    const big = assembleRings([[[0, 0], [10, 0], [10, 10]], [[0, 0], [0, 10], [10, 10]]]);
+    expect(big).toHaveLength(1);
+    const city = assembleRings([[[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]]]);
+    const shapes = [makeShape('tuman', big), makeShape('shahar', city)];
+    expect(locate([5, 5], shapes)?.data).toBe('shahar');
+    expect(locate([1, 1], shapes)?.data).toBe('tuman');
+    expect(locate([11, 1], shapes)).toBeNull();
+  });
+
+  it('v3 dump: obyektlar chegara bo‘yicha tumanga bog‘lanadi', async () => {
+    const sq = (x0: number, y0: number, x1: number, y1: number) => [
+      { type: 'way', role: 'outer', geometry: [{ lon: x0, lat: y0 }, { lon: x1, lat: y0 }, { lon: x1, lat: y1 }] },
+      { type: 'way', role: 'outer', geometry: [{ lon: x1, lat: y1 }, { lon: x0, lat: y1 }, { lon: x0, lat: y0 }] },
+    ];
+    const dump = { elements: [
+      { type: 'relation', id: 501, tags: { admin_level: '6', name: 'Urgut tumani' }, members: sq(67.0, 39.2, 67.5, 39.6) },
+      { type: 'relation', id: 502, tags: { admin_level: '6', name: 'Bulung‘ur tumani' }, members: sq(67.5, 39.6, 68.0, 40.0) },
+      { type: 'node', id: 77, lat: 39.40, lon: 67.26, tags: { leisure: 'park', name: 'Chor Chinor' } },
+      { type: 'node', id: 78, lat: 39.80, lon: 67.70, tags: { historic: 'monument', name: 'Eski qal‘a' } },
+      { type: 'node', id: 79, lat: 39.10, lon: 66.90, tags: { tourism: 'museum', name: 'Chegaradan tashqari muzey' } },
+    ] };
+    const r = await processRegionDump('samarqand', dump as any);
+    expect(r.ok).toBe(3);
+    const rows = (await query(`SELECT p.name_uz, d.name_uz d FROM places p LEFT JOIN districts d ON d.id = p.district_id
+                               WHERE p.source_ref IN ('node/77','node/78','node/79') ORDER BY 1`)).rows;
+    expect(rows).toEqual([
+      { name_uz: 'Chegaradan tashqari muzey', d: null },
+      { name_uz: 'Chor Chinor', d: 'Urgut tumani' },
+      { name_uz: 'Eski qal‘a', d: 'Bulung‘ur tumani' },
+    ]);
   });
 });
 

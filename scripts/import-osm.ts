@@ -13,7 +13,8 @@
  * Ma'lumot litsenziyasi: ODbL. Saytda "© OpenStreetMap contributors" deb ko'rsatish shart.
  */
 import { upsertPlace } from '../src/core/admin.js';
-import { recomputeDistrictCenters, upsertDistrict } from '../src/core/districts.js';
+import { looksLikeDistrict, recomputeDistrictCenters, upsertDistrict } from '../src/core/districts.js';
+import { assembleRings, locate, makeShape, type Pt } from '../src/core/geo.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { closePool } from '../src/core/db.js';
@@ -101,30 +102,36 @@ export function isGenericName(name: string): boolean {
 }
 
 export function buildQuery(areaName: string, opts: { withFood?: boolean } = {}): string {
-  const food = opts.withFood ? `nwr["amenity"~"^(restaurant|cafe)$"]["name"](area.d);` : '';
-  // Avval hududdagi tumanlar (admin_level=6), so'ng har bir tuman uchun: tuman belgisi + uning obyektlari
+  const food = opts.withFood ? `nwr["amenity"~"^(restaurant|cafe)$"]["name"](area.r);` : '';
+  // 1) hududdagi tumanlar chegarasi (geometriya bilan), 2) hududdagi obyektlar.
+  // Qaysi tumanga tegishliligi bizning tomonda hisoblanadi — server uchun yengil so'rov.
   return `[out:json][timeout:600];
 area["name:en"="${areaName}"]["admin_level"="4"]->.r;
-rel(area.r)["boundary"="administrative"]["admin_level"="6"]->.dr;
-.dr out tags;
-.dr map_to_area->.ds;
-foreach.ds->.d(
-  .d out ids;
-  ( nwr["tourism"~"^(museum|attraction|zoo|theme_park|viewpoint|hotel|guest_house|hostel|motel|camp_site|chalet|apartment)$"]["name"](area.d);
-    nwr["leisure"~"^(park|garden|water_park|resort|nature_reserve|amusement_arcade)$"]["name"](area.d);
-    nwr["historic"]["name"](area.d);
-    nwr["amenity"="place_of_worship"]["name"](area.d);
-    nwr["natural"~"^(waterfall|peak|cave_entrance|spring|beach)$"]["name"](area.d);
-    nwr["boundary"="national_park"]["name"](area.d);
-    ${food} );
-  out center tags;
-);`;
+rel(area.r)["boundary"="administrative"]["admin_level"="6"];
+out geom;
+( nwr["tourism"~"^(museum|attraction|zoo|theme_park|viewpoint|hotel|guest_house|hostel|motel|camp_site|chalet|apartment)$"]["name"](area.r);
+  nwr["leisure"~"^(park|garden|water_park|resort|nature_reserve|amusement_arcade)$"]["name"](area.r);
+  nwr["historic"]["name"](area.r);
+  nwr["amenity"="place_of_worship"]["name"](area.r);
+  nwr["natural"~"^(waterfall|peak|cave_entrance|spring|beach)$"]["name"](area.r);
+  nwr["boundary"="national_park"]["name"](area.r);
+  ${food} );
+out center tags;`;
 }
 
-export interface OsmDump { elements: (Omit<OsmElement, 'type'> & { type: OsmElement['type'] | 'area' })[] }
+type Member = { type: string; role?: string; geometry?: { lat: number; lon: number }[] };
+export interface OsmDump { elements: (Omit<OsmElement, 'type'> & { type: OsmElement['type'] | 'area'; members?: Member[] })[] }
 
 /** Overpass javobini (jonli yoki faylдан) bazaga yozish: tumanlar + joylar */
 export async function processRegionDump(region: string, dump: OsmDump, opts: { dry?: boolean } = {}) {
+  // v3 format: tuman chegaralari geometriya bilan keladi
+  const relShapes = dump.elements
+    .filter((e) => e.type === 'relation' && e.tags?.admin_level === '6' && e.members && looksLikeDistrict(e.tags))
+    .map((e) => makeShape({ id: e.id, tags: e.tags! }, assembleRings(
+      e.members!.filter((m) => m.type === 'way' && m.role !== 'inner' && m.geometry)
+        .map((m) => m.geometry!.map((g) => [g.lon, g.lat] as Pt)))))
+    .filter((sh) => sh.rings.length);
+  const relDistrict = new Map<number, number | null>();
   const areaTags = new Map<number, Record<string, string>>();
   const areaToDistrict = new Map<number, number | null>();
   const seen = new Set<string>();
@@ -133,7 +140,7 @@ export async function processRegionDump(region: string, dump: OsmDump, opts: { d
   const byCat: Record<string, number> = {};
   for (const el of dump.elements) {
     if (el.type === 'relation' && el.tags?.admin_level === '6' && !el.center) {
-      areaTags.set(3600000000 + el.id, el.tags);
+      if (!el.members) areaTags.set(3600000000 + el.id, el.tags);
       continue;
     }
     if (el.type === 'area') {
@@ -149,7 +156,13 @@ export async function processRegionDump(region: string, dump: OsmDump, opts: { d
     if (opts.dry) { ok++; continue; }
     // Tuman faqat ichida obyekt bo'lsa yaratiladi (qo'shni hududning tumanlari tashlab ketiladi)
     let districtId: number | null = null;
-    if (currentArea != null && areaTags.has(currentArea)) {
+    if (relShapes.length) {
+      const sh = locate([p.lon, p.lat], relShapes);
+      if (sh) {
+        if (!relDistrict.has(sh.data.id)) relDistrict.set(sh.data.id, await upsertDistrict(region, `relation/${sh.data.id}`, sh.data.tags));
+        districtId = relDistrict.get(sh.data.id) ?? null;
+      }
+    } else if (currentArea != null && areaTags.has(currentArea)) {
       if (!areaToDistrict.has(currentArea)) {
         areaToDistrict.set(currentArea, await upsertDistrict(region, `relation/${currentArea - 3600000000}`, areaTags.get(currentArea)!));
       }
@@ -162,7 +175,7 @@ export async function processRegionDump(region: string, dump: OsmDump, opts: { d
       skipped++;
     }
   }
-  return { ok, skipped, byCat, districts: [...areaToDistrict.values()].filter(Boolean).length };
+  return { ok, skipped, byCat, districts: [...areaToDistrict.values(), ...relDistrict.values()].filter(Boolean).length };
 }
 
 export function toPlace(el: OsmElement, region: string) {
@@ -229,10 +242,10 @@ async function importRegion(region: string, opts: { dry: boolean; withFood: bool
 /** Brauzer orqali yuklab olingan sayyoh_osm_<hudud>.json fayllaridan import */
 async function importFromDir(dir: string, dry: boolean) {
   let total = 0;
-  const files = fs.readdirSync(dir).filter((x) => /^sayyoh_osm(v2)?_[a-z-]+\.json$/.test(x));
+  const files = fs.readdirSync(dir).filter((x) => /^sayyoh_osm(v[23])?_[a-z-]+\.json$/.test(x));
   // Bir hudud uchun yangi (v2) fayl bo'lsa, eskisi o'tkazib yuboriladi
   const latest = new Map<string, string>();
-  for (const f of files.sort()) latest.set(f.replace(/^sayyoh_osm(v2)?_/, '').replace(/\.json$/, ''), f);
+  for (const f of files.sort()) latest.set(f.replace(/^sayyoh_osm(v[23])?_/, '').replace(/\.json$/, ''), f);
   for (const [region, f] of [...latest.entries()].sort()) {
     if (!REGION_AREAS[region]) { console.warn('noma\'lum hudud fayli:', f); continue; }
     const dump = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as OsmDump;
