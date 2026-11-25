@@ -7,6 +7,8 @@ export interface PlaceFilters {
   q?: string;
   category?: string[];       // kategoriya sluglari
   region?: string[];         // hudud sluglari
+  district?: string[];       // tuman sluglari
+  districtId?: number[];
   tags?: string[];
   suitableFor?: SuitableFor[];
   maxPrice?: number;         // so'm, kishi boshiga
@@ -31,6 +33,11 @@ export interface PlaceDto {
   description: string | null;
   category: { slug: string; name: string; icon: string | null };
   region: { slug: string; name: string };
+  district: { slug: string; name: string } | null;
+  locationPrecision: 'exact' | 'district';
+  rooms: number | null;
+  beds: number | null;
+  stars: number | null;
   address: string | null;
   lat: number;
   lon: number;

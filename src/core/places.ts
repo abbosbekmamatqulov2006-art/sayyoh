@@ -1,5 +1,5 @@
 import { query } from './db.js';
-import { navLinks } from './nav.js';
+import { navLinks, searchLinks } from './nav.js';
 import type { Lang, PlaceDto, PlaceFilters } from './types.js';
 
 const LANGS: Lang[] = ['uz', 'ru', 'en'];
@@ -15,6 +15,8 @@ function selectSql(lang: Lang, distanceExpr: string) {
     SELECT p.id, p.slug, ${col('name', lang)} AS name, ${col('description', lang)} AS description,
            c.slug AS category_slug, ${col('name', lang, 'c')} AS category_name, c.icon AS category_icon,
            r.slug AS region_slug, ${col('name', lang, 'r')} AS region_name,
+           d.slug AS district_slug, ${col('name', lang, 'd')} AS district_name,
+           p.location_precision, p.rooms, p.beds, p.stars,
            p.address, p.lat, p.lon, p.phone, p.website, p.telegram, p.instagram,
            p.price_min, p.price_max, p.price_note, p.opening_hours, p.tags, p.suitable_for,
            (p.is_featured AND (p.featured_until IS NULL OR p.featured_until > now())) AS is_featured,
@@ -25,7 +27,8 @@ function selectSql(lang: Lang, distanceExpr: string) {
                      FROM place_photos ph WHERE ph.place_id = p.id), '[]'::json) AS photos
     FROM places p
     JOIN categories c ON c.id = p.category_id
-    JOIN regions r ON r.id = p.region_id`;
+    JOIN regions r ON r.id = p.region_id
+    LEFT JOIN districts d ON d.id = p.district_id`;
 }
 
 export function toDto(row: any): PlaceDto {
@@ -36,6 +39,11 @@ export function toDto(row: any): PlaceDto {
     description: row.description,
     category: { slug: row.category_slug, name: row.category_name, icon: row.category_icon },
     region: { slug: row.region_slug, name: row.region_name },
+    district: row.district_slug ? { slug: row.district_slug, name: row.district_name } : null,
+    locationPrecision: row.location_precision,
+    rooms: row.rooms,
+    beds: row.beds,
+    stars: row.stars,
     address: row.address,
     lat: row.lat,
     lon: row.lon,
@@ -51,7 +59,9 @@ export function toDto(row: any): PlaceDto {
     coordinatesVerified: row.coordinates_verified,
     distanceKm: row.distance_km == null ? null : Math.round(row.distance_km * 10) / 10,
     photos: row.photos,
-    nav: navLinks(row.lat, row.lon),
+    nav: row.location_precision === 'district'
+      ? searchLinks([row.name, row.address, row.district_name, row.region_name].filter(Boolean).join(', '))
+      : navLinks(row.lat, row.lon),
   };
 }
 
@@ -74,6 +84,8 @@ export async function searchPlaces(f: PlaceFilters, lang: Lang = 'uz'): Promise<
   }
   if (f.category?.length) where.push(`c.slug = ANY(${add(f.category)})`);
   if (f.region?.length) where.push(`r.slug = ANY(${add(f.region)})`);
+  if (f.district?.length) where.push(`d.slug = ANY(${add(f.district)})`);
+  if (f.districtId?.length) where.push(`p.district_id = ANY(${add(f.districtId)})`);
   if (f.tags?.length) where.push(`p.tags && ${add(f.tags)}`);
   if (f.suitableFor?.length) where.push(`p.suitable_for && ${add(f.suitableFor)}`);
   if (f.freeOnly) where.push(`p.price_min = 0`);
@@ -85,6 +97,8 @@ export async function searchPlaces(f: PlaceFilters, lang: Lang = 'uz'): Promise<
     const la = add(f.lat);
     const lo = add(f.lon);
     distanceExpr = `distance_km(${la}, ${lo}, p.lat, p.lon)`;
+    // Faqat tuman markazi ma'lum bo'lgan joylar masofa bo'yicha qidiruvda chalg'itadi
+    where.push(`p.location_precision = 'exact'`);
     if (f.radiusKm != null) {
       // Avval to'rtburchak (indeks ishlaydi), keyin aniq masofa
       const r = add(f.radiusKm);
@@ -100,7 +114,8 @@ export async function searchPlaces(f: PlaceFilters, lang: Lang = 'uz'): Promise<
   const offset = Math.max(f.offset ?? 0, 0);
 
   const countRes = await query<{ n: string }>(
-    `SELECT count(*)::text AS n FROM places p JOIN categories c ON c.id = p.category_id JOIN regions r ON r.id = p.region_id WHERE ${whereSql}`,
+    `SELECT count(*)::text AS n FROM places p JOIN categories c ON c.id = p.category_id JOIN regions r ON r.id = p.region_id
+     LEFT JOIN districts d ON d.id = p.district_id WHERE ${whereSql}`,
     params,
   );
   const rows = await query(
@@ -149,4 +164,56 @@ export async function placeStats(placeId: number, days = 30) {
     [placeId, days],
   );
   return res.rows;
+}
+
+export async function listDistricts(region: string, lang: Lang = 'uz') {
+  const res = await query(
+    `SELECT d.slug, ${col('name', lang, 'd')} AS name,
+            count(p.id) FILTER (WHERE p.status = 'published')::int AS count
+     FROM districts d JOIN regions r ON r.id = d.region_id
+     LEFT JOIN places p ON p.district_id = d.id
+     WHERE r.slug = $1
+     GROUP BY d.id ORDER BY d.name_uz`,
+    [region],
+  );
+  return res.rows;
+}
+
+/** Qamrov hisoboti: har bir tumanda nechta joy bor (barcha holatlar), maqsad bilan solishtirish uchun */
+export async function coverageReport(target = 10) {
+  const res = await query(
+    `SELECT r.slug AS region, d.slug AS district, d.name_uz AS district_name,
+            count(p.id) FILTER (WHERE c.slug IN ('tarixiy','ziyoratgoh','muzey','diqqatga-sazovor','tabiat','park','zoo','kongilochar','dam-olish'))::int AS attractions,
+            count(p.id) FILTER (WHERE c.slug IN ('mehmonxona','hostel','mehmon-uyi'))::int AS accommodation,
+            count(p.id) FILTER (WHERE c.slug = 'restoran')::int AS food,
+            count(p.id) FILTER (WHERE p.status = 'published')::int AS published,
+            count(p.id) FILTER (WHERE p.location_precision = 'district')::int AS approx_location
+     FROM districts d JOIN regions r ON r.id = d.region_id
+     LEFT JOIN places p ON p.district_id = d.id AND p.status <> 'archived'
+     LEFT JOIN categories c ON c.id = p.category_id
+     GROUP BY r.slug, r.sort, d.slug, d.name_uz ORDER BY r.sort, d.name_uz`,
+  );
+  return res.rows.map((x: any) => ({ ...x, belowTarget: x.attractions < target }));
+}
+
+/** Tumandagi kategoriyalar va ulardagi e'lon qilingan joylar soni */
+export async function districtCategories(districtId: number, lang: Lang = 'uz') {
+  const res = await query(
+    `SELECT c.slug, ${col('name', lang, 'c')} AS name, c.icon, count(*)::int AS count
+     FROM places p JOIN categories c ON c.id = p.category_id
+     WHERE p.district_id = $1 AND p.status = 'published'
+     GROUP BY c.id ORDER BY c.sort`,
+    [districtId],
+  );
+  return res.rows;
+}
+
+export async function listDistrictsWithIds(region: string, lang: Lang = 'uz') {
+  const res = await query(
+    `SELECT d.id, ${col('name', lang, 'd')} AS name, count(p.id) FILTER (WHERE p.status = 'published')::int AS count
+     FROM districts d JOIN regions r ON r.id = d.region_id LEFT JOIN places p ON p.district_id = d.id
+     WHERE r.slug = $1 GROUP BY d.id ORDER BY d.name_uz`,
+    [region],
+  );
+  return res.rows as { id: number; name: string; count: number }[];
 }

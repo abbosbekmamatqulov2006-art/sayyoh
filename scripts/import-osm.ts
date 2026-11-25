@@ -5,6 +5,7 @@
  *   npm run import:osm -- --region samarqand    # bitta hudud
  *   npm run import:osm -- --all --with-food     # restoran va kafelar ham
  *   npm run import:osm -- --all --dry-run       # bazaga yozmasdan, faqat statistika
+ *   npm run import:osm -- --from-dir ~/Downloads  # brauzerda yuklangan sayyoh_osm_*.json fayllaridan
  *   npm run import:osm -- --link-only           # faqat qo'lda kiritilgan joylarni OSM bilan bog'lash
  *
  * Import qilingan joylar `draft` holatida tushadi — moderator ko'rib chiqib `published` qiladi.
@@ -12,6 +13,9 @@
  * Ma'lumot litsenziyasi: ODbL. Saytda "© OpenStreetMap contributors" deb ko'rsatish shart.
  */
 import { upsertPlace } from '../src/core/admin.js';
+import { recomputeDistrictCenters, upsertDistrict } from '../src/core/districts.js';
+import fs from 'node:fs';
+import path from 'node:path';
 import { closePool } from '../src/core/db.js';
 import { linkCuratedToOsm } from '../src/core/osm-link.js';
 import type { SuitableFor } from '../src/core/types.js';
@@ -50,13 +54,17 @@ export function mapCategory(t: Record<string, string>): string | null {
   if (t.tourism === 'zoo') return 'zoo';
   if (t.tourism === 'theme_park' || t.leisure === 'water_park' || t.leisure === 'amusement_arcade') return 'kongilochar';
   if (t.tourism === 'museum') return 'muzey';
-  if (t.amenity === 'place_of_worship' && (t.historic || t.tourism || t.heritage)) return 'ziyoratgoh';
+  // Oddiy mahalla masjidlari emas — faqat tarixiy/meros/turistik belgisi borlari
+  if (t.amenity === 'place_of_worship') return t.historic || t.tourism || t.heritage || t.wikidata || t.wikipedia ? 'ziyoratgoh' : null;
   if (t.historic === 'tomb' || t.historic === 'mausoleum' || t.building === 'mausoleum') return 'ziyoratgoh';
   if (t.historic && !['memorial', 'wayside_cross', 'boundary_stone', 'milestone'].includes(t.historic)) return 'tarixiy';
-  if (t.tourism === 'hotel' || t.tourism === 'guest_house' || t.tourism === 'hostel') return 'mehmonxona';
+  if (t.tourism === 'hostel') return 'hostel';
+  if (t.tourism === 'guest_house') return 'mehmon-uyi';
+  if (t.tourism === 'hotel' || t.tourism === 'motel' || t.tourism === 'apartment') return 'mehmonxona';
   if (t.amenity === 'restaurant' || t.amenity === 'cafe') return 'restoran';
   if (t.leisure === 'park' || t.leisure === 'garden') return 'park';
-  if (t.natural === 'waterfall' || t.natural === 'peak' || t.natural === 'cave_entrance' || t.tourism === 'viewpoint' ||
+  if (t.natural === 'waterfall' || t.natural === 'peak' || t.natural === 'cave_entrance' || t.natural === 'spring' ||
+      t.natural === 'beach' || t.tourism === 'viewpoint' ||
       t.leisure === 'nature_reserve' || t.boundary === 'national_park') return 'tabiat';
   if (t.leisure === 'resort' || t.tourism === 'camp_site' || t.tourism === 'chalet') return 'dam-olish';
   if (t.tourism === 'attraction') return 'diqqatga-sazovor';
@@ -69,6 +77,8 @@ export function enrich(t: Record<string, string>, category: string): { tags: str
   const suit = new Set<SuitableFor>();
   if (t.natural === 'waterfall') tags.add('waterfall');
   if (t.natural === 'peak' || t.natural === 'cave_entrance') { tags.add('mountain'); tags.add('hiking'); }
+  if (t.natural === 'spring' || t.natural === 'beach') tags.add('water');
+  if (t.stars && /^[1-5]$/.test(t.stars)) tags.add(`${t.stars}-star`);
   if (t.tourism === 'viewpoint') tags.add('view');
   if (t.leisure === 'water_park' || t.sport === 'swimming') { tags.add('water'); suit.add('kids'); }
   if (t.tourism === 'theme_park' || t.leisure === 'amusement_arcade') { tags.add('attractions'); suit.add('kids'); suit.add('friends'); }
@@ -91,18 +101,68 @@ export function isGenericName(name: string): boolean {
 }
 
 export function buildQuery(areaName: string, opts: { withFood?: boolean } = {}): string {
-  const food = opts.withFood ? `nwr["amenity"~"^(restaurant|cafe)$"]["name"](area.a);` : '';
-  return `[out:json][timeout:240];
-area["name:en"="${areaName}"]["admin_level"="4"]->.a;
-(
-  nwr["tourism"~"^(museum|attraction|zoo|theme_park|viewpoint|hotel|guest_house|hostel|camp_site|chalet)$"]["name"](area.a);
-  nwr["leisure"~"^(park|garden|water_park|resort|nature_reserve|amusement_arcade)$"]["name"](area.a);
-  nwr["historic"]["name"](area.a);
-  nwr["natural"~"^(waterfall|peak|cave_entrance)$"]["name"](area.a);
-  nwr["boundary"="national_park"]["name"](area.a);
-  ${food}
-);
-out center tags;`;
+  const food = opts.withFood ? `nwr["amenity"~"^(restaurant|cafe)$"]["name"](area.d);` : '';
+  // Avval hududdagi tumanlar (admin_level=6), so'ng har bir tuman uchun: tuman belgisi + uning obyektlari
+  return `[out:json][timeout:600];
+area["name:en"="${areaName}"]["admin_level"="4"]->.r;
+rel(area.r)["boundary"="administrative"]["admin_level"="6"]->.dr;
+.dr out tags;
+.dr map_to_area->.ds;
+foreach.ds->.d(
+  .d out ids;
+  ( nwr["tourism"~"^(museum|attraction|zoo|theme_park|viewpoint|hotel|guest_house|hostel|motel|camp_site|chalet|apartment)$"]["name"](area.d);
+    nwr["leisure"~"^(park|garden|water_park|resort|nature_reserve|amusement_arcade)$"]["name"](area.d);
+    nwr["historic"]["name"](area.d);
+    nwr["amenity"="place_of_worship"]["name"](area.d);
+    nwr["natural"~"^(waterfall|peak|cave_entrance|spring|beach)$"]["name"](area.d);
+    nwr["boundary"="national_park"]["name"](area.d);
+    ${food} );
+  out center tags;
+);`;
+}
+
+export interface OsmDump { elements: (Omit<OsmElement, 'type'> & { type: OsmElement['type'] | 'area' })[] }
+
+/** Overpass javobini (jonli yoki faylдан) bazaga yozish: tumanlar + joylar */
+export async function processRegionDump(region: string, dump: OsmDump, opts: { dry?: boolean } = {}) {
+  const areaTags = new Map<number, Record<string, string>>();
+  const areaToDistrict = new Map<number, number | null>();
+  const seen = new Set<string>();
+  let currentArea: number | null = null;
+  let ok = 0, skipped = 0;
+  const byCat: Record<string, number> = {};
+  for (const el of dump.elements) {
+    if (el.type === 'relation' && el.tags?.admin_level === '6' && !el.center) {
+      areaTags.set(3600000000 + el.id, el.tags);
+      continue;
+    }
+    if (el.type === 'area') {
+      currentArea = el.id;
+      continue;
+    }
+    const key = `${el.type}/${el.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const p = toPlace(el as OsmElement, region);
+    if (!p) { skipped++; continue; }
+    byCat[p.category] = (byCat[p.category] ?? 0) + 1;
+    if (opts.dry) { ok++; continue; }
+    // Tuman faqat ichida obyekt bo'lsa yaratiladi (qo'shni hududning tumanlari tashlab ketiladi)
+    let districtId: number | null = null;
+    if (currentArea != null && areaTags.has(currentArea)) {
+      if (!areaToDistrict.has(currentArea)) {
+        areaToDistrict.set(currentArea, await upsertDistrict(region, `relation/${currentArea - 3600000000}`, areaTags.get(currentArea)!));
+      }
+      districtId = areaToDistrict.get(currentArea) ?? null;
+    }
+    try {
+      await upsertPlace({ ...p, district_id: districtId });
+      ok++;
+    } catch (e) {
+      skipped++;
+    }
+  }
+  return { ok, skipped, byCat, districts: [...areaToDistrict.values()].filter(Boolean).length };
 }
 
 export function toPlace(el: OsmElement, region: string) {
@@ -140,14 +200,14 @@ export function toPlace(el: OsmElement, region: string) {
   };
 }
 
-async function fetchRegion(region: string, withFood: boolean): Promise<OsmElement[]> {
+async function fetchRegion(region: string, withFood: boolean): Promise<OsmDump> {
   for (let attempt = 1; attempt <= 3; attempt++) {
     const res = await fetch(OVERPASS, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'sayyoh-importer/0.2' },
       body: 'data=' + encodeURIComponent(buildQuery(REGION_AREAS[region], { withFood })),
     });
-    if (res.ok) return ((await res.json()) as { elements: OsmElement[] }).elements;
+    if (res.ok) return (await res.json()) as OsmDump;
     if (res.status === 429 || res.status >= 500) {
       console.warn(`  Overpass ${res.status}, ${attempt * 30} s kutamiz…`);
       await new Promise((r) => setTimeout(r, attempt * 30_000));
@@ -160,22 +220,27 @@ async function fetchRegion(region: string, withFood: boolean): Promise<OsmElemen
 
 async function importRegion(region: string, opts: { dry: boolean; withFood: boolean }) {
   console.log(`\n▶ ${region} (${REGION_AREAS[region]})`);
-  const elements = await fetchRegion(region, opts.withFood);
-  const places = elements.map((e) => toPlace(e, region)).filter((p): p is NonNullable<typeof p> => p !== null);
-  const byCat = places.reduce<Record<string, number>>((a, p) => ((a[p.category] = (a[p.category] ?? 0) + 1), a), {});
-  console.log(`  ${elements.length} element, mos keldi: ${places.length}`, byCat);
-  if (opts.dry) return places.length;
-  let ok = 0;
-  for (const p of places) {
-    try {
-      await upsertPlace(p);
-      ok++;
-    } catch (e) {
-      console.warn('  o‘tkazib yuborildi:', p.name_uz, (e as Error).message);
-    }
+  const dump = await fetchRegion(region, opts.withFood);
+  const r = await processRegionDump(region, dump, { dry: opts.dry });
+  console.log(`  ✓ ${r.ok} ta joy, ${r.districts} tuman`, r.byCat);
+  return r.ok;
+}
+
+/** Brauzer orqali yuklab olingan sayyoh_osm_<hudud>.json fayllaridan import */
+async function importFromDir(dir: string, dry: boolean) {
+  let total = 0;
+  const files = fs.readdirSync(dir).filter((x) => /^sayyoh_osm(v2)?_[a-z-]+\.json$/.test(x));
+  // Bir hudud uchun yangi (v2) fayl bo'lsa, eskisi o'tkazib yuboriladi
+  const latest = new Map<string, string>();
+  for (const f of files.sort()) latest.set(f.replace(/^sayyoh_osm(v2)?_/, '').replace(/\.json$/, ''), f);
+  for (const [region, f] of [...latest.entries()].sort()) {
+    if (!REGION_AREAS[region]) { console.warn('noma\'lum hudud fayli:', f); continue; }
+    const dump = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as OsmDump;
+    const r = await processRegionDump(region, dump, { dry });
+    console.log(`▶ ${region}: ${r.ok} ta joy, ${r.districts} tuman`, r.byCat);
+    total += r.ok;
   }
-  console.log(`  ✓ ${ok} ta joy yozildi (draft)`);
-  return ok;
+  return total;
 }
 
 async function main() {
@@ -184,7 +249,10 @@ async function main() {
   const dry = args.includes('--dry-run');
   const withFood = args.includes('--with-food');
 
-  if (!args.includes('--link-only')) {
+  if (arg('--from-dir')) {
+    const total = await importFromDir(arg('--from-dir')!, dry);
+    console.log(`\nJami: ${total}`);
+  } else if (!args.includes('--link-only')) {
     const regions = args.includes('--all') ? Object.keys(REGION_AREAS) : [arg('--region')].filter(Boolean) as string[];
     if (!regions.length || regions.some((r) => !REGION_AREAS[r])) {
       console.error(`--all yoki --region <hudud> kerak. Hududlar: ${Object.keys(REGION_AREAS).join(', ')}`);
@@ -199,6 +267,7 @@ async function main() {
     console.log(`\nJami: ${total}`);
   }
   if (!dry) {
+    await recomputeDistrictCenters();
     const r = await linkCuratedToOsm();
     console.log(`Bog'lash: ${r.linked} ta qo'lda kiritilgan joy OSM'ga bog'landi, ${r.coordinatesUpdated} tasining koordinatasi yangilandi`);
   }

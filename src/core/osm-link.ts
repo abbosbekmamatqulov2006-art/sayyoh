@@ -25,6 +25,8 @@ export async function linkCuratedToOsm(opts: { minSimilarity?: number; maxKm?: n
           AND o.lat BETWEEN s.lat - $2 / 111.0 AND s.lat + $2 / 111.0
           AND distance_km(s.lat, s.lon, o.lat, o.lon) <= $2
      WHERE s.source <> 'osm' AND s.status <> 'archived'
+       AND length(norm_name(s.name_uz)) >= 4
+       AND norm_name(s.name_uz) !~ '^(hostel|mehmonxona|hotel|oilaviy mehmon uyi|mehmon uyi|guest house|guest hause|masjid|park)$'
        AND ${SIM} >= $1
      ORDER BY s.id, ${SIM} DESC, distance_km(s.lat, s.lon, o.lat, o.lon) ASC`,
     [minSim, maxKm],
@@ -35,6 +37,7 @@ export async function linkCuratedToOsm(opts: { minSimilarity?: number; maxKm?: n
     if (!p.verified) {
       await query(
         `UPDATE places s SET lat = o.lat, lon = o.lon, coordinates_verified = true, last_verified_at = now(),
+                location_precision = 'exact', district_id = coalesce(s.district_id, o.district_id),
                 osm_ref = o.source_ref,
                 opening_hours = coalesce(s.opening_hours, o.opening_hours),
                 website = coalesce(s.website, o.website),

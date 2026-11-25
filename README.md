@@ -105,6 +105,40 @@ npm run import:osm -- --link-only          # faqat bog'lash qadami
   topilsa, koordinatasi OSM'dan olinib tasdiqlanadi, OSM dublikati arxivlanadi.
 - Saytda "© OpenStreetMap contributors" yozuvi turishi shart (ODbL).
 
+### Rasmiy reyestrlar (Turizm qo'mitasi)
+
+`data/registry/` — Turizm qo'mitasining 2026-yil avgust holatidagi PDF reyestrlaridan ajratilgan ma'lumotlar
+([manba](https://gov.uz/oz/uzbektourism/sections/oilaviy-mehmon-uylari-reyestri)):
+
+| Fayl | Nima | Soni |
+|---|---|---|
+| `objects.json` | Turistik yo'nalish obyektlarining yagona reyestri (koordinata, ish vaqti, tavsif) | 356 |
+| `hotels.json` | Sertifikatlangan joylashtirish vositalari (xona, o'rin, yulduz) | 1 608 |
+| `hostels.json` | Hostellar yagona reyestri (faoliyatini to'xtatganlar chiqarilgan) | 1 259 |
+| `guesthouses.json` | Oilaviy mehmon uylari reyestri | 4 439 |
+
+Egasining F.I.O., STIR va shaxsiy e-mail manzillari olinmagan; shaxs ismi bilan atalgan mehmon uylari
+"Oilaviy mehmon uyi" deb nomlangan. Hammasi `draft` holatida import qilinadi — telefon va ma'lumotlarni
+joy egasi bilan tasdiqlagandan keyin e'lon qiling.
+
+```bash
+npm run import:registry                       # OSM importidan KEYIN ishga tushiring (tumanlar OSM'dan keladi)
+```
+
+Reyestrda koordinata bo'lmasa, joy OSM'dagi shu tumandagi o'xshash nomli obyektga bog'lanadi; topilmasa,
+tuman markazi qo'yiladi (`location_precision = 'district'`). Bunday joylar xaritada ko'rsatilmaydi va
+navigator tugmalari manzil bo'yicha qidiradi.
+
+### Tumanlar va qamrov
+
+OSM importi har bir obyektni tumanga (admin_level=6) bog'laydi. Qaysi tumanda joy kamligini ko'rish uchun:
+
+```bash
+curl -H "Authorization: Bearer $ADMIN_TOKEN" "http://localhost:3000/api/admin/coverage?target=10"
+```
+
+Brauzer orqali OSM yuklab olingan bo'lsa (`sayyoh_osmv2_<hudud>.json`): `npm run import:osm -- --from-dir ~/Downloads`.
+
 **Joy egalari:** `/add.html` formasi yoki botdagi "➕ Joy qo'shish". **Qo'lda:** admin API.
 
 Boshqa saytlar va Telegram kanallaridan matn yoki rasmni ruxsatsiz ko'chirmang: rasmlarga mualliflik huquqi bor.

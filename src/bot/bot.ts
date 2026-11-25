@@ -2,7 +2,9 @@ import { Bot, InlineKeyboard, Keyboard, type Context } from 'grammy';
 import { recommend } from '../ai/recommend.js';
 import { config } from '../core/config.js';
 import { query } from '../core/db.js';
-import { getPlace, listCategories, listRegions, logEvent, searchPlaces } from '../core/places.js';
+import {
+  districtCategories, getPlace, listCategories, listDistrictsWithIds, listRegions, logEvent, searchPlaces,
+} from '../core/places.js';
 import { esc, PAGE, placeCard, placeListKeyboard } from './render.js';
 
 const BTN = {
@@ -123,7 +125,50 @@ export function createBot(token = config.telegramToken) {
     );
   });
 
-  bot.callbackQuery(/^(cat|reg):([a-z0-9-]+):(\d+)$/, async (ctx) => {
+  // Hudud tanlanganda — tumanlar ro'yxati
+  bot.callbackQuery(/^reg:([a-z0-9-]+):0$/, async (ctx) => {
+    const region = ctx.match![1];
+    const ds = (await listDistrictsWithIds(region)).filter((d) => d.count > 0);
+    await ctx.answerCallbackQuery();
+    if (!ds.length) {
+      const res = await searchPlaces({ region: [region], limit: PAGE });
+      return ctx.reply(`Topildi: ${res.total} ta`, { reply_markup: placeListKeyboard(res.items, res.total, 0, `regall:${region}`) });
+    }
+    const kb = new InlineKeyboard();
+    ds.forEach((d, i) => {
+      kb.text(`${d.name} (${d.count})`.slice(0, 40), `d:${d.id}`);
+      if (i % 2 === 1) kb.row();
+    });
+    kb.row().text('📋 Butun hudud bo‘yicha', `regall:${region}:0`);
+    await ctx.reply('Tumanni tanlang:', { reply_markup: kb });
+  });
+
+  // Tuman tanlanganda — undagi kategoriyalar
+  bot.callbackQuery(/^d:(\d+)$/, async (ctx) => {
+    const id = Number(ctx.match![1]);
+    const cats = await districtCategories(id);
+    await ctx.answerCallbackQuery();
+    if (!cats.length) return ctx.reply('Bu tumanda hozircha e’lon qilingan joy yo‘q.');
+    const kb = new InlineKeyboard();
+    cats.forEach((c: any, i: number) => {
+      kb.text(`${c.icon ?? ''} ${c.name} (${c.count})`.slice(0, 40), `dc:${id}:${c.slug}:0`);
+      if (i % 2 === 1) kb.row();
+    });
+    await ctx.reply('Nima qidiryapsiz?', { reply_markup: kb });
+  });
+
+  bot.callbackQuery(/^dc:(\d+):([a-z-]+):(\d+)$/, async (ctx) => {
+    const [, id, cat, off] = ctx.match!;
+    const offset = Number(off);
+    const res = await searchPlaces({ districtId: [Number(id)], category: [cat], limit: PAGE, offset });
+    await ctx.answerCallbackQuery();
+    const kb = placeListKeyboard(res.items, res.total, offset, `dc:${id}:${cat}`);
+    const text = `Topildi: ${res.total} ta. Joyni tanlang:`;
+    if (offset > 0) await ctx.editMessageText(text, { reply_markup: kb }).catch(() => ctx.reply(text, { reply_markup: kb }));
+    else await ctx.reply(text, { reply_markup: kb });
+  });
+
+  bot.callbackQuery(/^(cat|regall):([a-z0-9-]+):(\d+)$/, async (ctx) => {
     const [, kind, slug, off] = ctx.match!;
     const offset = Number(off);
     const res = await searchPlaces(kind === 'cat' ? { category: [slug], limit: PAGE, offset } : { region: [slug], limit: PAGE, offset });
@@ -147,7 +192,7 @@ export function createBot(token = config.telegramToken) {
     } else {
       await ctx.reply(text, { parse_mode: 'HTML', reply_markup: keyboard });
     }
-    await ctx.replyWithLocation(place.lat, place.lon).catch(() => {});
+    if (place.locationPrecision === 'exact') await ctx.replyWithLocation(place.lat, place.lon).catch(() => {});
   });
 
   // Qolgan har qanday matn — AI tavsiyaga

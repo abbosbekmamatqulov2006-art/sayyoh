@@ -12,7 +12,9 @@ import {
 } from '../core/admin.js';
 import { config } from '../core/config.js';
 import { query } from '../core/db.js';
-import { getPlace, listCategories, listRegions, logEvent, normLang, placeStats, searchPlaces } from '../core/places.js';
+import {
+  coverageReport, getPlace, listCategories, listDistricts, listRegions, logEvent, normLang, placeStats, searchPlaces,
+} from '../core/places.js';
 import { SUITABLE_FOR } from '../core/types.js';
 
 const csv = z
@@ -25,6 +27,7 @@ const searchQuery = z.object({
   q: z.string().max(100).optional(),
   category: csv,
   region: csv,
+  district: csv,
   tags: csv,
   suitable: csv.pipe(z.array(z.enum(SUITABLE_FOR)).optional()),
   maxPrice: num,
@@ -79,12 +82,14 @@ export async function buildServer() {
   // ---------- Ommaviy API ----------
   app.get('/api/categories', async (req) => listCategories(normLang((req.query as any).lang)));
   app.get('/api/regions', async (req) => listRegions(normLang((req.query as any).lang)));
+  app.get('/api/regions/:region/districts', async (req) =>
+    listDistricts((req.params as any).region, normLang((req.query as any).lang)));
 
   app.get('/api/places', async (req) => {
     const q = searchQuery.parse(req.query);
     return searchPlaces(
       {
-        q: q.q, category: q.category, region: q.region, tags: q.tags, suitableFor: q.suitable,
+        q: q.q, category: q.category, region: q.region, district: q.district, tags: q.tags, suitableFor: q.suitable,
         maxPrice: q.maxPrice, freeOnly: Boolean(q.free), lat: q.lat, lon: q.lon, radiusKm: q.radiusKm,
         limit: q.limit, offset: q.offset,
       },
@@ -155,6 +160,7 @@ export async function buildServer() {
     });
     admin.get('/api/admin/places/:id/stats', async (req) => placeStats(Number((req.params as any).id)));
 
+    admin.get('/api/admin/coverage', async (req) => coverageReport(Number((req.query as any).target ?? 10)));
     admin.get('/api/admin/submissions', async (req) => listSubmissions((req.query as any).status ?? 'pending'));
     admin.post('/api/admin/submissions/:id/approve', async (req, reply) => {
       const placeId = await approveSubmission(Number((req.params as any).id), (req.body as any)?.note);

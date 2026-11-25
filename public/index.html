@@ -62,7 +62,7 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const state = { category: null, region: '', items: [], me: null };
+const state = { category: null, region: '', district: '', items: [], me: null };
 
 const map = L.map('map').setView([41.31, 69.28], 11);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -90,12 +90,14 @@ function renderList(items, aiText) {
     const el = document.createElement('div');
     el.className = 'card';
     el.innerHTML = `<h3>${esc(p.category.icon || '📍')} ${esc(p.name)}</h3>
-      <div class="meta">${esc(p.category.name)} · ${esc(p.region.name)}${p.distanceKm != null ? ` · ${p.distanceKm} km` : ''}</div>
+      <div class="meta">${esc(p.category.name)} · ${p.district ? esc(p.district.name) + ', ' : ''}${esc(p.region.name)}${p.distanceKm != null ? ` · ${p.distanceKm} km` : ''}</div>
       <div class="meta">💰 ${esc(price(p))}</div>`;
     el.onclick = () => openPlace(p.slug);
     list.appendChild(el);
-    L.marker([p.lat, p.lon]).addTo(layer).bindTooltip(p.name).on('click', () => openPlace(p.slug));
-    bounds.push([p.lat, p.lon]);
+    if (p.locationPrecision !== 'district') {
+      L.marker([p.lat, p.lon]).addTo(layer).bindTooltip(p.name).on('click', () => openPlace(p.slug));
+      bounds.push([p.lat, p.lon]);
+    }
   });
   if (state.me) bounds.push(state.me);
   if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
@@ -108,11 +110,13 @@ async function openPlace(slug) {
     <button class="ghost" id="back">← Ro'yxatga</button>
     ${p.photos[0] ? `<img src="${esc(p.photos[0].url)}" alt="" style="width:100%;border-radius:10px;margin-top:12px">` : ''}
     <h2 style="margin-top:12px">${esc(p.category.icon || '📍')} ${esc(p.name)}</h2>
-    <div class="meta">${esc(p.category.name)} · ${esc(p.region.name)}</div>
+    <div class="meta">${esc(p.category.name)} · ${p.district ? esc(p.district.name) + ', ' : ''}${esc(p.region.name)}</div>
     ${p.description ? `<p>${esc(p.description)}</p>` : ''}
     ${p.address ? `<div>📍 ${esc(p.address)}</div>` : ''}
     <div>💰 ${esc(price(p))}</div>
     ${p.openingHours ? `<div>🕘 ${esc(p.openingHours)}</div>` : ''}
+    ${p.stars ? `<div>⭐ ${'★'.repeat(p.stars)}</div>` : ''}
+    ${p.rooms ? `<div>🛏 ${p.rooms} xona${p.beds ? `, ${p.beds} o'rin` : ''}</div>` : ''}
     ${p.phone ? `<div>📞 <a href="tel:${esc(p.phone)}" data-call>${esc(p.phone)}</a></div>` : ''}
     ${p.telegram ? `<div>✈️ ${esc(p.telegram)}</div>` : ''}
     ${p.website ? `<div>🌐 <a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a></div>` : ''}
@@ -121,18 +125,20 @@ async function openPlace(slug) {
       <a href="${go('yandex')}" target="_blank" rel="noopener">🧭 Yandex</a>
       <a href="${go('twoGis')}" target="_blank" rel="noopener">📌 2GIS</a>
     </div>
-    ${p.coordinatesVerified ? '' : `<div class="warn">⚠️ Manzil hali tekshirilmagan</div>`}
+    ${p.locationPrecision === 'district' ? `<div class="warn">📍 Aniq nuqtasi hali yo'q — navigator manzil bo'yicha qidiradi</div>`
+      : p.coordinatesVerified ? '' : `<div class="warn">⚠️ Manzil hali tekshirilmagan</div>`}
   </div>`;
   $('#back').onclick = () => renderList(state.items);
   const call = document.querySelector('[data-call]');
   if (call) call.onclick = () => fetch('/api/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ placeId: p.id, kind: 'call_click' }) });
-  map.setView([p.lat, p.lon], 15);
+  map.setView([p.lat, p.lon], p.locationPrecision === 'district' ? 12 : 15);
 }
 
 async function loadPlaces() {
   const qs = new URLSearchParams({ limit: '100' });
   if (state.category) qs.set('category', state.category);
   if (state.region) qs.set('region', state.region);
+  if (state.district) qs.set('district', state.district);
   const r = await fetch(`/api/places?${qs}`).then((r) => r.json());
   renderList(r.items);
 }
@@ -153,8 +159,20 @@ async function init() {
   });
   const sel = document.createElement('select');
   sel.innerHTML = `<option value="">Barcha hududlar</option>` + regs.filter((r) => r.count > 0).map((r) => `<option value="${r.slug}">${esc(r.name)}</option>`).join('');
-  sel.onchange = () => { state.region = sel.value; loadPlaces(); };
+  const dsel = document.createElement('select');
+  dsel.style.display = 'none';
+  sel.onchange = async () => {
+    state.region = sel.value; state.district = '';
+    if (sel.value) {
+      const ds = (await fetch(`/api/regions/${sel.value}/districts`).then((r) => r.json())).filter((d) => d.count > 0);
+      dsel.innerHTML = `<option value="">Barcha tumanlar</option>` + ds.map((d) => `<option value="${d.slug}">${esc(d.name)} (${d.count})</option>`).join('');
+      dsel.style.display = ds.length ? '' : 'none';
+    } else dsel.style.display = 'none';
+    loadPlaces();
+  };
+  dsel.onchange = () => { state.district = dsel.value; loadPlaces(); };
   chips.appendChild(sel);
+  chips.appendChild(dsel);
   loadPlaces();
 }
 

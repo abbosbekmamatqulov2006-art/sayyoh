@@ -11,7 +11,8 @@
     "seed": "tsx scripts/seed.ts",
     "import:osm": "tsx scripts/import-osm.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "import:registry": "tsx scripts/import-registry.ts"
   },
   "author": "",
   "license": "ISC",

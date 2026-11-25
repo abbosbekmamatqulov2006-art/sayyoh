@@ -25,7 +25,7 @@ describe('ommaviy API', () => {
 
   it('kategoriyalar va hududlar soni bilan', async () => {
     const cats = (await app.inject('/api/categories')).json();
-    expect(cats).toHaveLength(11);
+    expect(cats).toHaveLength(13);
     expect(cats.find((c: any) => c.slug === 'zoo').count).toBe(1);
     const regs = (await app.inject('/api/regions?lang=ru')).json();
     expect(regs).toHaveLength(14);

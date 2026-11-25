@@ -14,3 +14,13 @@ export function navLinks(lat: number, lon: number): NavLinks {
     twoGis: `https://2gis.uz/geo/${lo}%2C${la}`,
   };
 }
+
+/** Faqat tuman markazi ma'lum bo'lsa: aniq nuqta o'rniga nom va manzil bo'yicha qidiruv */
+export function searchLinks(text: string): NavLinks {
+  const q = encodeURIComponent(text);
+  return {
+    google: `https://www.google.com/maps/search/?api=1&query=${q}`,
+    yandex: `https://yandex.uz/maps/?text=${q}`,
+    twoGis: `https://2gis.uz/search/${q}`,
+  };
+}

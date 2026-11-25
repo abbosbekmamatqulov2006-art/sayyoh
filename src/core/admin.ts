@@ -49,7 +49,28 @@ export const placeInput = z.object({
   is_featured: z.boolean().default(false),
   info_source: z.string().url().nullish(),
   osm_ref: z.string().max(60).nullish(),
+  district_id: z.number().int().nullish(),
+  location_precision: z.enum(['exact', 'district']).nullish(),
+  rooms: z.number().int().min(0).nullish(),
+  beds: z.number().int().min(0).nullish(),
+  stars: z.number().int().min(1).max(5).nullish(),
+  registry_ref: z.string().max(80).nullish(),
 });
+
+const EXTRA = ['info_source', 'osm_ref', 'district_id', 'location_precision', 'rooms', 'beds', 'stars', 'registry_ref'] as const;
+
+async function setExtras(id: number, p: PlaceInput) {
+  const sets: string[] = [];
+  const params: unknown[] = [id];
+  for (const k of EXTRA) {
+    const v = (p as any)[k];
+    if (v !== undefined && v !== null) {
+      params.push(v);
+      sets.push(`${k} = $${params.length}`);
+    }
+  }
+  if (sets.length) await query(`UPDATE places SET ${sets.join(', ')} WHERE id = $1`, params);
+}
 export type PlaceInput = z.input<typeof placeInput>;
 
 async function uniqueSlug(base: string): Promise<string> {
@@ -80,6 +101,7 @@ export async function upsertPlace(input: PlaceInput): Promise<number> {
         [ex.rows[0].id, cat.rows[0].id, reg.rows[0].id, p.name_uz, p.name_ru ?? null, p.name_en ?? null,
          p.address ?? null, p.lat, p.lon, p.website ?? null, p.phone ?? null, p.opening_hours ?? null],
       );
+      await setExtras(ex.rows[0].id, p);
       return ex.rows[0].id;
     }
   }
@@ -99,9 +121,7 @@ export async function upsertPlace(input: PlaceInput): Promise<number> {
      p.price_note ?? null, p.opening_hours ?? null, p.tags.map((t) => t.toLowerCase()), p.suitable_for, p.status,
      p.coordinates_verified, p.source, p.source_ref ?? null, p.is_featured],
   );
-  if (p.info_source || p.osm_ref) {
-    await query(`UPDATE places SET info_source = $2, osm_ref = $3 WHERE id = $1`, [res.rows[0].id, p.info_source ?? null, p.osm_ref ?? null]);
-  }
+  await setExtras(res.rows[0].id, p);
   return res.rows[0].id;
 }
 
