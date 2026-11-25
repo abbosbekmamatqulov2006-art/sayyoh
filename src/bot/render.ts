@@ -31,6 +31,7 @@ export function placeCard(p: PlaceDto): { text: string; keyboard: InlineKeyboard
   if (p.telegram) lines.push(`✈️ ${esc(p.telegram)}`);
   if (p.instagram) lines.push(`📸 ${esc(p.instagram)}`);
   if (p.suitableFor.length) lines.push(`👥 Kimlar uchun: ${p.suitableFor.map((s) => SUITABLE_UZ[s] ?? s).join(', ')}`);
+  if (p.photos[0]?.author) lines.push('', `<i>📷 ${esc(p.photos[0].author)}${p.photos[0].license ? ` · ${esc(p.photos[0].license.replace(/\s*\(https?:[^)]*\)/, ''))}` : ''}</i>`);
   if (p.locationPrecision === 'district') lines.push('', '<i>📍 Xaritadagi aniq nuqtasi hali yo‘q — navigator manzil bo‘yicha qidiradi</i>');
   else if (!p.coordinatesVerified) lines.push('', '<i>⚠️ Manzil hali tekshirilmagan</i>');
 

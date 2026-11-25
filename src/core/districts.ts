@@ -41,6 +41,17 @@ export async function upsertDistrict(regionSlug: string, osmRef: string, tags: R
   const nameUz = normalizeDistrictName(tags['name:uz'] ?? tags.name ?? tags['name:en'] ?? '');
   if (!nameUz) return null;
   const slug = `${regionSlug}-${slugify(nameUz)}`;
+  // Wikidata'dan oldin yaratilgan shu nomli tuman bo'lsa — unga OSM havolasini qo'shamiz
+  const already = await query<{ id: number; name_uz: string; osm_ref: string | null }>(
+    `SELECT id, name_uz, osm_ref FROM districts WHERE region_id = $1`, [reg.rows[0].id]);
+  const key = districtKey(nameUz);
+  const isCity = /shahar|shahri|город/i.test(`${nameUz} ${tags['name:ru'] ?? ''}`);
+  const twin = already.rows.find((x) => x.osm_ref === osmRef)
+    ?? already.rows.find((x) => !x.osm_ref && districtKey(x.name_uz) === key && /shahar|shahri/i.test(x.name_uz) === isCity);
+  if (twin) {
+    await query(`UPDATE districts SET osm_ref = $2 WHERE id = $1`, [twin.id, osmRef]);
+    return twin.id;
+  }
   const r = await query<{ id: number }>(
     `INSERT INTO districts (region_id, slug, name_uz, name_ru, name_en, osm_ref) VALUES ($1, $2, $3, $4, $5, $6)
      ON CONFLICT (osm_ref) DO UPDATE SET name_uz = EXCLUDED.name_uz, name_ru = EXCLUDED.name_ru, name_en = EXCLUDED.name_en

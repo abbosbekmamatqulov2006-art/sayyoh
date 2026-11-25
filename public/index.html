@@ -108,7 +108,8 @@ async function openPlace(slug) {
   const go = (prov) => `/go/${p.id}/${prov}`;
   $('#list').innerHTML = `<div class="detail">
     <button class="ghost" id="back">← Ro'yxatga</button>
-    ${p.photos[0] ? `<img src="${esc(p.photos[0].url)}" alt="" style="width:100%;border-radius:10px;margin-top:12px">` : ''}
+    ${p.photos[0] ? `<img src="${esc(p.photos[0].url)}" alt="${esc(p.name)}" style="width:100%;border-radius:10px;margin-top:12px">
+      <div class="meta" style="font-size:12px">📷 ${esc(p.photos[0].author || '')}${p.photos[0].license ? ' · ' + esc(p.photos[0].license) : ''}</div>` : ''}
     <h2 style="margin-top:12px">${esc(p.category.icon || '📍')} ${esc(p.name)}</h2>
     <div class="meta">${esc(p.category.name)} · ${p.district ? esc(p.district.name) + ', ' : ''}${esc(p.region.name)}</div>
     ${p.description ? `<p>${esc(p.description)}</p>` : ''}

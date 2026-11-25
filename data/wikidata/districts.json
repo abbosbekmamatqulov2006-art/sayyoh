@@ -1,0 +1,1562 @@
+{
+"source": "Wikidata (CC0), query.wikidata.org, 2026-11-25",
+"items": [
+{
+"qid": "Q2637617",
+"region": "toshkent-sh",
+"name_uz": "Chilonzor",
+"name_ru": "Чиланзарский район",
+"name_en": "Chilanzar (district)",
+"lat": 41.28,
+"lon": 69.219444444
+},
+{
+"qid": "Q2877277",
+"region": "toshkent-sh",
+"name_uz": "Uchtepa",
+"name_ru": "Учтепинский район",
+"name_en": "Uchtepa",
+"lat": 41.297,
+"lon": 69.181
+},
+{
+"qid": "Q2908405",
+"region": "toshkent-sh",
+"name_uz": "Yashnobod",
+"name_ru": "Яшнабадский район",
+"name_en": "Yashnobod",
+"lat": 41.2862,
+"lon": 69.3236
+},
+{
+"qid": "Q3710677",
+"region": "fargona",
+"name_uz": "Bagʻdod tumani",
+"name_ru": "Багдадский район",
+"name_en": "Bagʻdod District",
+"lat": 40.45,
+"lon": 71.2
+},
+{
+"qid": "Q3710718",
+"region": "fargona",
+"name_uz": "Beshariq tumani",
+"name_ru": "Бешарыкский район",
+"name_en": "Beshariq District",
+"lat": 40.417,
+"lon": 70.616
+},
+{
+"qid": "Q3710773",
+"region": "fargona",
+"name_uz": "Buvayda tumani",
+"name_ru": "Бувайдинский район",
+"name_en": "Buvayda District",
+"lat": 40.583333333,
+"lon": 71.166666666
+},
+{
+"qid": "Q3710852",
+"region": "fargona",
+"name_uz": "Dangʻara tumani",
+"name_ru": "Дангаринский район",
+"name_en": "Dangara District",
+"lat": 40.60012,
+"lon": 70.89216
+},
+{
+"qid": "Q3710896",
+"region": "fargona",
+"name_uz": "Fargʻona tumani",
+"name_ru": "Ферганский район",
+"name_en": "Fergana District",
+"lat": 40.1706022,
+"lon": 71.7286833
+},
+{
+"qid": "Q3710903",
+"region": "fargona",
+"name_uz": "Furqat tumani",
+"name_ru": "Фуркатский район",
+"name_en": "Furqat District",
+"lat": 40.5015,
+"lon": 70.741
+},
+{
+"qid": "Q3711396",
+"region": "fargona",
+"name_uz": "Quva tumani",
+"name_ru": "Кувинский район",
+"name_en": "Quva District",
+"lat": 40.52333333,
+"lon": 72.06166667
+},
+{
+"qid": "Q3711523",
+"region": "fargona",
+"name_uz": "Toshloq tumani",
+"name_ru": "Ташлакский район",
+"name_en": "Tashlaq District",
+"lat": 40.5,
+"lon": 71.833333333
+},
+{
+"qid": "Q3711558",
+"region": "fargona",
+"name_uz": "Uchkoʻprik tumani",
+"name_ru": "Учкуприкский район",
+"name_en": "Uchkuprik District",
+"lat": 40.5111,
+"lon": 71.0258
+},
+{
+"qid": "Q3711572",
+"region": "fargona",
+"name_uz": "Oʻzbekiston tumani",
+"name_ru": "Узбекистанский район",
+"name_en": "Uzbekistan District",
+"lat": 40.333333333,
+"lon": 70.833333333
+},
+{
+"qid": "Q1646683",
+"region": "samarqand",
+"name_uz": "Jizzax tumani",
+"name_ru": "Шараф-Рашидовский район",
+"name_en": "Sharof Rashidov District",
+"lat": 40.083333333,
+"lon": 67.833333333
+},
+{
+"qid": "Q1646697",
+"region": "namangan",
+"name_uz": "Yangiqoʻrgʻon tumani",
+"name_ru": "Янгикурганский район",
+"name_en": "Yangiqoʻrgʻon District",
+"lat": 41.192222222,
+"lon": 71.728055555
+},
+{
+"qid": "Q1646679",
+"region": "namangan",
+"name_uz": "Mingbuloq tumani",
+"name_ru": "Мингбулакский район",
+"name_en": "Mingbuloq District",
+"lat": 40.73734,
+"lon": 71.22852
+},
+{
+"qid": "Q1646722",
+"region": "namangan",
+"name_uz": "Norin tumani",
+"name_ru": "Нарынский район",
+"name_en": "Norin District",
+"lat": 40.916666666,
+"lon": 72.0
+},
+{
+"qid": "Q1646754",
+"region": "namangan",
+"name_uz": "Pop tumani",
+"name_ru": "Папский район",
+"name_en": "Pop District",
+"lat": 40.86654,
+"lon": 71.11478
+},
+{
+"qid": "Q1646758",
+"region": "namangan",
+"name_uz": "Uychi tumani",
+"name_ru": "Уйчинский район",
+"name_en": "Uychi District",
+"lat": 41.029444444,
+"lon": 71.848333333
+},
+{
+"qid": "Q1646762",
+"region": "namangan",
+"name_uz": "Chust tumani",
+"name_ru": "Чустский район",
+"name_en": "Chust District",
+"lat": 41.0,
+"lon": 71.233333333
+},
+{
+"qid": "Q1646766",
+"region": "namangan",
+"name_uz": "Chortoq tumani",
+"name_ru": "Чартакский район",
+"name_en": "Chortoq District",
+"lat": 41.068888888,
+"lon": 71.815277777
+},
+{
+"qid": "Q2603530",
+"region": "qoraqalpogiston",
+"name_uz": "Beruniy tumani",
+"name_ru": "Берунийский район",
+"name_en": "Beruniy District",
+"lat": 41.685897222,
+"lon": 60.746566666
+},
+{
+"qid": "Q2603584",
+"region": "qoraqalpogiston",
+"name_uz": "Nukus tumani",
+"name_ru": "Нукусский район",
+"name_en": "Nukus District",
+"lat": 42.598888888,
+"lon": 59.534444444
+},
+{
+"qid": "Q2603597",
+"region": "qoraqalpogiston",
+"name_uz": "Taxtakoʻpir tumani",
+"name_ru": "Тахтакупырский район",
+"name_en": "Taxtakópir District",
+"lat": 43.0225,
+"lon": 60.288611111
+},
+{
+"qid": "Q2603621",
+"region": "qoraqalpogiston",
+"name_uz": "Moʻynoq tumani",
+"name_ru": "Муйнакский район",
+"name_en": "Moynaq District",
+"lat": 43.766666666,
+"lon": 59.033333333
+},
+{
+"qid": "Q2603630",
+"region": "qoraqalpogiston",
+"name_uz": "Xoʻjayli tumani",
+"name_ru": "Ходжейлийский район",
+"name_en": "Xojeli District",
+"lat": 42.41,
+"lon": 59.43
+},
+{
+"qid": "Q2603639",
+"region": "qoraqalpogiston",
+"name_uz": "Amudaryo tumani",
+"name_ru": "Амударьинский район",
+"name_en": "Amudarya District",
+"lat": 42.14947,
+"lon": 60.09502
+},
+{
+"qid": "Q2603644",
+"region": "qoraqalpogiston",
+"name_uz": "Qanlikoʻl tumani",
+"name_ru": "Канлыкульский район",
+"name_en": "Qanlıkól District",
+"lat": 42.742,
+"lon": 59.163
+},
+{
+"qid": "Q2609551",
+"region": "qoraqalpogiston",
+"name_uz": "Chimboy tumani",
+"name_ru": "Чимбайский район",
+"name_en": "Shimbay District",
+"lat": 42.93,
+"lon": 59.77
+},
+{
+"qid": "Q2609548",
+"region": "qoraqalpogiston",
+"name_uz": "Qoraoʻzak tumani",
+"name_ru": "Караузякский район",
+"name_en": "Qaraózek District",
+"lat": 42.666666666,
+"lon": 60.166666666
+},
+{
+"qid": "Q2609556",
+"region": "qoraqalpogiston",
+"name_uz": "Kegeyli tumani",
+"name_ru": "Кегейлийский район",
+"name_en": "Kegeyli District",
+"lat": 42.721666666,
+"lon": 59.658333333
+},
+{
+"qid": "Q2609569",
+"region": "qoraqalpogiston",
+"name_uz": "Qoʻngʻirot tumani",
+"name_ru": "Кунградский район",
+"name_en": "Qońırat District",
+"lat": 43.07,
+"lon": 58.9
+},
+{
+"qid": "Q2642167",
+"region": "qoraqalpogiston",
+"name_uz": "Toʻrtkoʻl tumani",
+"name_ru": "Турткульский район",
+"name_en": "Tórtkúl District",
+"lat": 41.55,
+"lon": 61.0
+},
+{
+"qid": "Q2399879",
+"region": "namangan",
+"name_uz": "Toʻraqoʻrgʻon tumani",
+"name_ru": "Туракурганский район",
+"name_en": "To‘raqo‘rg‘on District",
+"lat": 41.0,
+"lon": 71.515833333
+},
+{
+"qid": "Q1122222",
+"region": "fargona",
+"name_uz": "Oltiariq tumani",
+"name_ru": "Алтыарыкский район",
+"name_en": "Altyariq District",
+"lat": 40.3918544,
+"lon": 71.5021991
+},
+{
+"qid": "Q1646707",
+"region": "fargona",
+"name_uz": "Oxunboboyev tumani",
+"name_ru": "Куштепинский район",
+"name_en": "Qo'shtepa District",
+"lat": 40.2698449,
+"lon": 71.9070978
+},
+{
+"qid": "Q1646660",
+"region": "andijon",
+"name_uz": "Paxtaobod tumani",
+"name_ru": "Пахтаабадский район",
+"name_en": "Pakhtaabad District",
+"lat": 40.93333,
+"lon": 72.5
+},
+{
+"qid": "Q1646692",
+"region": "andijon",
+"name_uz": "Baliqchi tumani",
+"name_ru": "Балыкчинский район",
+"name_en": "Baliqchi District",
+"lat": 40.93333333,
+"lon": 71.9
+},
+{
+"qid": "Q1646771",
+"region": "namangan",
+"name_uz": "Namangan tumani",
+"name_ru": "Наманганский район",
+"name_en": "Namangan District",
+"lat": 40.92,
+"lon": 71.647222222
+},
+{
+"qid": "Q1646776",
+"region": "namangan",
+"name_uz": "Uchqoʻrgʻon tumani",
+"name_ru": "Учкурганский район",
+"name_en": "Uchqoʻrgʻon District",
+"lat": 41.07716,
+"lon": 72.1082
+},
+{
+"qid": "Q1646781",
+"region": "namangan",
+"name_uz": "Kosonsoy tumani",
+"name_ru": "Касансайский район",
+"name_en": "Kosonsoy District",
+"lat": 41.233055555,
+"lon": 71.582777777
+},
+{
+"qid": "Q2396519",
+"region": "xorazm",
+"name_uz": "Xonqa tumani",
+"name_ru": "Ханкинский район",
+"name_en": "Xonqa District",
+"lat": 41.466666666,
+"lon": 60.783333333
+},
+{
+"qid": "Q2396590",
+"region": "xorazm",
+"name_uz": "Shovot tumani",
+"name_ru": "Шаватский район",
+"name_en": "Shovot District",
+"lat": 41.666666666,
+"lon": 60.25
+},
+{
+"qid": "Q2396486",
+"region": "samarqand",
+"name_uz": "Qoʻshrabot tumani",
+"name_ru": "Кошрабадский район",
+"name_en": "Koshrabot District",
+"lat": 40.333333333,
+"lon": 66.5
+},
+{
+"qid": "Q2396502",
+"region": "samarqand",
+"name_uz": "Kattaqoʻrgʻon tumani",
+"name_ru": "Каттакурганский район",
+"name_en": "Kattakurgan District",
+"lat": 39.9,
+"lon": 66.26
+},
+{
+"qid": "Q2396533",
+"region": "samarqand",
+"name_uz": "Payariq tumani",
+"name_ru": "Пайарыкский район",
+"name_en": "Payariq District",
+"lat": 39.989166666,
+"lon": 66.845833333
+},
+{
+"qid": "Q2396547",
+"region": "samarqand",
+"name_uz": "Bulung‘ur tumani",
+"name_ru": "Булунгурский район",
+"name_en": "Bulungur District",
+"lat": 39.76,
+"lon": 67.27
+},
+{
+"qid": "Q2396561",
+"region": "samarqand",
+"name_uz": "Nurobod tumani",
+"name_ru": "Нурабадский район",
+"name_en": "Nurobod District",
+"lat": 39.65,
+"lon": 65.851111111
+},
+{
+"qid": "Q2396604",
+"region": "samarqand",
+"name_uz": "Ishtixon tumani",
+"name_ru": "Иштыханский район",
+"name_en": "Ishtikhon District",
+"lat": 39.966388888,
+"lon": 66.486111111
+},
+{
+"qid": "Q2396621",
+"region": "samarqand",
+"name_uz": "Samarqand tumani",
+"name_ru": "Самаркандский район",
+"name_en": "Samarqand District",
+"lat": 39.583333333,
+"lon": 66.916666666
+},
+{
+"qid": "Q3710624",
+"region": "surxondaryo",
+"name_uz": "Angor tumani",
+"name_ru": "Ангорский район",
+"name_en": "Angor District",
+"lat": 37.45,
+"lon": 67.15
+},
+{
+"qid": "Q3710861",
+"region": "surxondaryo",
+"name_uz": "Denov tumani",
+"name_ru": "Денауский район",
+"name_en": "Denov District",
+"lat": 38.266667,
+"lon": 67.883333
+},
+{
+"qid": "Q3710866",
+"region": "surxondaryo",
+"name_uz": "Jarqoʻrgʻon tumani",
+"name_ru": "Джаркурганский район",
+"name_en": "Jarkurghon District",
+"lat": 37.5,
+"lon": 67.41666667
+},
+{
+"qid": "Q3711209",
+"region": "surxondaryo",
+"name_uz": "Muzrabot tumani",
+"name_ru": "Музрабадский район",
+"name_en": "Muzrabot District",
+"lat": 37.416666666,
+"lon": 66.833333333
+},
+{
+"qid": "Q3711390",
+"region": "surxondaryo",
+"name_uz": "Qiziriq tumani",
+"name_ru": "Кизирикский район",
+"name_en": "Kizirik District",
+"lat": 37.6072163,
+"lon": 67.2862061
+},
+{
+"qid": "Q3711395",
+"region": "surxondaryo",
+"name_uz": "Qumqoʻrgʻon tumani",
+"name_ru": "Кумкурганский район",
+"name_en": "Kumkurghon District",
+"lat": 37.816667,
+"lon": 67.583333
+},
+{
+"qid": "Q3711471",
+"region": "surxondaryo",
+"name_uz": "Shoʻrchi tumani",
+"name_ru": "Шурчинский район",
+"name_en": "Shurchi District",
+"lat": 38.0,
+"lon": 67.7833
+},
+{
+"qid": "Q3711528",
+"region": "surxondaryo",
+"name_uz": "Termiz tumani",
+"name_ru": "Термезский район",
+"name_en": "Termiz District",
+"lat": 37.216667,
+"lon": 67.283333
+},
+{
+"qid": "Q3711574",
+"region": "surxondaryo",
+"name_uz": "Uzun tumani",
+"name_ru": "Узунский район",
+"name_en": "Uzun District",
+"lat": 38.166666666,
+"lon": 68.166666666
+},
+{
+"qid": "Q2609341",
+"region": "buxoro",
+"name_uz": "Gʻijduvon tumani",
+"name_ru": "Гиждуванский район",
+"name_en": "Gijduvan District",
+"lat": 40.1,
+"lon": 64.666666666
+},
+{
+"qid": "Q2671584",
+"region": "andijon",
+"name_uz": "Qoʻrgʻontepa tumani",
+"name_ru": "Кургантепинский район",
+"name_en": "Kurgontepa District",
+"lat": 40.73333333,
+"lon": 72.76666667
+},
+{
+"qid": "Q1645173",
+"region": "surxondaryo",
+"name_uz": "Sherobod tumani",
+"name_ru": "Шерабадский район",
+"name_en": "Sherobod District",
+"lat": 37.75,
+"lon": 66.833333333
+},
+{
+"qid": "Q1646711",
+"region": "surxondaryo",
+"name_uz": "Boysun tumani",
+"name_ru": "Байсунский район",
+"name_en": "Boysun District",
+"lat": 38.2,
+"lon": 67.2
+},
+{
+"qid": "Q1646726",
+"region": "surxondaryo",
+"name_uz": "Oltinsoy tumani",
+"name_ru": "Алтынсайский район",
+"name_en": "Oltinsoy District",
+"lat": 38.19666667,
+"lon": 67.695
+},
+{
+"qid": "Q2396984",
+"region": "fargona",
+"name_uz": "Yozyovon tumani",
+"name_ru": "Язъяванский район",
+"name_en": "Yazyavan District",
+"lat": 40.653055555,
+"lon": 71.643055555
+},
+{
+"qid": "Q3710753",
+"region": "sirdaryo",
+"name_uz": "Boyovut tumani",
+"name_ru": "Баяутский район",
+"name_en": "Bayaut District",
+"lat": 40.394,
+"lon": 68.954
+},
+{
+"qid": "Q3710945",
+"region": "sirdaryo",
+"name_uz": "Guliston tumani",
+"name_ru": "Гулистанский район",
+"name_en": "Gulistan District",
+"lat": 40.496345,
+"lon": 68.7745505
+},
+{
+"qid": "Q3711063",
+"region": "sirdaryo",
+"name_uz": "Xovos tumani",
+"name_ru": "Хавастский район",
+"name_en": "Khavast District",
+"lat": 40.22,
+"lon": 68.84
+},
+{
+"qid": "Q3711173",
+"region": "sirdaryo",
+"name_uz": "Mirzaobod tumani",
+"name_ru": "Мирзаабадский район",
+"name_en": "Mirzaabad District",
+"lat": 40.5,
+"lon": 68.583333333
+},
+{
+"qid": "Q3711293",
+"region": "sirdaryo",
+"name_uz": "Oqoltin tumani",
+"name_ru": "Акалтынский район",
+"name_en": "Oqoltin District",
+"lat": 40.5,
+"lon": 68.333333333
+},
+{
+"qid": "Q3711457",
+"region": "sirdaryo",
+"name_uz": "Sardoba tumani",
+"name_ru": "Сардобинский район",
+"name_en": "Sardoba District",
+"lat": 40.35,
+"lon": 68.293611111
+},
+{
+"qid": "Q3711500",
+"region": "sirdaryo",
+"name_uz": "Sirdaryo tumani",
+"name_ru": "Сырдарьинский район",
+"name_en": "Sirdaryo District",
+"lat": 40.833333333,
+"lon": 68.666666666
+},
+{
+"qid": "Q3710768",
+"region": "toshkent-v",
+"name_uz": "Boʻka tumani",
+"name_ru": "Букинский район",
+"name_en": "Buka District",
+"lat": 40.75,
+"lon": 69.166666666
+},
+{
+"qid": "Q3711285",
+"region": "toshkent-v",
+"name_uz": "Ohangaron tumani",
+"name_ru": "Ахангаранский район",
+"name_en": "Okhangaron District",
+"lat": 41.0,
+"lon": 70.0
+},
+{
+"qid": "Q3711295",
+"region": "toshkent-v",
+"name_uz": "Oqqoʻrgʻon tumani",
+"name_ru": "Аккурганский район",
+"name_en": "Oqqurgan District",
+"lat": 40.875298,
+"lon": 69.046326
+},
+{
+"qid": "Q3711299",
+"region": "toshkent-v",
+"name_uz": "Oʻrta Chirchiq tumani",
+"name_ru": "Уртачирчикский район",
+"name_en": "Orta Chirchiq District",
+"lat": 41.042851,
+"lon": 69.357376
+},
+{
+"qid": "Q3711354",
+"region": "toshkent-v",
+"name_uz": "Parkent tumani",
+"name_ru": "Паркентский район",
+"name_en": "Parkent District",
+"lat": 41.293285,
+"lon": 69.680786
+},
+{
+"qid": "Q3711373",
+"region": "toshkent-v",
+"name_uz": "Piskent tumani",
+"name_ru": "Пскентский район",
+"name_en": "Piskent District",
+"lat": 40.897165,
+"lon": 69.350338
+},
+{
+"qid": "Q3711386",
+"region": "toshkent-v",
+"name_uz": "Qibray tumani",
+"name_ru": "Кибрайский район",
+"name_en": "Qibray District",
+"lat": 41.3897,
+"lon": 69.465
+},
+{
+"qid": "Q3711398",
+"region": "toshkent-v",
+"name_uz": "Quyi chirchiq tumani",
+"name_ru": "Куйичирчикский район",
+"name_en": "Quyi Chirchiq District",
+"lat": 40.856389,
+"lon": 68.928056
+},
+{
+"qid": "Q3711521",
+"region": "toshkent-v",
+"name_uz": "Toshkent tumani",
+"name_ru": "Ташкентский район",
+"name_en": "Tashkent District",
+"lat": 41.4,
+"lon": 69.2
+},
+{
+"qid": "Q3711623",
+"region": "toshkent-v",
+"name_uz": "Zangiota tumani",
+"name_ru": "Зангиатинский район",
+"name_en": "Zangiata District",
+"lat": 41.200102777,
+"lon": 69.121844444
+},
+{
+"qid": "Q3711620",
+"region": "toshkent-v",
+"name_uz": "Yuqori Chirchiq tumani",
+"name_ru": "Юкоричирчикский район",
+"name_en": "Yukori Chirchiq District",
+"lat": 41.25,
+"lon": 69.5
+},
+{
+"qid": "Q1027768",
+"region": "fargona",
+"name_uz": "Soʻx",
+"name_ru": "Сохский район",
+"name_en": "Sokh",
+"lat": 39.95,
+"lon": 71.12
+},
+{
+"qid": "Q1074695",
+"region": "toshkent-v",
+"name_uz": "Boʻstonliq tumani",
+"name_ru": "Бостанлыкский район",
+"name_en": "Bostanliq District",
+"lat": 41.57,
+"lon": 69.77
+},
+{
+"qid": "Q1645101",
+"region": "qashqadaryo",
+"name_uz": "Kasbi tumani",
+"name_ru": "Касбийский район",
+"name_en": "Kasby District",
+"lat": 38.87552,
+"lon": 65.46117
+},
+{
+"qid": "Q1645106",
+"region": "qashqadaryo",
+"name_uz": "Mirishkor tumani",
+"name_ru": "Миришкорский район",
+"name_en": "Myrishkor District",
+"lat": 38.90072,
+"lon": 64.9162
+},
+{
+"qid": "Q1645117",
+"region": "qashqadaryo",
+"name_uz": "Koson tumani",
+"name_ru": "Касанский район",
+"name_en": "Koson District",
+"lat": 39.03694444,
+"lon": 65.57305556
+},
+{
+"qid": "Q1645123",
+"region": "qashqadaryo",
+"name_uz": "Yakkabogʻ tumani",
+"name_ru": "Яккабагский район",
+"name_en": "Yakkabog District",
+"lat": 38.89304,
+"lon": 66.77132
+},
+{
+"qid": "Q1645130",
+"region": "qashqadaryo",
+"name_uz": "Gʻuzor tumani",
+"name_ru": "Гузарский район",
+"name_en": "Guzar District",
+"lat": 38.583333333,
+"lon": 66.083333333
+},
+{
+"qid": "Q1645135",
+"region": "qashqadaryo",
+"name_uz": "Shahrisabz tumani",
+"name_ru": "Шахрисабзский район",
+"name_en": "Shahrisabz District",
+"lat": 39.05,
+"lon": 66.833333333
+},
+{
+"qid": "Q1646654",
+"region": "qashqadaryo",
+"name_uz": "Qamashi tumani",
+"name_ru": "Камашинский район",
+"name_en": "Kamashi District",
+"lat": 38.79305556,
+"lon": 66.47472222
+},
+{
+"qid": "Q1646717",
+"region": "qashqadaryo",
+"name_uz": "Dehqonobod tumani",
+"name_ru": "Дехканабадский район",
+"name_en": "Dehkanabad District",
+"lat": 38.34972222,
+"lon": 66.49611111
+},
+{
+"qid": "Q1646742",
+"region": "qashqadaryo",
+"name_uz": "Qarshi tumani",
+"name_ru": "Каршинский район",
+"name_en": "Karshi District",
+"lat": 38.86527778,
+"lon": 65.71333333
+},
+{
+"qid": "Q2603540",
+"region": "buxoro",
+"name_uz": "Qorovulbozor tumani",
+"name_ru": "Караулбазарский район",
+"name_en": "Karaulbazar District",
+"lat": 39.5,
+"lon": 64.8
+},
+{
+"qid": "Q2603551",
+"region": "buxoro",
+"name_uz": "Romitan tumani",
+"name_ru": "Ромитанский район",
+"name_en": "Romitan District",
+"lat": 39.93,
+"lon": 64.38
+},
+{
+"qid": "Q2603566",
+"region": "buxoro",
+"name_uz": "Peshku tumani",
+"name_ru": "Пешкунский район",
+"name_en": "Peshku District",
+"lat": 40.036680555,
+"lon": 64.387894444
+},
+{
+"qid": "Q2603571",
+"region": "buxoro",
+"name_uz": "Qorakoʻl tumani",
+"name_ru": "Каракульский район",
+"name_en": "Qorako‘l District",
+"lat": 39.509869444,
+"lon": 63.846016666
+},
+{
+"qid": "Q2603606",
+"region": "buxoro",
+"name_uz": "Shofirkon tumani",
+"name_ru": "Шафирканский район",
+"name_en": "Shafirkan District",
+"lat": 40.5,
+"lon": 64.333333333
+},
+{
+"qid": "Q2609325",
+"region": "buxoro",
+"name_uz": "Vobkent tumani",
+"name_ru": "Вабкентский район",
+"name_en": "Vabkent District",
+"lat": 40.02,
+"lon": 64.52
+},
+{
+"qid": "Q2609543",
+"region": "buxoro",
+"name_uz": "Olot tumani",
+"name_ru": "Алатский район",
+"name_en": "Alat District",
+"lat": 39.415,
+"lon": 63.803333333
+},
+{
+"qid": "Q2609586",
+"region": "buxoro",
+"name_uz": "Jondor tumani",
+"name_ru": "Жондорский район",
+"name_en": "Jondor District",
+"lat": 39.733333333,
+"lon": 64.183333333
+},
+{
+"qid": "Q2609600",
+"region": "buxoro",
+"name_uz": "Kogon tumani",
+"name_ru": "Каганский район",
+"name_en": "Kagan District",
+"lat": 39.72,
+"lon": 64.55
+},
+{
+"qid": "Q2639087",
+"region": "buxoro",
+"name_uz": "Karmana tumani",
+"name_ru": "Карманинский район",
+"name_en": "Karmana District",
+"lat": 40.14139,
+"lon": 65.365
+},
+{
+"qid": "Q2639139",
+"region": "buxoro",
+"name_uz": "Qiziltepa tumani",
+"name_ru": "Кызылтепинский район",
+"name_en": "Kyzyltepa District",
+"lat": 40.036027777,
+"lon": 64.850236111
+},
+{
+"qid": "Q2639165",
+"region": "buxoro",
+"name_uz": "Tomdi",
+"name_ru": "Тамдынский район",
+"name_en": "Tamdy District",
+"lat": 41.754552777,
+"lon": 64.629394444
+},
+{
+"qid": "Q2639206",
+"region": "surxondaryo",
+"name_uz": "Sariosiyo tumani",
+"name_ru": "Сариасийский район",
+"name_en": "Sariosiyo District",
+"lat": 38.416666666,
+"lon": 67.95
+},
+{
+"qid": "Q372458",
+"region": "samarqand",
+"name_uz": "Jomboy tumani",
+"name_ru": "Джамбайский район",
+"name_en": "Jomboy District",
+"lat": 39.7,
+"lon": 67.09
+},
+{
+"qid": "Q539731",
+"region": "samarqand",
+"name_uz": "Pastdargʻom tumani",
+"name_ru": "Пастдаргомский район",
+"name_en": "Pastdargom District",
+"lat": 39.65,
+"lon": 66.666666666
+},
+{
+"qid": "Q582894",
+"region": "samarqand",
+"name_uz": "Toyloq tumani",
+"name_ru": "Тайлакский район",
+"name_en": "Toyloq District",
+"lat": 39.601388888,
+"lon": 67.090833333
+},
+{
+"qid": "Q1645096",
+"region": "jizzax",
+"name_uz": "Mirzachoʻl tumani",
+"name_ru": "Мирзачульский район",
+"name_en": "Mirzachul District",
+"lat": 40.666666666,
+"lon": 68.083333333
+},
+{
+"qid": "Q1645112",
+"region": "jizzax",
+"name_uz": "Zomin tumani",
+"name_ru": "Зааминский район",
+"name_en": "Zaamin District",
+"lat": 39.96,
+"lon": 68.379
+},
+{
+"qid": "Q1645140",
+"region": "jizzax",
+"name_uz": "Doʻstlik tumani",
+"name_ru": "Дустликский район",
+"name_en": "Dustlik District",
+"lat": 40.5257,
+"lon": 68.0313
+},
+{
+"qid": "Q1646688",
+"region": "jizzax",
+"name_uz": "Forish tumani",
+"name_ru": "Фаришский район",
+"name_en": "Forish District",
+"lat": 40.666666666,
+"lon": 67.25
+},
+{
+"qid": "Q1646704",
+"region": "jizzax",
+"name_uz": "Paxtakor tumani",
+"name_ru": "Пахтакорский район",
+"name_en": "Pakhtakor District",
+"lat": 40.3166,
+"lon": 67.9665
+},
+{
+"qid": "Q1646745",
+"region": "jizzax",
+"name_uz": "Zarbdor tumani",
+"name_ru": "Зарбдарский район",
+"name_en": "Zarbdar District",
+"lat": 40.093,
+"lon": 68.182
+},
+{
+"qid": "Q1646750",
+"region": "jizzax",
+"name_uz": "Yangiobod tumani",
+"name_ru": "Янгиабадский район",
+"name_en": "Yangiabad District",
+"lat": 39.966,
+"lon": 68.759
+},
+{
+"qid": "Q687700",
+"region": "surxondaryo",
+"name_uz": "Kitob tumani",
+"name_ru": "Китабский район",
+"name_en": "Kitob District",
+"lat": 39.12,
+"lon": 66.883
+},
+{
+"qid": "Q693197",
+"region": "qoraqalpogiston",
+"name_uz": "Shumanay tumani",
+"name_ru": "Шуманайский район",
+"name_en": "Shomanay District",
+"lat": 42.62,
+"lon": 59.14
+},
+{
+"qid": "Q939147",
+"region": "qoraqalpogiston",
+"name_uz": "Ellikqalʼa tumani",
+"name_ru": "Элликкалинский район",
+"name_en": "Ellikqala District",
+"lat": 41.843733333,
+"lon": 60.909233333
+},
+{
+"qid": "Q637940",
+"region": "xorazm",
+"name_uz": "Yangibozor tumani",
+"name_ru": "Янгибазарский район",
+"name_en": "Yangibozor District",
+"lat": 41.70368,
+"lon": 60.48386
+},
+{
+"qid": "Q943068",
+"region": "xorazm",
+"name_uz": "Hazorasp tumani",
+"name_ru": "Хазараспский район",
+"name_en": "Hazorasp District",
+"lat": 41.316666666,
+"lon": 61.066666666
+},
+{
+"qid": "Q2396643",
+"region": "xorazm",
+"name_uz": "Qoʻshkoʻpir tumani",
+"name_ru": "Кошкупырский район",
+"name_en": "Qo‘shko‘pir District",
+"lat": 41.5,
+"lon": 60.333333333
+},
+{
+"qid": "Q2605147",
+"region": "xorazm",
+"name_uz": "Yangiariq tumani",
+"name_ru": "Янгиарыкский район",
+"name_en": "Yangiariq District",
+"lat": 41.327,
+"lon": 60.552
+},
+{
+"qid": "Q2605437",
+"region": "xorazm",
+"name_uz": "Gurlan tumani",
+"name_ru": "Гурленский район",
+"name_en": "Gurlan District",
+"lat": 41.833333333,
+"lon": 60.333333333
+},
+{
+"qid": "Q2605506",
+"region": "xorazm",
+"name_uz": "Bogʻot tumani",
+"name_ru": "Багатский район",
+"name_en": "Bog‘ot District",
+"lat": 41.31495,
+"lon": 60.85327
+},
+{
+"qid": "Q2609539",
+"region": "xorazm",
+"name_uz": "Urganch tumani",
+"name_ru": "Ургенчский район",
+"name_en": "Urganch District",
+"lat": 41.55,
+"lon": 60.64
+},
+{
+"qid": "Q2609563",
+"region": "xorazm",
+"name_uz": "Xiva tumani",
+"name_ru": "Хивинский район",
+"name_en": "Khiva District",
+"lat": 41.333333333,
+"lon": 60.416666666
+},
+{
+"qid": "Q595855",
+"region": "navoiy",
+"name_uz": "Navbahor tumani",
+"name_ru": "Навбахорский район",
+"name_en": "Navbahor District",
+"lat": 40.22,
+"lon": 65.303055555
+},
+{
+"qid": "Q2399255",
+"region": "andijon",
+"name_uz": "Marhamat",
+"name_ru": "Мархаматский район",
+"name_en": "Marhamat District",
+"lat": 40.5,
+"lon": 72.316666666
+},
+{
+"qid": "Q2399836",
+"region": "andijon",
+"name_uz": "Xoʻjaobod tumani",
+"name_ru": "Ходжаабадский район",
+"name_en": "Khodjaobad District",
+"lat": 40.8,
+"lon": 71.71666667
+},
+{
+"qid": "Q2399845",
+"region": "andijon",
+"name_uz": "Izboskan",
+"name_ru": "Избасканский район",
+"name_en": "Izboskan District",
+"lat": 40.9,
+"lon": 72.25
+},
+{
+"qid": "Q2399866",
+"region": "andijon",
+"name_uz": "Andijon tumani",
+"name_ru": "Андижанский район",
+"name_en": "Andijan District",
+"lat": 40.8,
+"lon": 72.416666666
+},
+{
+"qid": "Q2399889",
+"region": "andijon",
+"name_uz": "Ulugʻnor",
+"name_ru": "Улугнорский район",
+"name_en": "Ulugnor District",
+"lat": 40.73333333,
+"lon": 72.76666667
+},
+{
+"qid": "Q2399900",
+"region": "andijon",
+"name_uz": "Buloqboshi tumani",
+"name_ru": "Булакбашинский район",
+"name_en": "Buloqboshi District",
+"lat": 40.616666666,
+"lon": 72.466666666
+},
+{
+"qid": "Q2399915",
+"region": "andijon",
+"name_uz": "Boʻz",
+"name_ru": "Бозский район",
+"name_en": "Boz District",
+"lat": 40.666666666,
+"lon": 71.916666666
+},
+{
+"qid": "Q2631630",
+"region": "andijon",
+"name_uz": "Oltinkoʻl",
+"name_ru": "Алтынкульский район",
+"name_en": "Oltinkol District",
+"lat": 40.7,
+"lon": 72.16666667
+},
+{
+"qid": "Q283886",
+"region": "buxoro",
+"name_uz": "Buxoro tumani",
+"name_ru": "Бухарский район",
+"name_en": "Bukhara District",
+"lat": 39.85,
+"lon": 64.433333333
+},
+{
+"qid": "Q974027",
+"region": "jizzax",
+"name_uz": "Arnasoy tumani",
+"name_ru": "Арнасайский район",
+"name_en": "Arnasay District",
+"lat": 40.5,
+"lon": 67.866666666
+},
+{
+"qid": "Q920722",
+"region": "toshkent-v",
+"name_uz": "Chinoz tumani",
+"name_ru": "Чиназский район",
+"name_en": "Chinaz District",
+"lat": 40.940749,
+"lon": 68.755188
+},
+{
+"qid": "Q928312",
+"region": "toshkent-v",
+"name_uz": "Bekobod tumani",
+"name_ru": "Бекабадский район",
+"name_en": "Bekabad District",
+"lat": 40.372,
+"lon": 69.238
+},
+{
+"qid": "Q953496",
+"region": "toshkent-v",
+"name_uz": "Yangiyoʻl tumani",
+"name_ru": "Янгиюльский район",
+"name_en": "Yangiyol District",
+"lat": 41.118159,
+"lon": 69.059715
+},
+{
+"qid": "Q2639143",
+"region": "qashqadaryo",
+"name_uz": "Chiroqchi tumani",
+"name_ru": "Чиракчинский район",
+"name_en": "Chirakchi District",
+"lat": 39.187777777,
+"lon": 66.298888888
+},
+{
+"qid": "Q2603558",
+"region": "navoiy",
+"name_uz": "Uchquduq tumani",
+"name_ru": "Учкудукский район",
+"name_en": "Uchquduq District",
+"lat": 42.15,
+"lon": 63.55
+},
+{
+"qid": "Q2639074",
+"region": "navoiy",
+"name_uz": "Konimex tumani",
+"name_ru": "Канимехский район",
+"name_en": "Kanimekh District",
+"lat": 40.21,
+"lon": 64.98
+},
+{
+"qid": "Q2639187",
+"region": "navoiy",
+"name_uz": "Nurota tumani",
+"name_ru": "Нуратинский район",
+"name_en": "Nurata District",
+"lat": 40.48287,
+"lon": 65.86746
+},
+{
+"qid": "Q2735424",
+"region": "navoiy",
+"name_uz": "Xatirchi tumani",
+"name_ru": "Хатырчинский район",
+"name_en": "Khatyrchi District",
+"lat": 40.04,
+"lon": 65.96
+},
+{
+"qid": "Q958251",
+"region": "sirdaryo",
+"name_uz": "Sayxunobod tumani",
+"name_ru": "Сайхунабадский район",
+"name_en": "Saikhunabad District",
+"lat": 40.371,
+"lon": 68.265
+},
+{
+"qid": "Q110245199",
+"region": "toshkent-sh",
+"name_uz": "Yangihayot tumani",
+"name_ru": "Янгихаётский район",
+"name_en": "Yangihayot",
+"lat": 41.19,
+"lon": 69.22
+},
+{
+"qid": "Q762173",
+"region": "qashqadaryo",
+"name_uz": "Muborak tumani",
+"name_ru": "Мубарекский район",
+"name_en": "Muborak District",
+"lat": 39.25833333,
+"lon": 65.19083333
+},
+{
+"qid": "Q972054",
+"region": "qashqadaryo",
+"name_uz": "Nishon tumani",
+"name_ru": "Нишанский район",
+"name_en": "Nishon District",
+"lat": 38.5575,
+"lon": 65.57083333
+},
+{
+"qid": "Q578148",
+"region": "andijon",
+"name_uz": "Asaka tumani",
+"name_ru": "Асакинский район",
+"name_en": "Asaka District",
+"lat": 40.666666666,
+"lon": 72.25
+},
+{
+"qid": "Q609133",
+"region": "andijon",
+"name_uz": "Jalaquduq",
+"name_ru": "Джалалкудукский район",
+"name_en": "Jalalkuduk District",
+"lat": 40.71666668,
+"lon": 72.38333334
+},
+{
+"qid": "Q926306",
+"region": "andijon",
+"name_uz": "Shahrixon",
+"name_ru": "Шахриханский район",
+"name_en": "Shakhrihon District",
+"lat": 40.716666666,
+"lon": 72.066666666
+},
+{
+"qid": "Q2396632",
+"region": "samarqand",
+"name_uz": "Oqdaryo tumani",
+"name_ru": "Акдарьинский район",
+"name_en": "Oqdarya District",
+"lat": 39.833333333,
+"lon": 66.8
+},
+{
+"qid": "Q2396659",
+"region": "samarqand",
+"name_uz": "Urgut tumani",
+"name_ru": "Ургутский район",
+"name_en": "Urgut District",
+"lat": 39.4,
+"lon": 67.25
+},
+{
+"qid": "Q2609604",
+"region": "samarqand",
+"name_uz": "Paxtachi tumani",
+"name_ru": "Пахтачийский район",
+"name_en": "Pakhtachi District",
+"lat": 40.029722222,
+"lon": 65.666388888
+},
+{
+"qid": "Q2396969",
+"region": "jizzax",
+"name_uz": "Zafarobod tumani",
+"name_ru": "Зафарабадский район",
+"name_en": "Zafarobod District",
+"lat": 40.333333333,
+"lon": 67.833333333
+},
+{
+"qid": "Q2399588",
+"region": "jizzax",
+"name_uz": "Gʻallaorol tumani",
+"name_ru": "Галляаральский район",
+"name_en": "Gallaorol District",
+"lat": 39.9882,
+"lon": 67.584
+},
+{
+"qid": "Q2399854",
+"region": "jizzax",
+"name_uz": "Baxmal tumani",
+"name_ru": "Бахмальский район",
+"name_en": "Bakhmal District",
+"lat": 39.743,
+"lon": 67.63
+},
+{
+"qid": "Q18752199",
+"region": "sirdaryo",
+"name_uz": "Mehnatobod tumani",
+"name_ru": null,
+"name_en": "Mekhnatabad District",
+"lat": 40.333333333,
+"lon": 68.666666666
+},
+{
+"qid": "Q12820397",
+"region": "qoraqalpogiston",
+"name_uz": "Bo‘zatov tumani",
+"name_ru": "Бузатауский район",
+"name_en": "Bozataw District",
+"lat": 43.02,
+"lon": 59.35
+},
+{
+"qid": "Q6873830",
+"region": "toshkent-sh",
+"name_uz": "Mirobod",
+"name_ru": "Мирабадский район",
+"name_en": "Mirobod",
+"lat": 41.276,
+"lon": 69.2936
+},
+{
+"qid": "Q6874961",
+"region": "toshkent-sh",
+"name_uz": "Mirzo Ulugʻbek",
+"name_ru": "Мирзо-Улугбекский район",
+"name_en": "Mirzo Ulugbek district",
+"lat": 41.333333333,
+"lon": 69.350555555
+},
+{
+"qid": "Q7453928",
+"region": "toshkent-sh",
+"name_uz": "Sergeli tumani",
+"name_ru": "Сергелийский район",
+"name_en": "Sergeli District",
+"lat": 41.256388888,
+"lon": 69.235833333
+},
+{
+"qid": "Q7491682",
+"region": "toshkent-sh",
+"name_uz": "Shayxontohur",
+"name_ru": "Шайхантахурский район",
+"name_en": "Shaykhontohur",
+"lat": 41.327,
+"lon": 69.211
+},
+{
+"qid": "Q8047128",
+"region": "toshkent-sh",
+"name_uz": "Yakkasaroy",
+"name_ru": "Яккасарайский район",
+"name_en": "Yakkasaray",
+"lat": 41.278611111,
+"lon": 69.245555555
+},
+{
+"qid": "Q8061403",
+"region": "toshkent-sh",
+"name_uz": "Yunusobod tumani",
+"name_ru": "Юнусабадский район",
+"name_en": "Yunusabad District",
+"lat": 41.351944444,
+"lon": 69.298888888
+},
+{
+"qid": "Q9652890",
+"region": "toshkent-sh",
+"name_uz": "Bektemir tumani",
+"name_ru": "Бектемирский район",
+"name_en": "Bektemir",
+"lat": 41.237777777,
+"lon": 69.345555555
+},
+{
+"qid": "Q111937661",
+"region": "xorazm",
+"name_uz": "Tuproqqalʼa tumani",
+"name_ru": "Тупроккалинский район",
+"name_en": "Tuproqqalʼa District",
+"lat": 43.02,
+"lon": 59.35
+},
+{
+"qid": "Q12819335",
+"region": "surxondaryo",
+"name_uz": "Bandixon tumani",
+"name_ru": "Бандиханский район",
+"name_en": "Bandikhon District",
+"lat": 37.833333333,
+"lon": 67.366666666
+},
+{
+"qid": "Q31916862",
+"region": "buxoro",
+"name_uz": null,
+"name_ru": null,
+"name_en": "Gazli Shahri",
+"lat": 40.133333333,
+"lon": 63.45
+},
+{
+"qid": "Q23830419",
+"region": "toshkent-sh",
+"name_uz": "Olmazor tumani",
+"name_ru": "Алмазарский район",
+"name_en": "Olmazor",
+"lat": 41.364,
+"lon": 69.228
+}
+]
+}

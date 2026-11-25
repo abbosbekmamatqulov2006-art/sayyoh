@@ -12,7 +12,9 @@
     "import:osm": "tsx scripts/import-osm.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "import:registry": "tsx scripts/import-registry.ts"
+    "import:registry": "tsx scripts/import-registry.ts",
+    "import:wikidata": "tsx scripts/import-wikidata.ts",
+    "import:all": "npm run migrate && npm run seed && npm run import:wikidata && npm run import:osm -- --from-dir ${OSM_DIR:-$HOME/Downloads} && npm run import:registry"
   },
   "author": "",
   "license": "ISC",

@@ -129,6 +129,19 @@ Reyestrda koordinata bo'lmasa, joy OSM'dagi shu tumandagi o'xshash nomli obyektg
 tuman markazi qo'yiladi (`location_precision = 'district'`). Bunday joylar xaritada ko'rsatilmaydi va
 navigator tugmalari manzil bo'yicha qidiradi.
 
+### Wikidata va Wikimedia Commons
+
+`data/wikidata/` — Wikidata'dan (CC0) olingan 173 ta tuman (markaz koordinatasi bilan) va 2 018 ta joy: tarixiy obidalar,
+ziyoratgohlar, muzeylar, tabiat obyektlari. 744 tasida Wikimedia Commons'dan erkin litsenziyali rasm bor
+(CC0, CC BY, CC BY-SA, Public domain). Muallif va litsenziya `place_photos.author/license` da saqlanadi va
+saytda hamda botda rasm ostida ko'rsatiladi — CC BY/BY-SA litsenziyasi shuni talab qiladi.
+
+Butun importni bir buyruqda (tartib muhim):
+
+```bash
+OSM_DIR=~/Downloads npm run import:all   # migrate → seed → wikidata → osm → reyestrlar
+```
+
 ### Tumanlar va qamrov
 
 OSM importi har bir obyektni tumanga (admin_level=6) bog'laydi. Qaysi tumanda joy kamligini ko'rish uchun:
