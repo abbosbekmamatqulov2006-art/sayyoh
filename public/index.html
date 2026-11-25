@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sayyoh — O'zbekistonda qayerda dam olish mumkin</title>
+<meta name="description" content="O'zbekistondagi qadamjolar, tarixiy obidalar, tabiat, bog'lar, ko'ngilochar joylar, restoran va mehmonxonalar bir joyda. AI yordamchi va navigator.">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e2db; --accent:#0f766e; --accent-2:#e0f2f1; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 24px 8px; max-width:1280px; margin:0 auto; display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:22px; letter-spacing:-.01em; }
+  header p { margin:0; color:var(--muted); }
+  header a { margin-left:auto; color:var(--accent); font-weight:600; text-decoration:none; }
+  .wrap { max-width:1280px; margin:0 auto; padding:0 24px 24px; }
+  .ask { display:flex; gap:8px; margin:12px 0; }
+  .ask input { flex:1; padding:12px 14px; border:1px solid var(--line); border-radius:10px; font-size:15px; background:#fff; }
+  button { padding:10px 16px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; font-size:14px; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .chip { padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:13px; color:var(--ink); }
+  .chip.on { background:var(--accent-2); border-color:var(--accent); color:var(--accent); font-weight:600; }
+  select { padding:6px 10px; border-radius:999px; border:1px solid var(--line); background:#fff; font-size:13px; }
+  .grid { display:grid; grid-template-columns: 420px 1fr; gap:16px; height: calc(100vh - 230px); min-height:480px; }
+  #list { overflow:auto; display:flex; flex-direction:column; gap:8px; padding-right:4px; }
+  #map { border-radius:12px; border:1px solid var(--line); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; cursor:pointer; }
+  .card:hover, .card.sel { border-color:var(--accent); }
+  .card h3 { margin:0 0 2px; font-size:15px; }
+  .meta { color:var(--muted); font-size:13px; }
+  .ai { background:#fff; border:1px solid var(--accent); border-radius:12px; padding:12px 14px; white-space:pre-line; }
+  .detail { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .detail h2 { margin:0 0 4px; font-size:19px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .row a { padding:8px 12px; border-radius:10px; border:1px solid var(--line); text-decoration:none; color:var(--ink); font-size:13px; font-weight:600; background:#fff; }
+  .warn { color:#b45309; font-size:13px; margin-top:8px; }
+  .empty { color:var(--muted); padding:20px; text-align:center; }
+  @media (max-width: 860px) { .grid { grid-template-columns:1fr; height:auto; } #map { height:360px; order:-1; } #list { max-height:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧭 Sayyoh</h1>
+  <p>O'zbekistonda dam olish joylari — bir joyda</p>
+  <a href="/add.html">➕ Joyingizni qo'shing</a>
+</header>
+<div class="wrap">
+  <form class="ask" id="askForm">
+    <input id="askInput" placeholder="Masalan: shanba kuni bolalar bilan Toshkentda boradigan joy, 300 ming so'mgacha" autocomplete="off">
+    <button type="submit">🤖 Tavsiya</button>
+    <button type="button" class="ghost" id="nearBtn" title="Yaqin joylar">📍 Yaqinimda</button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div class="grid">
+    <div id="list"></div>
+    <div id="map"></div>
+  </div>
+</div>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const state = { category: null, region: '', items: [], me: null };
+
+const map = L.map('map').setView([41.31, 69.28], 11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors',
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+
+function price(p) {
+  const { min, max, note } = p.price;
+  const f = (n) => n.toLocaleString('ru-RU');
+  let s = min == null && max == null ? "Narx ko'rsatilmagan" : min === 0 && !max ? 'Bepul'
+    : min != null && max != null && max !== min ? `${f(min)} – ${f(max)} so'm` : `${f(min ?? max)} so'm`;
+  return note ? `${s} (${note})` : s;
+}
+
+function renderList(items, aiText) {
+  state.items = items;
+  layer.clearLayers();
+  const list = $('#list');
+  list.innerHTML = '';
+  if (aiText) list.insertAdjacentHTML('beforeend', `<div class="ai">${esc(aiText)}</div>`);
+  if (!items.length && !aiText) list.innerHTML = '<div class="empty">Hech narsa topilmadi</div>';
+  const bounds = [];
+  items.forEach((p) => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `<h3>${esc(p.category.icon || '📍')} ${esc(p.name)}</h3>
+      <div class="meta">${esc(p.category.name)} · ${esc(p.region.name)}${p.distanceKm != null ? ` · ${p.distanceKm} km` : ''}</div>
+      <div class="meta">💰 ${esc(price(p))}</div>`;
+    el.onclick = () => openPlace(p.slug);
+    list.appendChild(el);
+    L.marker([p.lat, p.lon]).addTo(layer).bindTooltip(p.name).on('click', () => openPlace(p.slug));
+    bounds.push([p.lat, p.lon]);
+  });
+  if (state.me) bounds.push(state.me);
+  if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+}
+
+async function openPlace(slug) {
+  const p = await fetch(`/api/places/${encodeURIComponent(slug)}`).then((r) => r.json());
+  const go = (prov) => `/go/${p.id}/${prov}`;
+  $('#list').innerHTML = `<div class="detail">
+    <button class="ghost" id="back">← Ro'yxatga</button>
+    ${p.photos[0] ? `<img src="${esc(p.photos[0].url)}" alt="" style="width:100%;border-radius:10px;margin-top:12px">` : ''}
+    <h2 style="margin-top:12px">${esc(p.category.icon || '📍')} ${esc(p.name)}</h2>
+    <div class="meta">${esc(p.category.name)} · ${esc(p.region.name)}</div>
+    ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+    ${p.address ? `<div>📍 ${esc(p.address)}</div>` : ''}
+    <div>💰 ${esc(price(p))}</div>
+    ${p.openingHours ? `<div>🕘 ${esc(p.openingHours)}</div>` : ''}
+    ${p.phone ? `<div>📞 <a href="tel:${esc(p.phone)}" data-call>${esc(p.phone)}</a></div>` : ''}
+    ${p.telegram ? `<div>✈️ ${esc(p.telegram)}</div>` : ''}
+    ${p.website ? `<div>🌐 <a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a></div>` : ''}
+    <div class="row">
+      <a href="${go('google')}" target="_blank" rel="noopener">🗺 Google Maps</a>
+      <a href="${go('yandex')}" target="_blank" rel="noopener">🧭 Yandex</a>
+      <a href="${go('twoGis')}" target="_blank" rel="noopener">📌 2GIS</a>
+    </div>
+    ${p.coordinatesVerified ? '' : `<div class="warn">⚠️ Manzil hali tekshirilmagan</div>`}
+  </div>`;
+  $('#back').onclick = () => renderList(state.items);
+  const call = document.querySelector('[data-call]');
+  if (call) call.onclick = () => fetch('/api/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ placeId: p.id, kind: 'call_click' }) });
+  map.setView([p.lat, p.lon], 15);
+}
+
+async function loadPlaces() {
+  const qs = new URLSearchParams({ limit: '100' });
+  if (state.category) qs.set('category', state.category);
+  if (state.region) qs.set('region', state.region);
+  const r = await fetch(`/api/places?${qs}`).then((r) => r.json());
+  renderList(r.items);
+}
+
+async function init() {
+  const [cats, regs] = await Promise.all([fetch('/api/categories').then((r) => r.json()), fetch('/api/regions').then((r) => r.json())]);
+  const chips = $('#chips');
+  const all = document.createElement('button');
+  all.className = 'chip on'; all.textContent = 'Hammasi'; all.type = 'button';
+  chips.appendChild(all);
+  const btns = [all];
+  all.onclick = () => { state.category = null; btns.forEach((b) => b.classList.toggle('on', b === all)); loadPlaces(); };
+  cats.filter((c) => c.count > 0).forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = `${c.icon || ''} ${c.name}`;
+    b.onclick = () => { state.category = c.slug; btns.forEach((x) => x.classList.toggle('on', x === b)); loadPlaces(); };
+    btns.push(b); chips.appendChild(b);
+  });
+  const sel = document.createElement('select');
+  sel.innerHTML = `<option value="">Barcha hududlar</option>` + regs.filter((r) => r.count > 0).map((r) => `<option value="${r.slug}">${esc(r.name)}</option>`).join('');
+  sel.onchange = () => { state.region = sel.value; loadPlaces(); };
+  chips.appendChild(sel);
+  loadPlaces();
+}
+
+$('#askForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $('#askInput').value.trim();
+  if (text.length < 2) return;
+  $('#list').innerHTML = '<div class="empty">O\'ylayapman…</div>';
+  const body = { text, ...(state.me ? { lat: state.me[0], lon: state.me[1] } : {}) };
+  const r = await fetch('/api/recommend', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+  renderList(r.places, r.message);
+};
+
+$('#nearBtn').onclick = () => {
+  if (!navigator.geolocation) return alertNo();
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    state.me = [pos.coords.latitude, pos.coords.longitude];
+    L.circleMarker(state.me, { radius: 8, color: '#0f766e' }).addTo(map).bindTooltip('Siz shu yerdasiz');
+    const r = await fetch(`/api/places?lat=${state.me[0]}&lon=${state.me[1]}&radiusKm=15&limit=50`).then((r) => r.json());
+    renderList(r.items, r.items.length ? null : '15 km atrofda hozircha joy yo\'q.');
+  }, () => { $('#list').innerHTML = '<div class="empty">Joylashuvga ruxsat berilmadi</div>'; });
+};
+function alertNo() { $('#list').innerHTML = '<div class="empty">Brauzer joylashuvni qo\'llamaydi</div>'; }
+
+init();
+</script>
+</body>
+</html>

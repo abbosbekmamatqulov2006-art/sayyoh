@@ -1,0 +1,31 @@
+{
+  "categories": [
+    { "slug": "diqqatga-sazovor", "name_uz": "Diqqatga sazovor joylar", "name_ru": "Достопримечательности", "name_en": "Landmarks", "icon": "🏛" },
+    { "slug": "tarixiy", "name_uz": "Tarixiy obidalar", "name_ru": "Исторические памятники", "name_en": "Historic sites", "icon": "🕌" },
+    { "slug": "ziyoratgoh", "name_uz": "Ziyoratgohlar", "name_ru": "Места паломничества", "name_en": "Pilgrimage sites", "icon": "🤲" },
+    { "slug": "muzey", "name_uz": "Muzeylar", "name_ru": "Музеи", "name_en": "Museums", "icon": "🖼" },
+    { "slug": "tabiat", "name_uz": "Tabiat va manzarali joylar", "name_ru": "Природа и живописные места", "name_en": "Nature & scenic spots", "icon": "🏔" },
+    { "slug": "park", "name_uz": "Bog'lar va xiyobonlar", "name_ru": "Парки и скверы", "name_en": "Parks & gardens", "icon": "🌳" },
+    { "slug": "zoo", "name_uz": "Hayvonot bog'lari", "name_ru": "Зоопарки", "name_en": "Zoos", "icon": "🦁" },
+    { "slug": "kongilochar", "name_uz": "Ko'ngilochar joylar", "name_ru": "Развлечения", "name_en": "Entertainment", "icon": "🎡" },
+    { "slug": "dam-olish", "name_uz": "Dam olish maskanlari", "name_ru": "Зоны отдыха и курорты", "name_en": "Resorts & retreats", "icon": "🏕" },
+    { "slug": "restoran", "name_uz": "Restoran va kafelar", "name_ru": "Рестораны и кафе", "name_en": "Restaurants & cafes", "icon": "🍽" },
+    { "slug": "mehmonxona", "name_uz": "Mehmonxonalar", "name_ru": "Гостиницы", "name_en": "Hotels", "icon": "🏨" }
+  ],
+  "regions": [
+    { "slug": "toshkent-sh", "name_uz": "Toshkent shahri", "name_ru": "г. Ташкент", "name_en": "Tashkent city" },
+    { "slug": "toshkent-v", "name_uz": "Toshkent viloyati", "name_ru": "Ташкентская область", "name_en": "Tashkent region" },
+    { "slug": "samarqand", "name_uz": "Samarqand viloyati", "name_ru": "Самаркандская область", "name_en": "Samarkand region" },
+    { "slug": "buxoro", "name_uz": "Buxoro viloyati", "name_ru": "Бухарская область", "name_en": "Bukhara region" },
+    { "slug": "xorazm", "name_uz": "Xorazm viloyati", "name_ru": "Хорезмская область", "name_en": "Khorezm region" },
+    { "slug": "qoraqalpogiston", "name_uz": "Qoraqalpog'iston Respublikasi", "name_ru": "Республика Каракалпакстан", "name_en": "Karakalpakstan" },
+    { "slug": "andijon", "name_uz": "Andijon viloyati", "name_ru": "Андижанская область", "name_en": "Andijan region" },
+    { "slug": "fargona", "name_uz": "Farg'ona viloyati", "name_ru": "Ферганская область", "name_en": "Fergana region" },
+    { "slug": "namangan", "name_uz": "Namangan viloyati", "name_ru": "Наманганская область", "name_en": "Namangan region" },
+    { "slug": "qashqadaryo", "name_uz": "Qashqadaryo viloyati", "name_ru": "Кашкадарьинская область", "name_en": "Kashkadarya region" },
+    { "slug": "surxondaryo", "name_uz": "Surxondaryo viloyati", "name_ru": "Сурхандарьинская область", "name_en": "Surkhandarya region" },
+    { "slug": "jizzax", "name_uz": "Jizzax viloyati", "name_ru": "Джизакская область", "name_en": "Jizzakh region" },
+    { "slug": "sirdaryo", "name_uz": "Sirdaryo viloyati", "name_ru": "Сырдарьинская область", "name_en": "Syrdarya region" },
+    { "slug": "navoiy", "name_uz": "Navoiy viloyati", "name_ru": "Навоийская область", "name_en": "Navoi region" }
+  ]
+}

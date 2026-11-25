@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joy qo'shish — Sayyoh</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<style>
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#1d2330; background:#f6f5f1; }
+  main { max-width:720px; margin:0 auto; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.lead { color:#667085; margin:0 0 20px; }
+  form { background:#fff; border:1px solid #e4e2db; border-radius:12px; padding:20px; display:grid; gap:14px; }
+  label { display:grid; gap:4px; font-weight:600; font-size:14px; }
+  label small { font-weight:400; color:#667085; }
+  input, select, textarea { padding:10px 12px; border:1px solid #e4e2db; border-radius:8px; font:inherit; font-weight:400; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  #map { height:280px; border-radius:10px; border:1px solid #e4e2db; }
+  button { padding:12px 16px; border:0; border-radius:10px; background:#0f766e; color:#fff; font-weight:600; font-size:15px; cursor:pointer; }
+  .msg { padding:12px; border-radius:10px; display:none; }
+  .ok { background:#e0f2f1; color:#0f766e; display:block; }
+  .err { background:#fef3f2; color:#b42318; display:block; }
+  a { color:#0f766e; }
+  @media (max-width:600px) { .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <a href="/">← Bosh sahifa</a>
+  <h1 style="margin-top:12px">➕ Joyingizni platformaga qo'shing</h1>
+  <p class="lead">Restoran, mehmonxona, dam olish maskani, bog' yoki ko'ngilochar joy egasimisiz? Ma'lumotlarni yuboring — moderatsiyadan so'ng saytda va Telegram botda chiqadi. Qo'shish bepul.</p>
+  <form id="f">
+    <label>Joy nomi *<input name="name_uz" required minlength="2" maxlength="200"></label>
+    <div class="two">
+      <label>Kategoriya *<select name="category" required id="cat"></select></label>
+      <label>Hudud *<select name="region" required id="reg"></select></label>
+    </div>
+    <label>Qisqacha tavsif<textarea name="description_uz" rows="3" maxlength="5000"></textarea></label>
+    <label>Manzil<input name="address" maxlength="500"></label>
+    <label>Xaritada joyni belgilang * <small>Xaritani bosing — belgi qo'yiladi</small><div id="map"></div></label>
+    <div class="two">
+      <label>Telefon<input name="phone" placeholder="+998 ..." maxlength="50"></label>
+      <label>Telegram<input name="telegram" placeholder="@username" maxlength="100"></label>
+    </div>
+    <div class="two">
+      <label>Instagram<input name="instagram" maxlength="100"></label>
+      <label>Sayt<input name="website" type="url" placeholder="https://"></label>
+    </div>
+    <div class="two">
+      <label>Narx (dan), so'm <small>0 — bepul</small><input name="price_min" type="number" min="0" step="1000"></label>
+      <label>Narx (gacha), so'm<input name="price_max" type="number" min="0" step="1000"></label>
+    </div>
+    <label>Ish vaqti<input name="opening_hours" placeholder="Masalan: har kuni 09:00–22:00" maxlength="300"></label>
+    <label>Siz bilan bog'lanish uchun telefon yoki Telegram *<input name="contact" required minlength="5" maxlength="100"></label>
+    <div id="msg" class="msg"></div>
+    <button type="submit">Yuborish</button>
+  </form>
+</main>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([41.31, 69.28], 11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+let marker = null, point = null;
+map.on('click', (e) => { point = e.latlng; marker ? marker.setLatLng(point) : (marker = L.marker(point).addTo(map)); });
+
+Promise.all([fetch('/api/categories').then((r) => r.json()), fetch('/api/regions').then((r) => r.json())]).then(([c, r]) => {
+  document.getElementById('cat').innerHTML = c.map((x) => `<option value="${x.slug}">${x.icon || ''} ${x.name}</option>`).join('');
+  document.getElementById('reg').innerHTML = r.map((x) => `<option value="${x.slug}">${x.name}</option>`).join('');
+});
+
+document.getElementById('f').onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('msg');
+  if (!point) { msg.className = 'msg err'; msg.textContent = 'Xaritada joyni belgilang.'; return; }
+  const fd = Object.fromEntries(new FormData(e.target));
+  const place = { category: fd.category, region: fd.region, name_uz: fd.name_uz, lat: point.lat, lon: point.lng };
+  for (const k of ['description_uz', 'address', 'phone', 'telegram', 'instagram', 'website', 'opening_hours']) if (fd[k]) place[k] = fd[k];
+  for (const k of ['price_min', 'price_max']) if (fd[k] !== '') place[k] = Number(fd[k]);
+  const r = await fetch('/api/submissions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contact: fd.contact, place }) });
+  if (r.ok) { msg.className = 'msg ok'; msg.textContent = 'Rahmat! Arizangiz qabul qilindi. Tekshiruvdan so\'ng e\'lon qilinadi.'; e.target.reset(); }
+  else { msg.className = 'msg err'; msg.textContent = 'Xatolik: maydonlarni tekshiring.'; }
+};
+</script>
+</body>
+</html>

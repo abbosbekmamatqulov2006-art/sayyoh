@@ -1,0 +1,101 @@
+# Sayyoh — O'zbekiston sayohat platformasi (MVP)
+
+O'zbekistondagi qadamjolar, tarixiy obidalar, ziyoratgohlar, tabiat, bog'lar, hayvonot bog'lari, ko'ngilochar joylar,
+restoran va mehmonxonalarni bitta tizimda jamlaydi. Ichida: AI tavsiya, navigatorga yo'naltirish, Telegram bot,
+joy egalari uchun ariza va moderatsiya.
+
+> "Sayyoh" — ishchi nom, keyin o'zgartirish mumkin.
+
+## Tarkibi
+
+| Qism | Texnologiya | Fayl |
+|---|---|---|
+| API | Node.js 20+, TypeScript, Fastify 5 | `src/api/server.ts` |
+| Ma'lumotlar bazasi | PostgreSQL 14+ (PostGIS shart emas) | `migrations/` |
+| AI tavsiya | Claude API (ixtiyoriy) + kalit so'z zaxira rejimi | `src/ai/` |
+| Telegram bot | grammY | `src/bot/` |
+| Sayt | Oddiy HTML + Leaflet xarita | `public/` |
+| Ma'lumot importi | OpenStreetMap (Overpass API) | `scripts/import-osm.ts` |
+
+## Ishga tushirish (lokal)
+
+```bash
+npm install
+cp .env.example .env          # DATABASE_URL, ADMIN_TOKEN, TELEGRAM_BOT_TOKEN ni to'ldiring
+npm run migrate               # jadvallarni yaratadi
+npm run seed                  # 11 kategoriya, 14 hudud, 30 ta namunaviy joy
+npm run dev                   # API + bot: http://localhost:3000
+```
+
+Docker bilan (Postgres ham birga):
+
+```bash
+docker compose up -d --build
+docker compose exec app npm run migrate
+docker compose exec app npm run seed
+```
+
+Testlar (alohida `sayyoh_test` bazasi kerak):
+
+```bash
+createdb sayyoh_test
+npm test
+```
+
+## Rejimlar
+
+`MODE=api` — faqat sayt va API, `MODE=bot` — faqat bot, `MODE=all` — ikkalasi bitta jarayonda.
+
+## AI tavsiya qanday ishlaydi
+
+1. Foydalanuvchi erkin yozadi: *"4 kishimiz, 2 ta bola, 300 ming so'mgacha, Toshkent atrofida"*.
+2. Matn tuzilgan filtrga aylantiriladi: kategoriya, hudud, kimlar uchun, byudjet, teglar, "yaqinimda".
+   `ANTHROPIC_API_KEY` bo'lsa Claude qiladi, bo'lmasa yoki xato bersa — kalit so'zlar bo'yicha qoidalar (uz/ru/en, o'zbek kirill ham).
+3. Filtr bo'yicha **faqat bizning bazadan** joy tanlanadi, mos kelishi bo'yicha saralanadi.
+4. Mos joy kam bo'lsa, shartlar bosqichma-bosqich yumshatiladi (avval yaqin kategoriyalar). Aniq aytilgan hudud
+   faqat umuman natija bo'lmasa yumshatiladi.
+5. Javob matnini AI faqat topilgan joylar asosida yozadi — o'zidan joy, narx yoki telefon o'ylab topmaydi.
+
+## API
+
+Ommaviy:
+
+| Metod | Yo'l | Izoh |
+|---|---|---|
+| GET | `/api/categories?lang=uz` | soni bilan |
+| GET | `/api/regions?lang=ru` | soni bilan |
+| GET | `/api/places` | `q, category, region, tags, suitable, maxPrice, free, lat, lon, radiusKm, limit, offset, lang` |
+| GET | `/api/places/:slug` | tafsilot + navigator havolalari |
+| POST | `/api/recommend` | `{ text, lat?, lon?, lang?, limit? }` |
+| POST | `/api/submissions` | joy egasi arizasi → moderatsiyaga |
+| POST | `/api/events` | `{ placeId, kind: route_click \| call_click }` |
+| GET | `/go/:id/:provider` | google / yandex / twoGis ga yo'naltiradi va bosishni hisoblaydi |
+
+Admin (`Authorization: Bearer $ADMIN_TOKEN`):
+
+| Metod | Yo'l |
+|---|---|
+| GET | `/api/admin/places?status=draft` |
+| POST | `/api/admin/places` |
+| PATCH | `/api/admin/places/:id` — masalan `{"coordinates_verified": true, "phone": "..."}` |
+| GET | `/api/admin/places/:id/stats` — 30 kunlik ko'rish / yo'l / qo'ng'iroq |
+| GET | `/api/admin/submissions` |
+| POST | `/api/admin/submissions/:id/approve` va `/reject` |
+
+## Ma'lumot yig'ish
+
+- **OpenStreetMap:** `npm run import:osm -- --region toshkent-sh` (`--dry-run`, `--with-food`). Joylar `draft` holatida
+  tushadi, moderator ko'rib `published` qiladi. Saytda "© OpenStreetMap contributors" yozuvi turishi shart (ODbL).
+- **Joy egalari:** `/add.html` formasi yoki botdagi "➕ Joy qo'shish".
+- **Qo'lda:** admin API orqali.
+- Boshqa saytlar va Telegram kanallaridan matn yoki rasmni ruxsatsiz ko'chirmang: rasmlarga mualliflik huquqi bor.
+  Rasmlarni joy egasidan, o'zimiz olgan suratlardan yoki ochiq litsenziyali manbalardan (Wikimedia Commons) oling
+  va `place_photos.author/license` ni to'ldiring.
+
+## Muhim eslatmalar
+
+- `data/places.seed.json` dagi 30 ta joy — namuna. Koordinatalar taxminiy (`coordinates_verified=false`, bot va saytda
+  "⚠️ Manzil hali tekshirilmagan" chiqadi). Telefon va narxlar ataylab bo'sh.
+- Xarita plitkalari hozir `tile.openstreetmap.org` dan olinadi. Bu server katta trafik uchun mo'ljallanmagan —
+  ishga tushirishdan oldin tijoriy provayderga (MapTiler, Stadia va h.k.) yoki o'z plitka serverimizga o'tish kerak.
+- Bot `long polling` rejimida ishlaydi. Serverda webhook'ga o'tkazish 2-haftaning vazifasi.

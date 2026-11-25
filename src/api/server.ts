@@ -1,0 +1,170 @@
+import cors from '@fastify/cors';
+import fastifyStatic from '@fastify/static';
+import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
+import { timingSafeEqual } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { z, ZodError } from 'zod';
+import { recommend } from '../ai/recommend.js';
+import {
+  approveSubmission, createSubmission, listAdminPlaces, listSubmissions, patchPlace, placeInput, rejectSubmission,
+  upsertPlace,
+} from '../core/admin.js';
+import { config } from '../core/config.js';
+import { query } from '../core/db.js';
+import { getPlace, listCategories, listRegions, logEvent, normLang, placeStats, searchPlaces } from '../core/places.js';
+import { SUITABLE_FOR } from '../core/types.js';
+
+const csv = z
+  .string()
+  .optional()
+  .transform((v) => (v ? v.split(',').map((s) => s.trim()).filter(Boolean) : undefined));
+const num = z.coerce.number().optional();
+
+const searchQuery = z.object({
+  q: z.string().max(100).optional(),
+  category: csv,
+  region: csv,
+  tags: csv,
+  suitable: csv.pipe(z.array(z.enum(SUITABLE_FOR)).optional()),
+  maxPrice: num,
+  free: z.enum(['1', 'true']).optional(),
+  lat: num,
+  lon: num,
+  radiusKm: num,
+  limit: num,
+  offset: num,
+  lang: z.string().optional(),
+});
+
+function requireAdmin(req: FastifyRequest, reply: FastifyReply, done: () => void) {
+  const header = req.headers.authorization ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const a = Buffer.from(token);
+  const b = Buffer.from(config.adminToken);
+  if (!config.adminToken || a.length !== b.length || !timingSafeEqual(a, b)) {
+    reply.code(401).send({ error: 'unauthorized' });
+    return;
+  }
+  done();
+}
+
+export async function buildServer() {
+  const app = Fastify({ logger: process.env.NODE_ENV !== 'test' });
+  await app.register(cors, { origin: true });
+
+  const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../public');
+  await app.register(fastifyStatic, { root: publicDir });
+  // Xarita kutubxonasi CDN'siz, o'zimizdan beriladi
+  await app.register(fastifyStatic, {
+    root: path.join(publicDir, '../node_modules/leaflet/dist'),
+    prefix: '/vendor/leaflet/',
+    decorateReply: false,
+  });
+
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof ZodError) return reply.code(400).send({ error: 'validation', issues: err.issues });
+    const e = err as { statusCode?: number; message?: string };
+    if (e.statusCode && e.statusCode < 500) return reply.code(e.statusCode).send({ error: e.message });
+    if (/Noma'lum (kategoriya|hudud)/.test(e.message ?? '')) return reply.code(400).send({ error: e.message });
+    app.log.error(err);
+    return reply.code(500).send({ error: 'internal' });
+  });
+
+  app.get('/health', async () => {
+    await query('SELECT 1');
+    return { ok: true };
+  });
+
+  // ---------- Ommaviy API ----------
+  app.get('/api/categories', async (req) => listCategories(normLang((req.query as any).lang)));
+  app.get('/api/regions', async (req) => listRegions(normLang((req.query as any).lang)));
+
+  app.get('/api/places', async (req) => {
+    const q = searchQuery.parse(req.query);
+    return searchPlaces(
+      {
+        q: q.q, category: q.category, region: q.region, tags: q.tags, suitableFor: q.suitable,
+        maxPrice: q.maxPrice, freeOnly: Boolean(q.free), lat: q.lat, lon: q.lon, radiusKm: q.radiusKm,
+        limit: q.limit, offset: q.offset,
+      },
+      normLang(q.lang),
+    );
+  });
+
+  app.get('/api/places/:slug', async (req, reply) => {
+    const { slug } = req.params as { slug: string };
+    const place = await getPlace(slug, normLang((req.query as any).lang));
+    if (!place) return reply.code(404).send({ error: 'not_found' });
+    logEvent(place.id, 'view', 'web').catch(() => {});
+    return place;
+  });
+
+  app.post('/api/recommend', async (req) => {
+    const body = z
+      .object({
+        text: z.string().min(2).max(500),
+        lat: z.number().optional(),
+        lon: z.number().optional(),
+        lang: z.enum(['uz', 'ru', 'en']).optional(),
+        limit: z.number().int().min(1).max(10).optional(),
+      })
+      .parse(req.body);
+    return recommend({ ...body, channel: 'web' });
+  });
+
+  app.post('/api/events', async (req, reply) => {
+    const b = z
+      .object({ placeId: z.number().int(), kind: z.enum(['route_click', 'call_click']) })
+      .parse(req.body);
+    await logEvent(b.placeId, b.kind, 'web');
+    return reply.code(204).send();
+  });
+
+  // Navigatorga yo'naltirish + statistika (bot va sayt tugmalari shu orqali o'tadi)
+  app.get('/go/:id/:provider', async (req, reply) => {
+    const { id, provider } = req.params as { id: string; provider: string };
+    if (!['google', 'yandex', 'twoGis'].includes(provider) || !/^\d+$/.test(id)) return reply.code(404).send();
+    const place = await getPlace(id);
+    if (!place) return reply.code(404).send();
+    const channel = (req.query as any).c === 'bot' ? 'bot' : 'web';
+    await logEvent(place.id, 'route_click', channel).catch(() => {});
+    return reply.redirect(place.nav[provider as 'google' | 'yandex' | 'twoGis'], 302);
+  });
+
+  app.post('/api/submissions', async (req, reply) => {
+    const id = await createSubmission({ ...(req.body as object), channel: 'web' });
+    return reply.code(201).send({ id, status: 'pending' });
+  });
+
+  // ---------- Admin API (Bearer ADMIN_TOKEN) ----------
+  await app.register(async (admin) => {
+    admin.addHook('onRequest', requireAdmin);
+
+    admin.get('/api/admin/places', async (req) => {
+      const q = req.query as { status?: string; limit?: string; offset?: string };
+      return listAdminPlaces(q.status, Number(q.limit ?? 50), Number(q.offset ?? 0));
+    });
+    admin.post('/api/admin/places', async (req, reply) => {
+      const id = await upsertPlace(placeInput.parse(req.body));
+      return reply.code(201).send({ id });
+    });
+    admin.patch('/api/admin/places/:id', async (req, reply) => {
+      const ok = await patchPlace(Number((req.params as any).id), req.body as Record<string, unknown>);
+      return ok ? { ok } : reply.code(404).send({ error: 'not_found' });
+    });
+    admin.get('/api/admin/places/:id/stats', async (req) => placeStats(Number((req.params as any).id)));
+
+    admin.get('/api/admin/submissions', async (req) => listSubmissions((req.query as any).status ?? 'pending'));
+    admin.post('/api/admin/submissions/:id/approve', async (req, reply) => {
+      const placeId = await approveSubmission(Number((req.params as any).id), (req.body as any)?.note);
+      return placeId ? { placeId } : reply.code(404).send({ error: 'not_found_or_reviewed' });
+    });
+    admin.post('/api/admin/submissions/:id/reject', async (req, reply) => {
+      const ok = await rejectSubmission(Number((req.params as any).id), (req.body as any)?.note);
+      return ok ? { ok } : reply.code(404).send({ error: 'not_found_or_reviewed' });
+    });
+  });
+
+  return app;
+}
