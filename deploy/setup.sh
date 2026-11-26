@@ -9,8 +9,17 @@ REPO="${1:-abbosbekmamatqulov2006-art/sayyoh}"; DIR=/opt/sayyoh
 if ! command -v docker >/dev/null; then
   echo "== Docker o'rnatilmoqda"; curl -fsSL https://get.docker.com | sh
 fi
-apt-get install -y git ufw >/dev/null 2>&1 || true
-ufw allow OpenSSH >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw --force enable >/dev/null
+apt-get install -y git >/dev/null 2>&1 || true
+# Firewall faqat yoqilgan bo'lsa portlar ochiladi (serverdagi boshqa xizmatlarga tegmaymiz)
+if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; fi
+# 80-port band bo'lsa ogohlantirish
+if ss -ltn | grep -qE ':80\s' && ! docker ps --format '{{.Names}}' | grep -q caddy; then
+  echo "DIQQAT: 80-portni boshqa dastur egallagan:"; ss -ltnp | grep -E ':80\s'; echo "Uni to'xtating yoki menga yozing."; exit 1
+fi
+# Kam xotirali serverda qurish to'xtab qolmasligi uchun 2 GB swap
+if [ "$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)" -lt 1900 ] && ! swapon --show | grep -q .; then
+  echo "== 2 GB swap qo'shilmoqda"; fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
 
 if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only; else git clone "https://github.com/$REPO.git" "$DIR"; fi
 cd "$DIR"
