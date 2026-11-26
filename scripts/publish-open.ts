@@ -8,6 +8,7 @@
  */
 import { query, closePool } from '../src/core/db.js';
 import { relocatePlaces } from '../src/core/districts.js';
+import fs from 'node:fs';
 
 const dry = process.argv.includes('--dry-run');
 
@@ -41,6 +42,20 @@ async function main() {
   if (!dry) {
     const res = await query(`UPDATE places SET status = 'published', updated_at = now() WHERE ${WHERE}`);
     console.log(`✓ ${res.rowCount} ta joy e'lon qilindi`);
+    // Turizm qo'mitasining rasmiy reyestrlari (turistik obyektlar, mehmonxona, hostel, mehmon uylari) — ochiq davlat ma'lumoti
+    const reg = await query(`UPDATE places SET status = 'published', updated_at = now()
+      WHERE status = 'draft' AND source = 'registry' AND length(btrim(name_uz)) >= 3`);
+    console.log(`✓ reyestrdan ${reg.rowCount} ta joy e'lon qilindi`);
+    // Nomlardagi juftsiz qo'shtirnoqlar: 'Xo\'jaipok" sanatoriysi' → "Xo'jaipok sanatoriysi"
+    await query(`UPDATE places SET name_uz = btrim(regexp_replace(name_uz, '["«»“”]', '', 'g'))
+      WHERE name_uz ~ '["«»“”]' AND (length(name_uz) - length(replace(name_uz, '"', ''))) % 2 = 1`);
+    // Buzilgan / yopilgan joylar (data/closed.json) arxivga
+    const closed = JSON.parse(fs.readFileSync(new URL('../data/closed.json', import.meta.url), 'utf8'));
+    const a1 = await query(`UPDATE places SET status = 'archived', updated_at = now() WHERE status <> 'archived' AND wikidata_ref = ANY($1)`,
+      [String(closed.wikidata).split(',').filter(Boolean)]);
+    let a2 = 0;
+    for (const m of closed.manual ?? []) a2 += (await query(`UPDATE places SET status = 'archived' WHERE status <> 'archived' AND name_uz ~ $1`, [m.match])).rowCount ?? 0;
+    console.log(`✓ buzilgan/yopilgan ${(a1.rowCount ?? 0) + a2} ta joy arxivlandi`);
     const fill = await query(LOCAL_FILL);
     console.log(`✓ joy kam tumanlarda ${fill.rowCount} ta mahalliy masjid va yodgorlik qo'shildi`);
   }

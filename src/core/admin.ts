@@ -209,3 +209,24 @@ export async function rejectSubmission(id: number, note?: string) {
   );
   return (r.rowCount ?? 0) > 0;
 }
+
+/** Menyuni to'liq almashtirish (tranzaksiyada) */
+export async function setMenu(placeId: number, items: { section?: string | null; name: string; price?: number | null }[]) {
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM menu_items WHERE place_id = $1', [placeId]);
+    let i = 0;
+    for (const it of items.slice(0, 300)) {
+      await client.query('INSERT INTO menu_items (place_id, section, name, price, sort) VALUES ($1, $2, $3, $4, $5)',
+        [placeId, it.section ?? null, it.name.slice(0, 120), it.price ?? null, i++]);
+    }
+    await client.query('COMMIT');
+    return i;
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
+  }
+}

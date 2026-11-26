@@ -152,6 +152,12 @@ form.cin input{flex:1;border:0;background:transparent;font-size:16px;padding:10p
 .lightbox{position:fixed;inset:0;background:#000e;display:grid;place-items:center;z-index:2000;padding:20px}
 .lightbox img{max-width:100%;max-height:86vh;border-radius:8px}
 .lightbox p{color:#ddd;font-size:13px;text-align:center}
+.menu{display:grid;gap:2px;margin:6px 0}
+.menu .mi{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.menu .mi span:last-child{font-weight:600;white-space:nowrap;color:var(--tq)}
+.menu h4{margin:12px 0 2px;font:700 14px Inter;color:var(--soft)}
+form.mf{display:grid;gap:8px;background:var(--card);border-radius:14px;padding:12px;margin-top:10px}
+form.mf textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:110px;font:14px/1.5 Inter,system-ui,sans-serif}
 .foot{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 26px;color:var(--soft);font-size:13px}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:6px 22px}
 .foot b{color:var(--ink);font-weight:600}
@@ -266,6 +272,40 @@ const avgOf = (id) => { const l = (REV[id] || []).filter((r) => r.stars >= 1 && 
   } catch { revState = 'off'; if (cur) renderReviews(cur); }
 })();
 
+/* ---------- menus (shared db: menus/<placeId>, written by the page owner or editors) ---------- */
+let MENU = {}, canEditMenu = false;
+(async () => {
+  try {
+    if (typeof claude === 'undefined') return;
+    const d = await claude.use('db'), u = await claude.use('user'); if (!d) return;
+    canEditMenu = u ? await u.canEdit() : false;
+    d.collection('menus').onSnapshot((snap) => { MENU = {}; for (const x of snap.docs) { const v = x.data() || {}; if (Array.isArray(v.items)) MENU[x.id] = v; } if (cur) renderMenu(cur); }, () => {});
+  } catch {}
+})();
+const menuAvg = (id) => { const m = MENU[id]; if (!m || !m.items.length) return null; const ps = m.items.map((x) => Number(x.price)).filter((n) => n > 0); return ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length) : null; };
+function parseMenu(text) {
+  let sec = ''; const items = [];
+  for (const raw of text.split('\n')) { const l = raw.trim(); if (!l) continue;
+    const m = l.match(/^(.+?)\s*[—–:-]\s*([\d\s.,]+)\s*(so.?m|сум|sum)?$/i);
+    if (m) items.push({ sec, name: m[1].slice(0, 80), price: Number(m[2].replace(/[\s.,]/g, '')) }); else sec = l.replace(/:$/, '').slice(0, 40); }
+  return items.slice(0, 120);
+}
+function renderMenu(p) {
+  const box = document.getElementById('menuBox'); if (!box || cur !== p) return;
+  const m = MENU[p.id]; let html = '';
+  if (m && m.items.length) {
+    let sec = null; html += '<div class="menu">';
+    for (const it of m.items) { if (it.sec !== sec) { sec = it.sec; if (sec) html += `<h4>${esc(sec)}</h4>`; } html += `<div class="mi"><span>${esc(it.name)}</span><span>${it.price ? esc(money(Number(it.price))) : ''}</span></div>`; }
+    html += `</div><p class="note">O'rtacha narx: ${esc(money(menuAvg(p.id) || 0))} · yangilangan: ${esc(new Date(m.at || 0).toLocaleDateString('ru-RU'))}</p>`;
+  } else html += `<p class="note">Bu restoran menyusi hali kiritilmagan. Menyu va narxlarni restoran egasi yoki sayt ma'muri qo'shadi.</p>`;
+  if (canEditMenu) html += `<form class="mf" id="mf"><b>Menyuni kiritish (ma'mur)</b><textarea name="t" placeholder="Bo'lim nomi (masalan: Issiq taomlar)\nOsh — 45000\nLag'mon — 38000\nShashlik (1 six) — 22000">${esc(m ? m.items.map((x) => x.name + ' — ' + x.price).join('\n') : '')}</textarea><button class="go" type="submit">Saqlash</button><span class="note" id="mfMsg"></span></form>`;
+  box.innerHTML = html;
+  const f = document.getElementById('mf'); if (!f) return;
+  f.onsubmit = async (e) => { e.preventDefault(); const msg = document.getElementById('mfMsg');
+    try { const d = await claude.use('db'); await d.doc('menus/' + p.id).set({ items: parseMenu(f.t.value), at: Date.now() }); msg.textContent = 'Saqlandi.'; }
+    catch { msg.textContent = "Saqlab bo'lmadi."; } };
+}
+
 /* ---------- cards ---------- */
 function card(p, extra = '') {
   const src = cover(p), a = avgOf(p.id), pr = priceText(p);
@@ -295,11 +335,12 @@ addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 
 function pageHome() {
   const top = P.filter((p) => photos(p).length && !NOT_DEFAULT.has(p.cat)).sort((a, b) => b.q - a.q);
-  const heroes = top.filter((p) => ['tarixiy', 'ziyoratgoh', 'diqqatga-sazovor', 'tabiat'].includes(p.cat)).slice(0, 5);
+  // Bosh sahifa uchun yuqori sifatli (1600px) rasmlar h.json'da
+  const heroes = [25, 27, 30, 28, 1, 61, 2].map((id) => BY.get(id)).filter((p) => p && photos(p).length);
   const row = (title, list, href) => list.length ? `<section class="sec wrap"><div class="h"><h2>${title}</h2>${href ? `<a href="${href}">Barchasi →</a>` : ''}</div><div class="row">${list.map((p) => card(p)).join('')}</div></section>` : '';
   const pick = (cats, n = 12) => P.filter((p) => cats.includes(p.cat)).sort((a, b) => rank(b) - rank(a)).slice(0, n);
   const now = new Date();
-  view.innerHTML = `<section class="hero"><div class="slides">${heroes.map((p, i) => gimg(p, 0, `class="${i ? '' : 'on'}" data-now="1"`)).join('')}</div>
+  view.innerHTML = `<section class="hero"><div class="slides">${heroes.map((p, i) => `<img alt="" src="${BLANK}" data-hero="${p.id}" class="${i ? '' : 'on'}">`).join('')}</div>
     <div class="in wrap"><h1>Qayerga borishni o'ylayapsiz?</h1>
       <form class="ask" id="ask"><input id="askIn" autocomplete="off" placeholder="Masalan: bolalar bilan Toshkent atrofida dam olish" aria-label="Savolingiz"><button class="go">So'rash</button></form>
       <div class="chips">${["Samarqandda 2 kunlik reja", "Tog'da arzon dam olish", "Buxoroda nima ko'rish kerak?", "Что посмотреть в Хиве?"].map((s) => `<button type="button">${esc(s)}</button>`).join('')}</div>
@@ -313,6 +354,10 @@ function pageHome() {
   const caps = () => { const i = [...document.querySelectorAll('.hero .slides img')].findIndex((x) => x.classList.contains('on')); const p = heroes[i];
     if (p) $('#cap').innerHTML = `Rasmda: <a href="#place-${p.id}">${esc(p.name)}</a> · ${esc(photos(p)[0][0])}, ${esc(photos(p)[0][1])}`; };
   caps();
+  loadPack('h.json').then((h) => view.querySelectorAll('img[data-hero]').forEach((el) => {
+    const v = h[el.dataset.hero];
+    if (typeof v === 'string' && /^[A-Za-z0-9+/=]+$/.test(v)) el.src = 'data:image/jpeg;base64,' + v; else { el.dataset.g = el.dataset.hero + '-0'; fill(el); }
+  }));
   if (heroes.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => {
     const s = [...document.querySelectorAll('.hero .slides img')]; const i = s.findIndex((x) => x.classList.contains('on'));
     s[i]?.classList.remove('on'); s[(i + 1) % s.length]?.classList.add('on'); caps(); }, 5500);
@@ -405,6 +450,7 @@ function pagePlace(p) {
       <div class="credit" id="gCred"></div>${ph.length > 1 ? `<div class="thumbs">${ph.map((x, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="Rasm ${i + 1}">${gimg(p, i)}</button>`).join('')}</div>` : ''}`
       : `<div class="noph" style="background:linear-gradient(135deg,${COLOR[p.cat]},#0b1630)">${esc(p.name)}</div><p class="note">Bu joyning ochiq litsenziyali rasmi hali yo'q. Pastdagi sharhlar bo'limida o'z rasmingiz yoki videongizni qo'shishingiz mumkin.</p>`}
       ${p.desc ? `<section class="blk"><h3>Joy haqida</h3><p>${esc(p.desc)}${p.desc.length >= 320 ? '…' : ''}</p></section>` : ''}
+      ${isFood ? '<section class="blk"><h3>Menyu va narxlar</h3><div id="menuBox"></div></section>' : ''}
       <section class="blk"><h3>Sharhlar, rasm va videolar</h3><div id="rev"></div></section>
     </div>
     <aside class="side"><span class="badge">${esc(CAT[p.cat])}</span><h1>${esc(p.name)}</h1>
@@ -434,7 +480,7 @@ function pagePlace(p) {
   }
   view.querySelector('.sv').onclick = (e) => { favs = favs.includes(p.id) ? favs.filter((x) => x !== p.id) : [...favs, p.id]; saveFavs();
     const on = favs.includes(p.id); e.target.setAttribute('aria-pressed', String(on)); e.target.textContent = on ? '★ Saqlangan' : '☆ Saqlash'; };
-  renderReviews(p);
+  renderReviews(p); if (isFood) renderMenu(p);
   if (p.exact && window.L) {
     mini = L.map('mini', { scrollWheelZoom: false, attributionControl: true }).setView([p.lat, p.lon], 12);
     mini.attributionControl.setPrefix(false).addAttribution('© OpenStreetMap contributors');
@@ -504,9 +550,12 @@ function findPlaces({ categories, regions, district, suitable_for, keywords, nea
   return res.slice(0, Math.min(limit || 10, 15));
 }
 const brief = (p, near) => ({ id: p.id, name: p.name, category: p.cat, region: p.region, district: p.district, distance_km: near && p._d != null ? Math.round(p._d * 10) / 10 : undefined,
-  price: priceText(p) || undefined, hours: p.hours || undefined, photos: photos(p).length, popularity: p.q, rating: avgOf(p.id)?.[0], about: p.desc ? p.desc.slice(0, 140) : undefined });
+  price: priceText(p) || undefined, avg_dish_price: menuAvg(p.id) || undefined, has_menu: !!MENU[p.id], hours: p.hours || undefined, photos: photos(p).length, popularity: p.q, rating: avgOf(p.id)?.[0], about: p.desc ? p.desc.slice(0, 140) : undefined });
 const REGIONS_ENUM = ['toshkent-sh', 'toshkent-v', 'samarqand', 'buxoro', 'xorazm', 'qoraqalpogiston', 'andijon', 'fargona', 'namangan', 'qashqadaryo', 'surxondaryo', 'jizzax', 'sirdaryo', 'navoiy'];
 const TOOLS = [
+  { name: 'get_menu', description: "Restoran menyusi: taomlar va narxlari (so'm). Faqat menyusi kiritilgan restoranlarda bor (has_menu=true).",
+    inputSchema: { type: 'object', properties: { id: { type: 'integer' } }, required: ['id'] },
+    execute: ({ id }) => { const m = MENU[id]; if (!m) return { has_menu: false }; return { has_menu: true, items: m.items.slice(0, 80), avg_price: menuAvg(id) }; } },
   { name: 'search_places', description: "Sayyoh bazasidan joy qidirish. Kategoriya berilmasa ovqatlanish va turar joylar chiqmaydi. Natija mashhurlik (rasm, narx, ma'lumot to'liqligi) bo'yicha; near_place_id berilsa masofa bo'yicha. Turar joy: mehmonxona, hostel, mehmon-uyi; ovqat: restoran.",
     inputSchema: { type: 'object', properties: { categories: { type: 'array', items: { type: 'string', enum: Object.keys(COLOR) } }, regions: { type: 'array', items: { type: 'string', enum: REGIONS_ENUM } },
       district: { type: 'string', description: "Tuman yoki shahar: 'Xiva', 'Zomin', 'Shahrisabz'" }, suitable_for: { type: 'array', items: { type: 'string', enum: Object.keys(SUIT) } },
@@ -523,6 +572,7 @@ const SYS = () => `Sen "Sayyoh" — O'zbekiston bo'ylab sayohat yordamchisisan. 
 - Joylarni FAQAT search_places va get_place natijalaridan tavsiya qil. Narx, telefon, ish vaqtini o'zingdan to'qima: bazada bo'lmasa "bazada ko'rsatilmagan" de. Narx bo'lsa, xorijliklar uchunligini va o'zgarishi mumkinligini eslat.
 - Rasmi bor (photos > 0) va mashhur joylarni afzal ko'r. Odatda 4–6 joy; har biriga bir jumla: nega mos.
 - Ko'p kunlik so'rovda "1-kun:", "2-kun:" deb, yaqin joylarni bir kunga jamlab reja tuz; kerak bo'lsa near_place_id bilan atrofidagi ovqatlanish yoki tunash joylarini ham top.
+- Ovqatlanish va byudjet: restoran qidirganda categories=["restoran"]. Menyusi bor (has_menu) restoranlar uchun get_menu bilan byudjetga mos taomlarni tanla va narxini ayt. Menyusi yo'q restoranlar uchun narxni o'ylab topma; umumiy mo'ljal sifatida ayt: 2026-yil sentabr holatiga ko'ra arzon restoranda bir kishilik ovqat Toshkent va Samarqandda taxminan 70 000 so'm, Buxoroda 84 000 so'm (Numbeo ma'lumoti, Kursiv). Ko'cha taomlari (somsa, lag'mon) odatda arzonroq.
 - Mavsum, kiyim, yo'l haqida qisqa umumiy maslahat qo'shishing mumkin; aniq poyezd jadvali va narxlarini o'ylab topma.
 - Noaniq so'rovda bitta aniqlashtiruvchi savol ber va baribir 2–3 variant taklif qil.
 - Javob oxirida alohida qatorda tavsiya qilgan joylaring id raqamlarini yoz: JOYLAR: 12, 34, 56`;

@@ -187,3 +187,17 @@ describe('bot kartochkasi', () => {
     expect(urls).toHaveLength(3);
   });
 });
+
+describe('menyu', () => {
+  it('admin menyu kiritadi, ommaviy API qaytaradi', async () => {
+    const p = (await app.inject('/api/places?limit=1')).json().items[0];
+    const headers = { authorization: 'Bearer test-admin-token' };
+    expect((await app.inject({ method: 'PUT', url: `/api/admin/places/${p.id}/menu`, payload: { items: [] } })).statusCode).toBe(401);
+    const r = await app.inject({ method: 'PUT', url: `/api/admin/places/${p.id}/menu`, headers,
+      payload: { items: [{ section: 'Issiq taomlar', name: 'Osh', price: 45000 }, { name: "Lag'mon", price: 35000 }] } });
+    expect(r.json().saved).toBe(2);
+    const m = (await app.inject(`/api/places/${p.id}/menu`)).json();
+    expect(m.items.map((x: any) => x.name)).toEqual(['Osh', "Lag'mon"]);
+    expect(m.avgPrice).toBe(40000);
+  });
+});

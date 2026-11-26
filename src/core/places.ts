@@ -231,3 +231,11 @@ export async function mapPoints(lang: Lang = 'uz') {
   );
   return res.rows.map((r) => [r.id, r.lat, r.lon, r.cat, r.name]);
 }
+
+/** Restoran menyusi va o'rtacha taom narxi */
+export async function getMenu(placeId: number) {
+  const res = await query<{ section: string | null; name: string; price: number | null }>(
+    `SELECT section, name, price FROM menu_items WHERE place_id = $1 ORDER BY sort, id`, [placeId]);
+  const prices = res.rows.map((r) => r.price).filter((x): x is number => x != null && x > 0);
+  return { items: res.rows, avgPrice: prices.length ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length) : null };
+}

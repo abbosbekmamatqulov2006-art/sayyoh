@@ -14,8 +14,9 @@
     "test": "vitest run",
     "import:registry": "tsx scripts/import-registry.ts",
     "import:wikidata": "tsx scripts/import-wikidata.ts",
-    "import:all": "npm run migrate && npm run seed && npm run import:wikidata && npm run import:osm -- --from-dir ${OSM_DIR:-$HOME/Downloads} && npm run import:registry && npm run publish:open",
-    "publish:open": "tsx scripts/publish-open.ts"
+    "import:all": "npm run migrate && npm run seed && npm run import:wikidata && npm run import:osm -- --from-dir ${OSM_DIR:-$HOME/Downloads} && npm run import:registry && npm run import:destinations && npm run publish:open",
+    "publish:open": "tsx scripts/publish-open.ts",
+    "import:destinations": "tsx scripts/import-destinations.ts"
   },
   "author": "",
   "license": "ISC",

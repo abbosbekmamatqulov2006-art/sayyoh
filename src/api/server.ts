@@ -8,13 +8,13 @@ import { fileURLToPath } from 'node:url';
 import { z, ZodError } from 'zod';
 import { recommend } from '../ai/recommend.js';
 import {
-  approveSubmission, createSubmission, listAdminPlaces, listSubmissions, patchPlace, placeInput, rejectSubmission,
+  approveSubmission, createSubmission, setMenu, listAdminPlaces, listSubmissions, patchPlace, placeInput, rejectSubmission,
   upsertPlace,
 } from '../core/admin.js';
 import { config } from '../core/config.js';
 import { query } from '../core/db.js';
 import {
-  coverageReport, getPlace, listCategories, mapPoints, listDistricts, listRegions, logEvent, normLang, placeStats, searchPlaces,
+  coverageReport, getMenu, getPlace, listCategories, mapPoints, listDistricts, listRegions, logEvent, normLang, placeStats, searchPlaces,
 } from '../core/places.js';
 import { SUITABLE_FOR } from '../core/types.js';
 
@@ -146,6 +146,8 @@ export async function buildServer() {
     return place;
   });
 
+  app.get('/api/places/:id/menu', async (req) => getMenu(Number((req.params as any).id)));
+
   app.post('/api/recommend', async (req) => {
     const body = z
       .object({
@@ -201,6 +203,11 @@ export async function buildServer() {
     });
     admin.get('/api/admin/places/:id/stats', async (req) => placeStats(Number((req.params as any).id)));
 
+    admin.put('/api/admin/places/:id/menu', async (req) => {
+      const body = z.object({ items: z.array(z.object({ section: z.string().max(60).nullish(), name: z.string().min(1).max(120),
+        price: z.number().int().min(0).nullish() })).max(300) }).parse(req.body);
+      return { saved: await setMenu(Number((req.params as any).id), body.items) };
+    });
     admin.get('/api/admin/coverage', async (req) => coverageReport(Number((req.query as any).target ?? 10)));
     admin.get('/api/admin/submissions', async (req) => listSubmissions((req.query as any).status ?? 'pending'));
     admin.post('/api/admin/submissions/:id/approve', async (req, reply) => {

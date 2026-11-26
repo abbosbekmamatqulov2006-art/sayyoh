@@ -1,0 +1,15 @@
+{
+  "_izoh": "Ochiq manbalarda alohida obyekt sifatida yo'q, lekin sayyohlar ko'p boradigan qishloq va tabiat maskanlari. Koordinatalar OpenStreetMap'dagi nuqtadan (osm).",
+  "items": [
+    { "name": "Xumson qishlog'i", "category": "tabiat", "lat": 41.6745, "lon": 69.9538, "osm": "node/1118979473", "tags": ["mountain", "nature", "village"], "suitable": ["family", "friends"], "desc": "Bo'stonliq tumanidagi tog' qishlog'i: Ugam vodiysi, dam olish uylari va piyoda sayr yo'llari." },
+    { "name": "Sijjak qishlog'i", "category": "tabiat", "lat": 41.6922, "lon": 70.0565, "osm": "node/1369726546", "tags": ["mountain", "water", "village"], "suitable": ["family", "friends"], "desc": "Chorvoq suv ombori yaqinidagi tog' qishlog'i: mehmon uylari, tog' daryosi bo'yida dam olish." },
+    { "name": "Nanay qishlog'i", "category": "tabiat", "lat": 41.7115, "lon": 70.1064, "osm": "node/2554058188", "tags": ["mountain", "village"], "suitable": ["friends", "couples"], "desc": "Pskem vodiysidagi tog' qishlog'i: Pskem daryosi va tog' manzaralari." },
+    { "name": "Beldersoy", "category": "dam-olish", "lat": 41.5052, "lon": 69.978, "osm": "node/1233350451", "tags": ["mountain", "ski"], "suitable": ["family", "friends"], "desc": "Chimyon yaqinidagi tog'-chang'i maskani: qishda chang'i, yozda kanat yo'lida Kumbel cho'qqisiga chiqish." },
+    { "name": "Kumbel cho'qqisi", "category": "tabiat", "lat": 41.4761, "lon": 69.9781, "osm": "node/1720415819", "tags": ["mountain", "view"], "suitable": ["friends", "couples"], "desc": "Beldersoy kanat yo'li olib chiqadigan cho'qqi: Chorvoq va Chimyon tog'lari manzarasi." },
+    { "name": "Ugam-Chotqol milliy bog'i", "category": "tabiat", "lat": 41.1793, "lon": 69.8842, "osm": "node/1260508604", "tags": ["nature", "mountain"], "suitable": ["family", "friends"], "desc": "Toshkent viloyatidagi katta milliy bog': Ugam, Pskem va Chotqol tizmalari, archazorlar va tog' daryolari." },
+    { "name": "Qamchiq dovoni", "category": "tabiat", "lat": 41.0964, "lon": 70.5198, "osm": "node/2515911727", "tags": ["mountain", "view"], "suitable": ["friends"], "desc": "Toshkent viloyati bilan Farg'ona vodiysini bog'lovchi tog' dovoni; yo'l bo'yida keng manzaralar." },
+    { "name": "Xonjiza qishlog'i", "category": "tabiat", "lat": 38.5893, "lon": 67.5741, "osm": "node/5862307946", "tags": ["mountain", "village"], "suitable": ["family", "friends"], "desc": "Sariosiyo tumanidagi tog' qishlog'i: ekoturizm, tog' yo'llari va oilaviy mehmon uylari." },
+    { "name": "Amir Temur g'ori", "category": "tabiat", "lat": 38.7273, "lon": 67.2971, "osm": "node/10807862355", "tags": ["mountain", "cave"], "suitable": ["friends"], "desc": "Boysun tog'laridagi g'or; mahalliy rivoyatlarda Amir Temur nomi bilan bog'lanadi." },
+    { "name": "O'riklisoy qishlog'i", "category": "tabiat", "lat": 39.7349, "lon": 68.4235, "osm": "node/10720226530", "tags": ["mountain", "village"], "suitable": ["family", "friends"], "desc": "Zomin tog'laridagi qishloq: tog' havosi va piyoda sayr uchun qulay." }
+  ]
+}
