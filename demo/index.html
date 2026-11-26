@@ -288,13 +288,15 @@ const avgOf = (id) => { const l = (REV[id] || []).filter((r) => r.stars >= 1 && 
 })();
 
 /* ---------- menus (shared db: menus/<placeId>, written by the page owner or editors) ---------- */
-let MENU = {}, canEditMenu = false;
+let MENU = {}, MENU0 = {}, canEditMenu = false;
+/* Rasmiy saytlardan (egasi ruxsati bilan) olingan menyular: m.json; egasi/ma'mur kiritgani ustun turadi */
+fetch('m.json').then((r) => (r.ok ? r.json() : {})).then((m) => { MENU0 = m || {}; for (const k in MENU0) MENU[k] ||= MENU0[k]; if (cur) renderMenu(cur); }).catch(() => {});
 (async () => {
   try {
     if (typeof claude === 'undefined') return;
     const d = await claude.use('db'), u = await claude.use('user'); if (!d) return;
     canEditMenu = u ? await u.canEdit() : false;
-    d.collection('menus').onSnapshot((snap) => { MENU = {}; for (const x of snap.docs) { const v = x.data() || {}; if (Array.isArray(v.items)) MENU[x.id] = v; } if (cur) renderMenu(cur); }, () => {});
+    d.collection('menus').onSnapshot((snap) => { MENU = { ...MENU0 }; for (const x of snap.docs) { const v = x.data() || {}; if (Array.isArray(v.items)) MENU[x.id] = v; } if (cur) renderMenu(cur); }, () => {});
   } catch {}
 })();
 const menuAvg = (id) => { const m = MENU[id]; if (!m || !m.items.length) return null; const ps = m.items.map((x) => Number(x.price)).filter((n) => n > 0); return ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length) : null; };
