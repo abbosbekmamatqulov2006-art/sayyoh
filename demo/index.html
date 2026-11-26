@@ -50,7 +50,7 @@ form.ask input{flex:1;border:0;background:transparent;font-size:16px;padding:10p
 .go:disabled{opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips button{background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:999px;min-height:36px;padding:0 12px;font-size:14px}
-.season{font-size:14px;color:var(--soft);padding:14px 0 0}
+.season{font-size:14px;color:var(--soft);padding-top:14px}
 .season b{color:var(--ink)}
 /* sections */
 .sec{padding-top:30px;padding-bottom:6px}
@@ -229,8 +229,22 @@ function priceText(p) {
   if (p.pmin != null) return money(p.pmin);
   return '';
 }
-const photos = (p) => PH[p.id] || [];
-const img = (p, n = 0) => photos(p)[n] ? `img/${photos(p)[n][0]}` : null;
+const photos = (p) => (PH[p.id] && PH[p.id].a) || [];
+/* Rasmlar to'plamlarda (c/N.json — muqovalar, g/N.json — galereyalar): ko'ringanda yuklanadi */
+const packs = {};
+const loadPack = (u) => (packs[u] ||= fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+async function fill(el) {
+  const c = el.dataset.c, g = el.dataset.g; delete el.dataset.c; delete el.dataset.g;
+  const id = c || g.split('-')[0], e = PH[id]; if (!e) return;
+  const pk = await loadPack(c ? `c/${e.c}.json` : `g/${e.g}.json`), v = pk[c || g];
+  if (typeof v === 'string' && /^[A-Za-z0-9+/=]+$/.test(v)) el.src = 'data:image/jpeg;base64,' + v;
+}
+const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target); } }), { rootMargin: '400px' }) : null;
+function hydrate(root = document) { root.querySelectorAll('img[data-c],img[data-g]').forEach((el) => (io && !el.dataset.now ? io.observe(el) : fill(el))); }
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) hydrate(n); }).observe(document.body, { childList: true, subtree: true });
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+const cover = (p) => photos(p).length ? `<img alt="" src="${BLANK}" data-c="${p.id}">` : null;
+const gimg = (p, n, attrs = '') => `<img alt="" src="${BLANK}" data-g="${p.id}-${n}" ${attrs}>`;
 const rank = (p) => p.q + (photos(p).length ? 25 : 0) + (p.pmin != null ? 5 : 0);
 
 /* ---------- reviews store (shared, claude.ai only) ---------- */
@@ -254,12 +268,13 @@ const avgOf = (id) => { const l = (REV[id] || []).filter((r) => r.stars >= 1 && 
 
 /* ---------- cards ---------- */
 function card(p, extra = '') {
-  const src = img(p), a = avgOf(p.id), pr = priceText(p);
-  return `<a class="card" href="#place-${p.id}"><div class="ph">${src ? `<img loading="lazy" alt="" src="${src}">` :
+  const src = cover(p), a = avgOf(p.id), pr = priceText(p);
+  return `<a class="card" href="#place-${p.id}"><div class="ph">${src ? src :
     `<div class="ph0" style="background:linear-gradient(135deg,${COLOR[p.cat]},#0b1630)">${esc(CAT[p.cat])}</div>`}<span class="tag">${esc(CAT[p.cat])}</span></div>
     <div class="b"><b>${esc(p.name)}</b><small>${esc(where(p))}</small><div class="meta">${pr ? `<span class="price">${esc(pr)}</span>` : ''}${a ? `<span class="stars">★ ${a[0].toFixed(1)} (${a[1]})</span>` : ''}${p.stars ? `<span class="stars">${'★'.repeat(p.stars)}</span>` : ''}${extra}</div></div></a>`;
 }
-const regionPhoto = (slug) => { const p = P.filter((x) => x.region === slug && photos(x).length && !NOT_DEFAULT.has(x.cat)).sort((a, b) => b.q - a.q)[0]; return p ? img(p) : null; };
+const regionTop = (slug) => P.filter((x) => x.region === slug && photos(x).length && !NOT_DEFAULT.has(x.cat)).sort((a, b) => b.q - a.q)[0];
+const regionPhoto = (slug) => { const p = regionTop(slug); return p ? cover(p) : null; };
 
 /* ---------- views ---------- */
 const view = $('#view');
@@ -280,11 +295,11 @@ addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 
 function pageHome() {
   const top = P.filter((p) => photos(p).length && !NOT_DEFAULT.has(p.cat)).sort((a, b) => b.q - a.q);
-  const heroes = top.filter((p) => ['tarixiy', 'ziyoratgoh', 'diqqatga-sazovor', 'tabiat'].includes(p.cat)).slice(0, 8);
+  const heroes = top.filter((p) => ['tarixiy', 'ziyoratgoh', 'diqqatga-sazovor', 'tabiat'].includes(p.cat)).slice(0, 5);
   const row = (title, list, href) => list.length ? `<section class="sec wrap"><div class="h"><h2>${title}</h2>${href ? `<a href="${href}">Barchasi →</a>` : ''}</div><div class="row">${list.map((p) => card(p)).join('')}</div></section>` : '';
   const pick = (cats, n = 12) => P.filter((p) => cats.includes(p.cat)).sort((a, b) => rank(b) - rank(a)).slice(0, n);
   const now = new Date();
-  view.innerHTML = `<section class="hero"><div class="slides">${heroes.map((p, i) => `<img alt="" class="${i ? '' : 'on'}" src="${img(p)}">`).join('')}</div>
+  view.innerHTML = `<section class="hero"><div class="slides">${heroes.map((p, i) => gimg(p, 0, `class="${i ? '' : 'on'}" data-now="1"`)).join('')}</div>
     <div class="in wrap"><h1>Qayerga borishni o'ylayapsiz?</h1>
       <form class="ask" id="ask"><input id="askIn" autocomplete="off" placeholder="Masalan: bolalar bilan Toshkent atrofida dam olish" aria-label="Savolingiz"><button class="go">So'rash</button></form>
       <div class="chips">${["Samarqandda 2 kunlik reja", "Tog'da arzon dam olish", "Buxoroda nima ko'rish kerak?", "Что посмотреть в Хиве?"].map((s) => `<button type="button">${esc(s)}</button>`).join('')}</div>
@@ -296,7 +311,7 @@ function pageHome() {
     ${row('Oila va bolalar uchun', pick(['park', 'zoo', 'kongilochar']))}
     <section class="sec wrap"><div class="h"><h2>Hududlar</h2><a href="#regions">Barchasi →</a></div><div class="row">${META.regions.map(([s, n]) => regionCard(s, n)).join('')}</div></section>`;
   const caps = () => { const i = [...document.querySelectorAll('.hero .slides img')].findIndex((x) => x.classList.contains('on')); const p = heroes[i];
-    if (p) $('#cap').innerHTML = `Rasmda: <a href="#place-${p.id}">${esc(p.name)}</a> · ${esc(photos(p)[0][1])}, ${esc(photos(p)[0][2])}`; };
+    if (p) $('#cap').innerHTML = `Rasmda: <a href="#place-${p.id}">${esc(p.name)}</a> · ${esc(photos(p)[0][0])}, ${esc(photos(p)[0][1])}`; };
   caps();
   if (heroes.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => {
     const s = [...document.querySelectorAll('.hero .slides img')]; const i = s.findIndex((x) => x.classList.contains('on'));
@@ -306,7 +321,7 @@ function pageHome() {
 }
 function regionCard(s, n) {
   const src = regionPhoto(s), cnt = P.filter((p) => p.region === s && !NOT_DEFAULT.has(p.cat)).length;
-  return `<a class="card rcard" href="#region-${s}"><div class="ph">${src ? `<img loading="lazy" alt="" src="${src}">` : `<div class="ph0" style="background:linear-gradient(135deg,#1a9aa6,#1d3f8c)">${esc(n)}</div>`}</div>
+  return `<a class="card rcard" href="#region-${s}"><div class="ph">${src ? src : `<div class="ph0" style="background:linear-gradient(135deg,#1a9aa6,#1d3f8c)">${esc(n)}</div>`}</div>
     <div class="b"><b>${esc(n)}</b><small>${cnt.toLocaleString('ru-RU')} ta diqqatga sazovor joy</small></div></a>`;
 }
 function pageRegions() {
@@ -343,11 +358,11 @@ function catalog(host, opts) {
 function pageCatalog() { view.innerHTML = `<section class="sec wrap"><div class="h"><h2>Barcha joylar</h2></div><div id="cat"></div></section>`; catalog($('#cat'), {}); }
 function pageRegion(slug) {
   const name = REG[slug]; if (!name) return pageRegions();
-  const info = INFO[slug] || ['', '', '', ''], src = regionPhoto(slug);
+  const info = INFO[slug] || ['', '', '', ''], rt = regionTop(slug), src = rt ? gimg(rt, 0, 'data-now="1"') : '';
   const ps = P.filter((p) => p.region === slug && p.exact);
   const c = ps.length ? [ps.reduce((s, p) => s + p.lat, 0) / ps.length, ps.reduce((s, p) => s + p.lon, 0) / ps.length] : null;
   const top = P.filter((p) => p.region === slug && !NOT_DEFAULT.has(p.cat)).sort((a, b) => rank(b) - rank(a)).slice(0, 3);
-  view.innerHTML = `<section class="rhero">${src ? `<img alt="" src="${src}">` : ''}<div class="in wrap"><h1>${esc(name)}</h1><p>${esc(info[0])}</p></div></section>
+  view.innerHTML = `<section class="rhero">${src}<div class="in wrap"><h1>${esc(name)}</h1><p>${esc(info[0])}</p></div></section>
     <div class="wrap"><div class="facts"><div class="fact"><span>Eng yaxshi vaqt</span><b>${esc(info[1])}</b></div><div class="fact"><span>Mashhur</span><b>${esc(info[2])}</b></div>
       <div class="fact"><span>Toshkentdan</span><b>${slug === 'toshkent-sh' ? "Shu yerning o'zi" : c ? `taxminan ${Math.round(km(TASHKENT, c) / 10) * 10} km (to'g'ri chiziqda)` : ''}</b></div>
       <div class="fact"><span>Maslahat</span><b>${esc(info[3])}</b></div></div>
@@ -386,8 +401,8 @@ function pagePlace(p) {
   const near = (cats, n) => around.filter(([x]) => cats(x.cat)).sort((a1, b1) => a1[1] - b1[1] - (rank(b1[0]) - rank(a1[0])) / 30).slice(0, n);
   const nearRow = (t, l) => l.length ? `<section class="blk"><h3>${t}</h3><div class="row">${l.map(([x, d]) => card(x, `<span>${d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1) + ' km'}</span>`)).join('')}</div></section>` : '';
   view.innerHTML = `<div class="wrap"><div class="pl">
-    <div class="gal">${ph.length ? `<div class="main"><img id="gImg" alt="${esc(p.name)}" src="img/${ph[0][0]}">${ph.length > 1 ? '<button class="arr l" type="button" aria-label="Oldingi">‹</button><button class="arr r" type="button" aria-label="Keyingi">›</button>' : ''}</div>
-      <div class="credit" id="gCred"></div>${ph.length > 1 ? `<div class="thumbs">${ph.map((x, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="Rasm ${i + 1}"><img loading="lazy" alt="" src="img/${x[0]}"></button>`).join('')}</div>` : ''}`
+    <div class="gal">${ph.length ? `<div class="main">${gimg(p, 0, 'id="gImg" data-now="1"')}${ph.length > 1 ? '<button class="arr l" type="button" aria-label="Oldingi">‹</button><button class="arr r" type="button" aria-label="Keyingi">›</button>' : ''}</div>
+      <div class="credit" id="gCred"></div>${ph.length > 1 ? `<div class="thumbs">${ph.map((x, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="Rasm ${i + 1}">${gimg(p, i)}</button>`).join('')}</div>` : ''}`
       : `<div class="noph" style="background:linear-gradient(135deg,${COLOR[p.cat]},#0b1630)">${esc(p.name)}</div><p class="note">Bu joyning ochiq litsenziyali rasmi hali yo'q. Pastdagi sharhlar bo'limida o'z rasmingiz yoki videongizni qo'shishingiz mumkin.</p>`}
       ${p.desc ? `<section class="blk"><h3>Joy haqida</h3><p>${esc(p.desc)}${p.desc.length >= 320 ? '…' : ''}</p></section>` : ''}
       <section class="blk"><h3>Sharhlar, rasm va videolar</h3><div id="rev"></div></section>
@@ -408,14 +423,14 @@ function pagePlace(p) {
     ${nearRow("Yaqin atrofda ko'rsa bo'ladi", near((c) => !NOT_DEFAULT.has(c), 10))}${nearRow('Yaqin atrofda ovqatlanish', near((c) => FOOD.includes(c), 8))}${nearRow('Yaqin atrofda tunash', near((c) => STAY.includes(c), 8))}</div>`;
   // gallery
   let gi = 0;
-  const show = (i) => { gi = (i + ph.length) % ph.length; $('#gImg').src = `img/${ph[gi][0]}`; document.querySelectorAll('.thumbs button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === gi));
-    const x = ph[gi]; $('#gCred').innerHTML = `Rasm: ${esc(x[1])} · ${esc(x[2])} · ${/^https:/.test(x[3]) ? `<a href="${esc(x[3])}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ''}`; };
+  const show = (i) => { gi = (i + ph.length) % ph.length; const gEl = $('#gImg'); gEl.dataset.g = `${p.id}-${gi}`; fill(gEl); document.querySelectorAll('.thumbs button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === gi));
+    const x = ph[gi]; $('#gCred').innerHTML = `Rasm: ${esc(x[0])} · ${esc(x[1])} · ${/^https:\/\/commons\.wikimedia\.org\//.test(x[2]) ? `<a href="${esc(x[2])}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ''}`; };
   if (ph.length) {
     show(0);
     view.querySelector('.arr.l')?.addEventListener('click', () => show(gi - 1));
     view.querySelector('.arr.r')?.addEventListener('click', () => show(gi + 1));
     view.querySelector('.thumbs')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(Number(b.dataset.i)); });
-    $('#gImg').onclick = () => lightbox(`img/${ph[gi][0]}`, `${ph[gi][1]} · ${ph[gi][2]}`);
+    $('#gImg').onclick = () => lightbox($('#gImg').src, `${ph[gi][0]} · ${ph[gi][1]}`);
   }
   view.querySelector('.sv').onclick = (e) => { favs = favs.includes(p.id) ? favs.filter((x) => x !== p.id) : [...favs, p.id]; saveFavs();
     const on = favs.includes(p.id); e.target.setAttribute('aria-pressed', String(on)); e.target.textContent = on ? '★ Saqlangan' : '☆ Saqlash'; };
