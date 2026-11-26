@@ -105,6 +105,12 @@ export async function buildServer() {
     return reply.code(500).send({ error: 'internal' });
   });
 
+  // Brauzer uchun ochiq sozlamalar (Google Maps Embed kaliti — referrer bilan cheklanadi, maxfiy emas)
+  app.get('/config.js', async (_req, reply) => {
+    reply.type('application/javascript').header('cache-control', 'public, max-age=300');
+    return `window.SAYYOH=${JSON.stringify({ gmapsKey: process.env.GOOGLE_MAPS_EMBED_KEY || '' })};`;
+  });
+
   // ---------- AI chat (saytdagi yordamchi uchun Anthropic proksi) ----------
   // Har IP uchun soatiga 60 ta so'rov; javob uzunligi va kontekst cheklangan — xarajat nazorat ostida
   const aiHits = new Map<string, { n: number; t: number }>();

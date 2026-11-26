@@ -98,6 +98,7 @@ select,.fin{background:var(--bg);border:1px solid var(--line);border-radius:999p
 .gal .main img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
 .gal .arr{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#0b1630aa;color:#fff;font-size:22px}
 .gal .arr.l{left:10px}.gal .arr.r{right:10px}
+.panofr{width:100%;height:420px;border:0;border-radius:14px;display:block}
 .gal .credit{font-size:12px;color:var(--soft);margin-top:6px}
 .gal p{overflow-wrap:anywhere}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:thin}
@@ -197,6 +198,7 @@ form.mf textarea{background:var(--bg);border:1px solid var(--line);border-radius
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="intent.js"></script>
 <script src="claude-shim.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -563,6 +565,10 @@ function pagePlace(p) {
     <div class="gal">${ph.length ? `<div class="main">${gimg(p, 0, 'id="gImg" data-now="1"')}${ph.length > 1 ? '<button class="arr l" type="button" aria-label="Oldingi">‹</button><button class="arr r" type="button" aria-label="Keyingi">›</button>' : ''}</div>
       <div class="credit" id="gCred"></div>${ph.length > 1 ? `<div class="thumbs">${ph.map((x, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="Rasm ${i + 1}">${gimg(p, i)}</button>`).join('')}</div>` : ''}`
       : `<div class="noph" style="background:linear-gradient(135deg,${COLOR[p.cat]},#0b1630)">${esc(p.name)}</div><p class="note">Bu joyning ochiq litsenziyali rasmi hali yo'q. Pastdagi sharhlar bo'limida o'z rasmingiz yoki videongizni qo'shishingiz mumkin.</p>`}
+      ${p.exact ? `<section class="blk pano"><h3>360° jonli sayr</h3>
+        <p class="note">Ko'chada turgandek atrofni aylantirib ko'ring, oldinga yuring. Panorama bor joylarda ishlaydi (Toshkent, Samarqand, Buxoro, Xiva, Nukus, Andijon, Namangan va mashhur obidalar).</p>
+        <div id="panoBox">${(window.SAYYOH || {}).gmapsKey ? '<button type="button" class="go" id="panoGo">▶ Jonli sayrni shu yerda boshlash</button>' : ''}</div>
+        <div class="acts">${extLink('Yandex panoramasida ochish', `https://yandex.uz/maps/?ll=${p.lon.toFixed(6)}%2C${p.lat.toFixed(6)}&z=17&panorama%5Bpoint%5D=${p.lon.toFixed(6)}%2C${p.lat.toFixed(6)}`)}${extLink("Google Street View'da ochish", `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.lat.toFixed(6)}%2C${p.lon.toFixed(6)}`)}</div></section>` : ''}
       <section class="blk" id="ownBox"></section>
       ${p.desc ? `<section class="blk"><h3>Joy haqida</h3><p>${esc(p.desc)}${p.desc.length >= 320 ? '…' : ''}</p></section>` : ''}
       ${isFood ? '<section class="blk"><h3>Menyu va narxlar</h3><div id="menuBox"></div></section>' : ''}
@@ -582,6 +588,9 @@ function pagePlace(p) {
       ${p.exact ? '<div id="mini" aria-label="Joylashuv xaritasi"></div>' : ''}
     </aside></div>
     ${nearRow("Yaqin atrofda ko'rsa bo'ladi", near((c) => !NOT_DEFAULT.has(c), 10))}${nearRow('Yaqin atrofda ovqatlanish', near((c) => FOOD.includes(c), 8))}${nearRow('Yaqin atrofda tunash', near((c) => STAY.includes(c), 8))}</div>`;
+  const pg = document.getElementById('panoGo');
+  if (pg) pg.onclick = () => { const k = encodeURIComponent(window.SAYYOH.gmapsKey);
+    document.getElementById('panoBox').innerHTML = `<iframe class="panofr" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps/embed/v1/streetview?key=${k}&location=${p.lat},${p.lon}&radius=200&fov=90"></iframe><p class="note">Panorama topilmasa — pastdagi Yandex tugmasini sinab ko'ring.</p>`; };
   // gallery
   let gi = 0;
   const show = (i) => { gi = (i + ph.length) % ph.length; const gEl = $('#gImg'); gEl.dataset.g = `${p.id}-${gi}`; fill(gEl); document.querySelectorAll('.thumbs button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === gi));
