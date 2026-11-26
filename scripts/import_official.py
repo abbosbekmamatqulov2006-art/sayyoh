@@ -23,6 +23,30 @@ def flush(force=False):
     if cpack and (force or len(cpack) >= 60): json.dump(cpack, open(f'{demo}/c/{ci}.json', 'w')); ci += 1; cpack = {}
     if gpack and (force or sum(map(len, gpack.values())) > 6_000_000): json.dump(gpack, open(f'{demo}/g/{gi}.json', 'w')); gi += 1; gpack = {}
 
+def ahash(path):
+    im = Image.open(path).convert('L').resize((12, 12)); px = list(im.getdata()); m = sum(px) / len(px)
+    return ''.join('1' if p > m else '0' for p in px)
+
+def photo_like(path):
+    # Logo, ikonka, banner va bir rangli fonlarni chiqarib tashlash
+    im = Image.open(path)
+    w, h = im.size
+    if min(w, h) < 300 or max(w, h) / min(w, h) > 2.6: return False
+    q = im.convert('RGB').resize((96, 96)).quantize(32)
+    hist = sorted(q.histogram(), reverse=True)
+    total = 96 * 96
+    return hist[0] / total < 0.35 and sum(1 for c in hist if c > total * 0.005) >= 12
+
+# Bir nechta joyda takrorlangan rasm — agregator sayt yoki umumiy shablon, joyning o'zini ko'rsatmaydi
+seen = {}
+for pid in os.listdir(src):
+    mf = os.path.join(src, pid, 'manba.json')
+    if not os.path.exists(mf): continue
+    for r in json.load(open(mf, encoding='utf-8'))['rasmlar']:
+        try: seen.setdefault(ahash(os.path.join(src, pid, r['fayl'])), set()).add(pid)
+        except Exception: pass
+shared = {k for k, v in seen.items() if len(v) > 1}
+
 added = 0
 for pid in sorted(os.listdir(src)):
     d = os.path.join(src, pid); mf = os.path.join(d, 'manba.json')
@@ -31,10 +55,10 @@ for pid in sorted(os.listdir(src)):
     good = []
     for r in m['rasmlar']:
         try:
-            with Image.open(os.path.join(d, r['fayl'])) as im:
-                if min(im.size) >= 300: good.append(r)
+            p = os.path.join(d, r['fayl'])
+            if ahash(p) not in shared and photo_like(p): good.append(r)
         except Exception: pass
-    if good:
+    if len(good) >= 2:
         old = PH.get(pid)
         # Commons rasmlari bor joyda rasmiy rasmlar ularga qo'shilmaydi (to'plam indekslari bitta) — faqat rasmi yo'q joylarga
         if not old:
