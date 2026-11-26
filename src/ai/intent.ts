@@ -2,7 +2,7 @@
  * Foydalanuvchi so'rovini (o'zbek, rus, ingliz tilida) tuzilgan filtrga aylantirish.
  * Bu qoidaga asoslangan zaxira usul: AI kaliti bo'lmasa yoki AI javob bermasa ishlaydi.
  */
-import { slugify } from '../core/admin.js';
+import { slugify } from '../core/slug.js';
 import type { SuitableFor } from '../core/types.js';
 
 export interface Intent {
@@ -51,7 +51,7 @@ const RULES: Rule[] = [
   { re: /chimyon|chimgan|чимган|amirsoy|amirsay|beldersoy|bo'stonliq|chorvoq|charvak|чарвак|toshkent\s*viloyat|ташкентск\w*\s*обл/, regions: ['toshkent-v'] },
   { re: /samarqand|samarkand|самарканд/, regions: ['samarqand'] },
   { re: /buxoro|bukhara|бухар/, regions: ['buxoro'] },
-  { re: /xiva|khiva|хива|xorazm|khorezm|хорезм|urganch|urgench|ургенч/, regions: ['xorazm'] },
+  { re: /xiva|khiva|хив[аеуы]|xorazm|khorezm|хорезм|urganch|urgench|ургенч/, regions: ['xorazm'] },
   { re: /nukus|нукус|qoraqalpog|karakalpak|каракалпак|moynoq|mo'ynoq|muynak|муйнак/, regions: ['qoraqalpogiston'] },
   { re: /farg'ona|fergana|фергана|qo'qon|kokand|коканд|marg'ilon|margilan|маргилан|rishton|риштан/, regions: ['fargona'] },
   { re: /andijon|andijan|андижан/, regions: ['andijon'] },
@@ -105,7 +105,7 @@ const CITY_STEMS = [
 ];
 const CITY_ALIASES: Record<string, string> = {
   tashkent: 'toshkent', ташкент: 'toshkent', samarkand: 'samarqand', самарканд: 'samarqand', bukhara: 'buxoro',
-  бухар: 'buxoro', khiva: 'xiva', хива: 'xiva', termez: 'termiz', термез: 'termiz', нукус: 'nukus',
+  бухар: 'buxoro', khiva: 'xiva', хив: 'xiva', termez: 'termiz', термез: 'termiz', нукус: 'nukus',
   shakhrisabz: 'shahrisabz', шахрисабз: 'shahrisabz', kokand: "qo'qon", коканд: "qo'qon", margilan: "marg'ilon",
   маргилан: "marg'ilon", fergana: "farg'ona", фергана: "farg'ona", andijan: 'andijon', андижан: 'andijon',
   наманган: 'namangan', муйнак: "mo'ynoq", гулистан: 'guliston', навои: 'navoiy', джизак: 'jizzax', риштан: 'rishton', байсун: 'boysun', zaamin: 'zomin', заамин: 'zomin', chimgan: 'chimyon', чимган: 'chimyon',

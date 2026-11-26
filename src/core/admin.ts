@@ -2,22 +2,8 @@ import { z } from 'zod';
 import { getPool, query } from './db.js';
 import { SUITABLE_FOR } from './types.js';
 
-export function slugify(s: string): string {
-  const map: Record<string, string> = {
-    а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l',
-    м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 'ts', ч: 'ch', ш: 'sh',
-    щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o', қ: 'q', ғ: 'g', ҳ: 'h',
-  };
-  return s
-    .toLowerCase()
-    .replace(/[Ѐ-ӿ]/g, (ch) => map[ch] ?? '')
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[ʻʼ'`‘’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80) || 'joy';
-}
+export { slugify } from './slug.js';
+import { slugify } from './slug.js';
 
 export const placeInput = z.object({
   slug: z.string().min(2).max(80).optional(),
