@@ -70,7 +70,7 @@ function requireAdmin(req: FastifyRequest, reply: FastifyReply, done: () => void
 }
 
 export async function buildServer() {
-  const app = Fastify({ logger: process.env.NODE_ENV !== 'test' });
+  const app = Fastify({ logger: process.env.NODE_ENV !== 'test', trustProxy: true });
   await app.register(cors, { origin: true });
   await app.register(compress, { threshold: 1024 });
   // Admin o'zgartirishlari keshni darhol eskirtiradi

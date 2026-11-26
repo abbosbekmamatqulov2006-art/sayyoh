@@ -1,0 +1,5 @@
+# SITE=":80" — IP orqali; SITE="sayyoh.uz, www.sayyoh.uz" — domen va avtomatik HTTPS (Let's Encrypt)
+{$SITE} {
+	encode gzip zstd
+	reverse_proxy api:3000
+}
