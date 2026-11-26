@@ -15,8 +15,11 @@ if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw 
 # 80/443 boshqa dastur (masalan nginx) band qilgan bo'lsa — Sayyoh 8080/8443 da ishlaydi
 busy() { ss -ltn | grep -qE "[:.]$1\\s" && ! docker ps --filter name=deploy-caddy --format '{{.Ports}}' | grep -q ":$1->"; }
 export HTTP_PORT=80 HTTPS_PORT=443
-if busy 80; then export HTTP_PORT=8080; echo "80-port band — Sayyoh 8080-portda ochiladi"; fi
-if busy 443; then export HTTPS_PORT=8443; fi
+if busy 80; then
+  for p in 8088 8090 8888 9080 9090 7080; do busy $p || { export HTTP_PORT=$p; break; }; done
+  echo "80-port band — Sayyoh $HTTP_PORT-portda ochiladi"
+fi
+if busy 443; then for p in 8443 9443 7443; do busy $p || { export HTTPS_PORT=$p; break; }; done; fi
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow $HTTP_PORT/tcp >/dev/null; ufw allow $HTTPS_PORT/tcp >/dev/null; fi
 # Kam xotirali serverda qurish to'xtab qolmasligi uchun 2 GB swap
 if [ "$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)" -lt 1900 ] && ! swapon --show | grep -q .; then
