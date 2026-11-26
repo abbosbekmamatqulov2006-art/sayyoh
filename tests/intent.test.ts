@@ -73,3 +73,17 @@ describe('yordamchi funksiyalar', () => {
     expect(p).toMatchObject({ category: 'muzey', source: 'osm', source_ref: 'way/7', status: 'draft', lat: 41.3 });
   });
 });
+
+describe('intent — 26-noyabr tuzatishlari', () => {
+  it('hostel va mehmon uyini mehmonxonadan ajratadi', () => {
+    expect(parseIntentRules('arzon hostel buxoro').categories).toEqual(['hostel']);
+    expect(parseIntentRules('Xivada mehmon uyi kerak').categories).toEqual(['mehmon-uyi']);
+  });
+  it('kirillcha shahar nomlaridan hududni topadi', () => {
+    expect(parseIntentRules('Нукусда музей').regions).toContain('qoraqalpogiston');
+    expect(parseIntentRules('Что посмотреть в Термезе').regions).toContain('surxondaryo');
+  });
+  it('"nima ko\'rish mumkin" diqqatga sazovor joylarni so\'raydi', () => {
+    expect(parseIntentRules("Xivada nima ko'rish mumkin").categories).toEqual(['diqqatga-sazovor', 'tarixiy', 'muzey']);
+  });
+});

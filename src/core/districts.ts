@@ -1,6 +1,7 @@
 import { slugify } from './admin.js';
 import { query } from './db.js';
 import { cyrToLat, hasCyrillic } from './translit.js';
+import { locate, makeShape, type Pt } from './geo.js';
 
 export interface DistrictRow {
   id: number;
@@ -97,4 +98,35 @@ export async function findDistrict(regionSlug: string, text: string): Promise<Di
   // "Andijon shahar" va "Andijon tumani" bir xil o'zakli — shahar/tuman so'ziga qarab tanlaymiz
   const pref = cands.find((d) => /shahar|shahri/i.test(d.name_uz) === isCity);
   return pref ?? cands[0];
+}
+
+/**
+ * Aniq koordinatali barcha joylarni saqlangan tuman chegaralari bo'yicha qayta joylaydi.
+ * Wikidata va qo'lda kiritilgan joylarda tuman ko'pincha noto'g'ri (masalan, Registon "Samarqand tumani"da) —
+ * nuqta qaysi chegara ichida bo'lsa, o'sha tuman va uning hududi olinadi. Chegaradan tashqaridagilar o'zgarmaydi.
+ */
+export async function relocatePlaces(): Promise<{ checked: number; moved: number }> {
+  const ds = await query<{ id: number; region_id: number; geom: Pt[][] }>(
+    `SELECT id, region_id, geom FROM districts WHERE geom IS NOT NULL`,
+  );
+  const shapes = ds.rows.map((d) => makeShape({ id: d.id, region: d.region_id }, d.geom));
+  if (!shapes.length) return { checked: 0, moved: 0 };
+  const ps = await query<{ id: number; lat: number; lon: number; district_id: number | null; region_id: number }>(
+    `SELECT id, lat, lon, district_id, region_id FROM places
+     WHERE status <> 'archived' AND location_precision = 'exact' AND lat IS NOT NULL AND lon IS NOT NULL`,
+  );
+  const moves: [number, number, number][] = [];
+  for (const p of ps.rows) {
+    const sh = locate([p.lon, p.lat], shapes);
+    if (sh && (sh.data.id !== p.district_id || sh.data.region !== p.region_id)) moves.push([p.id, sh.data.id, sh.data.region]);
+  }
+  for (let i = 0; i < moves.length; i += 1000) {
+    const chunk = moves.slice(i, i + 1000);
+    await query(
+      `UPDATE places p SET district_id = m.d, region_id = m.r
+       FROM unnest($1::int[], $2::int[], $3::int[]) AS m(id, d, r) WHERE p.id = m.id`,
+      [chunk.map((m) => m[0]), chunk.map((m) => m[1]), chunk.map((m) => m[2])],
+    );
+  }
+  return { checked: ps.rowCount ?? 0, moved: moves.length };
 }

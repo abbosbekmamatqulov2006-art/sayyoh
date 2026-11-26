@@ -52,6 +52,12 @@ export function hotelCategory(kind: string): string {
 const ACC = ['mehmonxona', 'hostel', 'mehmon-uyi', 'dam-olish'];
 
 /** OSM'dan kelgan shu tumandagi (yoki hududdagi) o'xshash nomli joy */
+/** "Ratmina (15/30 ***)" → "Ratmina": yulduz toifasi alohida `stars` ustunida saqlanadi */
+export function stripStars(name: string): string {
+  const t = name.replace(/\s*\(?[0-9/ ]*\*[*\- ]*\)?\s*$/, '').trim();
+  return t.length >= 3 ? t : name;
+}
+
 async function osmTwin(region: string, districtId: number | null, name: string, categories: string[]) {
   if (name.length < 4 || /^(hostel|mehmonxona|hotel|oilaviy mehmon uyi|mehmon uyi|guest ha?ouse)$/i.test(name.trim())) return null;
   const r = await query<{ id: number; lat: number; lon: number; sim: number }>(
@@ -120,7 +126,7 @@ export async function importDataset(name: string) {
       .filter(Boolean).join(' ') || null;
     try {
       await upsertPlace({
-        category, region, name_uz: it.name.slice(0, 200), description_uz: desc?.slice(0, 5000) ?? null,
+        category, region, name_uz: stripStars(it.name).slice(0, 200), description_uz: desc?.slice(0, 5000) ?? null,
         address: it.address?.slice(0, 500) || null, lat: lat!, lon: lon!, phone: it.phone ?? null,
         website: it.website && /^https?:\/\/\S+$/.test(it.website) ? it.website : null,
         opening_hours: it.hours?.slice(0, 300) || null,

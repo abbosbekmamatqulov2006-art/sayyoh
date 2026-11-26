@@ -38,7 +38,7 @@ function relatedCategories(cats: string[]): string[] {
 function score(p: PlaceDto, intent: Intent, cities: string[] = []): number {
   let s = 0;
   if (cities.length) {
-    const hay = normalize(`${p.name} ${p.description ?? ''}`);
+    const hay = normalize(`${p.name} ${p.description ?? ''} ${p.district?.name ?? ''}`);
     if (cities.some((c) => hay.includes(c))) s += 3;
   }
   s += 3 * p.suitableFor.filter((x) => intent.suitableFor.includes(x as any)).length;
@@ -47,6 +47,7 @@ function score(p: PlaceDto, intent: Intent, cities: string[] = []): number {
   if (intent.categories.includes(p.category.slug)) s += 2;
   if (intent.categories[0] && p.category.slug === intent.categories[0]) s += 1;
   if (p.isFeatured) s += 1;
+  s += (p.quality ?? 0) / 20; // mashhur va to'liq ma'lumotli joylar (0–5 ball)
   if (intent.maxPrice != null && p.price.min != null && p.price.min <= intent.maxPrice) s += 1;
   if (p.distanceKm != null) s -= p.distanceKm / 10;
   return s;
@@ -56,6 +57,8 @@ function toFilters(intent: Intent, input: RecommendInput): PlaceFilters {
   const hasPoint = input.lat != null && input.lon != null;
   return {
     category: intent.categories.length ? intent.categories : undefined,
+    // Kategoriya aytilmagan umumiy so'rovda ovqatlanish va turar joylar dam olish joylarini siqib chiqarmasin
+    excludeCategory: intent.categories.length ? undefined : ['restoran', 'mehmonxona', 'hostel', 'mehmon-uyi'],
     region: intent.regions.length && !(intent.nearMe && hasPoint) ? intent.regions : undefined,
     suitableFor: intent.suitableFor.length ? intent.suitableFor : undefined,
     tags: intent.tags.length && !intent.categories.length ? intent.tags : undefined,

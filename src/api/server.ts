@@ -1,3 +1,4 @@
+import compress from '@fastify/compress';
 import cors from '@fastify/cors';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
@@ -13,7 +14,7 @@ import {
 import { config } from '../core/config.js';
 import { query } from '../core/db.js';
 import {
-  coverageReport, getPlace, listCategories, listDistricts, listRegions, logEvent, normLang, placeStats, searchPlaces,
+  coverageReport, getPlace, listCategories, mapPoints, listDistricts, listRegions, logEvent, normLang, placeStats, searchPlaces,
 } from '../core/places.js';
 import { SUITABLE_FOR } from '../core/types.js';
 
@@ -40,6 +41,20 @@ const searchQuery = z.object({
   lang: z.string().optional(),
 });
 
+// Kam o'zgaradigan ma'lumotlar (kategoriyalar, hududlar, xarita nuqtalari) uchun qisqa muddatli xotira keshi
+const cache = new Map<string, { at: number; value: unknown }>();
+const CACHE_MS = 60_000;
+async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as T;
+  const value = await load();
+  cache.set(key, { at: Date.now(), value });
+  return value;
+}
+export function clearCache() {
+  cache.clear();
+}
+
 function requireAdmin(req: FastifyRequest, reply: FastifyReply, done: () => void) {
   const header = req.headers.authorization ?? '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
@@ -55,14 +70,21 @@ function requireAdmin(req: FastifyRequest, reply: FastifyReply, done: () => void
 export async function buildServer() {
   const app = Fastify({ logger: process.env.NODE_ENV !== 'test' });
   await app.register(cors, { origin: true });
+  await app.register(compress, { threshold: 1024 });
+  // Admin o'zgartirishlari keshni darhol eskirtiradi
+  app.addHook('onResponse', async (req) => {
+    if (req.method !== 'GET' && req.url.startsWith('/api/admin')) clearCache();
+  });
 
   const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../public');
-  await app.register(fastifyStatic, { root: publicDir });
+  await app.register(fastifyStatic, { root: publicDir, maxAge: '1h' });
   // Xarita kutubxonasi CDN'siz, o'zimizdan beriladi
   await app.register(fastifyStatic, {
     root: path.join(publicDir, '../node_modules/leaflet/dist'),
     prefix: '/vendor/leaflet/',
     decorateReply: false,
+    maxAge: '7d',
+    immutable: true,
   });
 
   app.setErrorHandler((err, _req, reply) => {
@@ -80,10 +102,29 @@ export async function buildServer() {
   });
 
   // ---------- Ommaviy API ----------
-  app.get('/api/categories', async (req) => listCategories(normLang((req.query as any).lang)));
-  app.get('/api/regions', async (req) => listRegions(normLang((req.query as any).lang)));
-  app.get('/api/regions/:region/districts', async (req) =>
-    listDistricts((req.params as any).region, normLang((req.query as any).lang)));
+  const pub = (reply: FastifyReply) => reply.header('cache-control', 'public, max-age=300');
+  app.get('/api/categories', async (req, reply) => {
+    const lang = normLang((req.query as any).lang);
+    pub(reply);
+    return cached(`cat:${lang}`, () => listCategories(lang));
+  });
+  app.get('/api/regions', async (req, reply) => {
+    const lang = normLang((req.query as any).lang);
+    pub(reply);
+    return cached(`reg:${lang}`, () => listRegions(lang));
+  });
+  app.get('/api/regions/:region/districts', async (req, reply) => {
+    const region = String((req.params as any).region);
+    const lang = normLang((req.query as any).lang);
+    pub(reply);
+    return cached(`dist:${region}:${lang}`, () => listDistricts(region, lang));
+  });
+  // Xarita uchun barcha aniq koordinatali joylar ixcham ko'rinishda: [id, lat, lon, kategoriya, nom]
+  app.get('/api/map', async (req, reply) => {
+    const lang = normLang((req.query as any).lang);
+    pub(reply);
+    return cached(`map:${lang}`, () => mapPoints(lang));
+  });
 
   app.get('/api/places', async (req) => {
     const q = searchQuery.parse(req.query);

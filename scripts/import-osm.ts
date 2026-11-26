@@ -17,7 +17,7 @@ import { looksLikeDistrict, recomputeDistrictCenters, upsertDistrict } from '../
 import { assembleRings, locate, makeShape, type Pt } from '../src/core/geo.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import { closePool } from '../src/core/db.js';
+import { closePool, query } from '../src/core/db.js';
 import { linkCuratedToOsm } from '../src/core/osm-link.js';
 import type { SuitableFor } from '../src/core/types.js';
 
@@ -173,6 +173,15 @@ export async function processRegionDump(region: string, dump: OsmDump, opts: { d
       ok++;
     } catch (e) {
       skipped++;
+    }
+  }
+  if (!opts.dry) {
+    // Chegaralarni saqlaymiz: keyin boshqa manbalardan kelgan joylar ham koordinata bo'yicha tumanga tushadi
+    for (const sh of relShapes) {
+      const id = relDistrict.get(sh.data.id);
+      if (!id) continue;
+      const rings = sh.rings.map((r) => r.map(([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]));
+      await query(`UPDATE districts SET geom = $2 WHERE id = $1`, [id, JSON.stringify(rings)]);
     }
   }
   return { ok, skipped, byCat, districts: [...areaToDistrict.values(), ...relDistrict.values()].filter(Boolean).length };

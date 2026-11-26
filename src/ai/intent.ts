@@ -36,8 +36,10 @@ const RULES: Rule[] = [
   { re: /tabiat|manzara|toza\s*havo|природ|nature|scenic/, categories: ['tabiat'], tags: ['nature'] },
   { re: /dam\s*olish\s*(maskan|zona|uy)|kurort|sanatoriy|zona\s*otdыx|курорт|санатор|база\s*отдыха|resort/, categories: ['dam-olish'] },
   { re: /restoran|kafe|ovqat|taom|osh\b|palov|tushlik|kechki\s*ovqat|ресторан|кафе|поесть|плов|restaurant|cafe|food|eat/, categories: ['restoran'] },
-  { re: /mehmonxona|otel|hotel|tunash|tunab|yotoq|гостиниц|отел|ночев|hostel|xostel/, categories: ['mehmonxona'] },
-  { re: /diqqatga\s*sazovor|ko'rish\s*kerak|mashhur\s*joy|достопримеч|sightseeing|landmark|must\s*see/, categories: ['diqqatga-sazovor', 'tarixiy'] },
+  { re: /hostel|xostel|хостел/, categories: ['hostel'] },
+  { re: /mehmon\s*uy|oilaviy\s*uy|guest\s*house|guesthouse|гостев\w*\s*дом/, categories: ['mehmon-uyi'] },
+  { re: /mehmonxona|otel|hotel|tunash|tunab|yotoq|гостиниц|отел|ночев/, categories: ['mehmonxona'] },
+  { re: /diqqatga\s*sazovor|ko'rish\s*kerak|ko'rish\s*mumkin|nima\s*ko'r|qayerni\s*ko'r|mashhur\s*joy|достопримеч|что\s*посмотреть|sightseeing|landmark|must\s*see|what\s*to\s*see/, categories: ['diqqatga-sazovor', 'tarixiy', 'muzey'] },
 
   { re: /bola|farzand|o'g'lim|qizim|детьми|дети|ребен|kids|children|child/, suitableFor: ['kids', 'family'] },
   { re: /oila|семь|family/, suitableFor: ['family'] },
@@ -49,16 +51,16 @@ const RULES: Rule[] = [
   { re: /chimyon|chimgan|чимган|amirsoy|amirsay|beldersoy|bo'stonliq|chorvoq|charvak|чарвак|toshkent\s*viloyat|ташкентск\w*\s*обл/, regions: ['toshkent-v'] },
   { re: /samarqand|samarkand|самарканд/, regions: ['samarqand'] },
   { re: /buxoro|bukhara|бухар/, regions: ['buxoro'] },
-  { re: /xiva|khiva|хива|xorazm|khorezm|хорезм|urganch/, regions: ['xorazm'] },
-  { re: /nukus|qoraqalpog|karakalpak|каракалпак|moynoq|muynak/, regions: ['qoraqalpogiston'] },
-  { re: /farg'ona|fergana|фергана|qo'qon|kokand|marg'ilon|margilan/, regions: ['fargona'] },
+  { re: /xiva|khiva|хива|xorazm|khorezm|хорезм|urganch|urgench|ургенч/, regions: ['xorazm'] },
+  { re: /nukus|нукус|qoraqalpog|karakalpak|каракалпак|moynoq|mo'ynoq|muynak|муйнак/, regions: ['qoraqalpogiston'] },
+  { re: /farg'ona|fergana|фергана|qo'qon|kokand|коканд|marg'ilon|margilan|маргилан|rishton|риштан/, regions: ['fargona'] },
   { re: /andijon|andijan|андижан/, regions: ['andijon'] },
   { re: /namangan|наманган/, regions: ['namangan'] },
-  { re: /qashqadaryo|qarshi|shahrisabz|shakhrisabz|кашкадар/, regions: ['qashqadaryo'] },
-  { re: /surxondaryo|termiz|termez|сурхандар/, regions: ['surxondaryo'] },
-  { re: /jizzax|jizzakh|джизак|zomin|zaamin/, regions: ['jizzax'] },
-  { re: /sirdaryo|guliston|сырдар/, regions: ['sirdaryo'] },
-  { re: /navoiy|navoi|навои|nurota/, regions: ['navoiy'] },
+  { re: /qashqadaryo|qarshi|karshi|карши|shahrisabz|shakhrisabz|шахрисабз|кашкадар/, regions: ['qashqadaryo'] },
+  { re: /surxondaryo|termiz|termez|термез|boysun|байсун|сурхандар/, regions: ['surxondaryo'] },
+  { re: /jizzax|jizzakh|джизак|zomin|zaamin|заамин|зомин/, regions: ['jizzax'] },
+  { re: /sirdaryo|guliston|гулистан|сырдар/, regions: ['sirdaryo'] },
+  { re: /navoiy|navoi|навои|nurota|нурата/, regions: ['navoiy'] },
 ];
 
 const CYR: Record<string, string> = {
@@ -106,7 +108,7 @@ const CITY_ALIASES: Record<string, string> = {
   бухар: 'buxoro', khiva: 'xiva', хива: 'xiva', termez: 'termiz', термез: 'termiz', нукус: 'nukus',
   shakhrisabz: 'shahrisabz', шахрисабз: 'shahrisabz', kokand: "qo'qon", коканд: "qo'qon", margilan: "marg'ilon",
   маргилан: "marg'ilon", fergana: "farg'ona", фергана: "farg'ona", andijan: 'andijon', андижан: 'andijon',
-  наманган: 'namangan', zaamin: 'zomin', заамин: 'zomin', chimgan: 'chimyon', чимган: 'chimyon',
+  наманган: 'namangan', муйнак: "mo'ynoq", гулистан: 'guliston', навои: 'navoiy', джизак: 'jizzax', риштан: 'rishton', байсун: 'boysun', zaamin: 'zomin', заамин: 'zomin', chimgan: 'chimyon', чимган: 'chimyon',
   charvak: 'chorvoq', чарвак: 'chorvoq', karshi: 'qarshi', карши: 'qarshi', urgench: 'urganch', ургенч: 'urganch',
 };
 

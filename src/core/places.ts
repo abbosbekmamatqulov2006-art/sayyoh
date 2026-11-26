@@ -20,7 +20,7 @@ function selectSql(lang: Lang, distanceExpr: string) {
            p.address, p.lat, p.lon, p.phone, p.website, p.telegram, p.instagram,
            p.price_min, p.price_max, p.price_note, p.opening_hours, p.tags, p.suitable_for,
            (p.is_featured AND (p.featured_until IS NULL OR p.featured_until > now())) AS is_featured,
-           p.coordinates_verified,
+           p.coordinates_verified, p.quality,
            ${distanceExpr} AS distance_km,
            coalesce((SELECT json_agg(json_build_object('url', ph.url, 'author', ph.author, 'license', ph.license)
                                      ORDER BY ph.sort)
@@ -57,6 +57,7 @@ export function toDto(row: any): PlaceDto {
     suitableFor: row.suitable_for,
     isFeatured: row.is_featured,
     coordinatesVerified: row.coordinates_verified,
+    quality: row.quality ?? 0,
     distanceKm: row.distance_km == null ? null : Math.round(row.distance_km * 10) / 10,
     photos: row.photos,
     nav: row.location_precision === 'district'
@@ -83,6 +84,7 @@ export async function searchPlaces(f: PlaceFilters, lang: Lang = 'uz'): Promise<
     where.push(`(p.name_uz ILIKE ${p} OR p.name_ru ILIKE ${p} OR p.name_en ILIKE ${p} OR p.description_uz ILIKE ${p} OR ${add(f.q.trim().toLowerCase())} = ANY(p.tags))`);
   }
   if (f.category?.length) where.push(`c.slug = ANY(${add(f.category)})`);
+  if (f.excludeCategory?.length) where.push(`NOT (c.slug = ANY(${add(f.excludeCategory)}))`);
   if (f.region?.length) where.push(`r.slug = ANY(${add(f.region)})`);
   if (f.district?.length) where.push(`d.slug = ANY(${add(f.district)})`);
   if (f.districtId?.length) where.push(`p.district_id = ANY(${add(f.districtId)})`);
@@ -109,7 +111,7 @@ export async function searchPlaces(f: PlaceFilters, lang: Lang = 'uz'): Promise<
   }
 
   const whereSql = where.join(' AND ');
-  const order = hasPoint ? `is_featured DESC, distance_km ASC` : `is_featured DESC, name ASC`;
+  const order = hasPoint ? `is_featured DESC, distance_km ASC, quality DESC` : `is_featured DESC, quality DESC, name ASC`;
   const limit = Math.min(Math.max(f.limit ?? 20, 1), 100);
   const offset = Math.max(f.offset ?? 0, 0);
 
@@ -173,7 +175,7 @@ export async function listDistricts(region: string, lang: Lang = 'uz') {
      FROM districts d JOIN regions r ON r.id = d.region_id
      LEFT JOIN places p ON p.district_id = d.id
      WHERE r.slug = $1
-     GROUP BY d.id ORDER BY d.name_uz`,
+     GROUP BY d.id HAVING count(p.id) FILTER (WHERE p.status = 'published') > 0 ORDER BY d.name_uz`,
     [region],
   );
   return res.rows;
@@ -212,8 +214,20 @@ export async function listDistrictsWithIds(region: string, lang: Lang = 'uz') {
   const res = await query(
     `SELECT d.id, ${col('name', lang, 'd')} AS name, count(p.id) FILTER (WHERE p.status = 'published')::int AS count
      FROM districts d JOIN regions r ON r.id = d.region_id LEFT JOIN places p ON p.district_id = d.id
-     WHERE r.slug = $1 GROUP BY d.id ORDER BY d.name_uz`,
+     WHERE r.slug = $1 GROUP BY d.id HAVING count(p.id) FILTER (WHERE p.status = 'published') > 0 ORDER BY d.name_uz`,
     [region],
   );
   return res.rows as { id: number; name: string; count: number }[];
+}
+
+/** Xarita nuqtalari: faqat aniq koordinatali e'lon qilingan joylar, ixcham massiv ko'rinishida */
+export async function mapPoints(lang: Lang = 'uz') {
+  const res = await query<{ id: number; lat: number; lon: number; cat: string; name: string }>(
+    `SELECT p.id, round(p.lat::numeric, 5)::float8 AS lat, round(p.lon::numeric, 5)::float8 AS lon, c.slug AS cat,
+            ${col('name', lang)} AS name
+     FROM places p JOIN categories c ON c.id = p.category_id
+     WHERE p.status = 'published' AND p.location_precision = 'exact'
+     ORDER BY p.quality DESC`,
+  );
+  return res.rows.map((r) => [r.id, r.lat, r.lon, r.cat, r.name]);
 }

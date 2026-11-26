@@ -6,6 +6,8 @@ export type SuitableFor = (typeof SUITABLE_FOR)[number];
 export interface PlaceFilters {
   q?: string;
   category?: string[];       // kategoriya sluglari
+  /** Bu kategoriyalar chiqarib tashlanadi (masalan, umumiy so'rovda restoran va mehmonxonalar) */
+  excludeCategory?: string[];
   region?: string[];         // hudud sluglari
   district?: string[];       // tuman sluglari
   districtId?: number[];
@@ -51,6 +53,8 @@ export interface PlaceDto {
   suitableFor: string[];
   isFeatured: boolean;
   coordinatesVerified: boolean;
+  /** 0–100: rasm, tavsif, telefon, meros maqomi va h.k. asosida */
+  quality: number;
   distanceKm: number | null;
   photos: { url: string; author: string | null; license: string | null }[];
   nav: NavLinks;
