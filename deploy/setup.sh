@@ -3,7 +3,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/<user>/sayyoh/main/deploy/setup.sh | bash -s <user>/sayyoh
 # Qayta ishga tushirsangiz — kodni yangilab, qayta quradi (ma'lumotlar saqlanadi).
 set -euo pipefail
-REPO="${1:-}"; DIR=/opt/sayyoh
+REPO="${1:-abbosbekmamatqulov2006-art/sayyoh}"; DIR=/opt/sayyoh
 [ -n "$REPO" ] || { echo "Foydalanish: bash setup.sh <github-user>/sayyoh"; exit 1; }
 
 if ! command -v docker >/dev/null; then
