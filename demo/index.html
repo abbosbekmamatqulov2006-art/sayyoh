@@ -538,18 +538,24 @@ async function renderReviews(p) {
 /* ---------- AI assistant ---------- */
 const chat = []; let chatHtml = '', sample = null, busy = false;
 const GREET = `<div class="msg ai"><span class="who">Sayyoh</span>Salom! Men sayohat yordamchisiman. Kim bilan, qachon, qancha kun va qanday dam olmoqchi ekaningizni yozing — bazadagi 10 000 dan ortiq joydan mosini tanlab, rasmi, narxi va yo'li bilan ko'rsataman. Kunlik reja ham tuzib beraman.</div>`;
-function findPlaces({ categories, regions, district, suitable_for, keywords, near_place_id, radius_km, with_photos, limit } = {}) {
+const CITIES = { toshkent: [41.311, 69.28], samarqand: [39.654, 66.975], buxoro: [39.768, 64.421], xiva: [41.378, 60.364], urganch: [41.55, 60.631],
+  nukus: [42.46, 59.61], termiz: [37.224, 67.278], qarshi: [38.86, 65.79], shahrisabz: [39.058, 66.834], jizzax: [40.116, 67.842], guliston: [40.49, 68.78],
+  navoiy: [40.103, 65.374], andijon: [40.783, 72.344], fargona: [40.384, 71.786], namangan: [40.998, 71.672], qoqon: [40.528, 70.943], chirchiq: [41.469, 69.582], angren: [41.017, 70.144] };
+function findPlaces({ categories, regions, district, suitable_for, keywords, near_place_id, radius_km, from_city, max_km, with_photos, limit } = {}) {
+  const fc = from_city && CITIES[SayyohIntent.normalize(from_city).replace(/[^a-z]/g, '')];
   const center = near_place_id && BY.get(near_place_id);
   const words = (keywords ? SayyohIntent.normalize(keywords).split(/\s+/) : []).filter((w) => w.length >= 3);
   const dn = district && SayyohIntent.normalize(district);
   let res = P.filter((p) => (categories?.length ? categories.includes(p.cat) : !NOT_DEFAULT.has(p.cat)) && (!regions?.length || regions.includes(p.region)) &&
     (!dn || SayyohIntent.normalize(p.district || '').includes(dn) || p.hay.includes(dn)) && (!suitable_for?.length || p.suit.some((x) => suitable_for.includes(x))) &&
     (!words.length || words.some((w) => p.hay.includes(w))) && (!with_photos || photos(p).length));
+  if (fc) { res = res.filter((p) => p.exact).map((p) => ((p._f = km(fc, [p.lat, p.lon])), p)).filter((p) => p._f <= (max_km || 150)); }
   if (center) res = res.filter((p) => p.exact && p.id !== center.id).map((p) => ((p._d = km([center.lat, center.lon], [p.lat, p.lon])), p)).filter((p) => p._d <= (radius_km || 15)).sort((a, b) => a._d - b._d - (rank(b) - rank(a)) / 40);
   else res.sort((a, b) => rank(b) - rank(a));
   return res.slice(0, Math.min(limit || 10, 15));
 }
-const brief = (p, near) => ({ id: p.id, name: p.name, category: p.cat, region: p.region, district: p.district, distance_km: near && p._d != null ? Math.round(p._d * 10) / 10 : undefined,
+const brief = (p, near, from) => ({ id: p.id, name: p.name, category: p.cat, region: p.region, district: p.district, distance_km: near && p._d != null ? Math.round(p._d * 10) / 10 : undefined,
+  km_from_city: from && p._f != null ? Math.round(p._f) : undefined,
   price: priceText(p) || undefined, avg_dish_price: menuAvg(p.id) || undefined, has_menu: !!MENU[p.id], hours: p.hours || undefined, photos: photos(p).length, popularity: p.q, rating: avgOf(p.id)?.[0], about: p.desc ? p.desc.slice(0, 140) : undefined });
 const REGIONS_ENUM = ['toshkent-sh', 'toshkent-v', 'samarqand', 'buxoro', 'xorazm', 'qoraqalpogiston', 'andijon', 'fargona', 'namangan', 'qashqadaryo', 'surxondaryo', 'jizzax', 'sirdaryo', 'navoiy'];
 const TOOLS = [
@@ -559,23 +565,33 @@ const TOOLS = [
   { name: 'search_places', description: "Sayyoh bazasidan joy qidirish. Kategoriya berilmasa ovqatlanish va turar joylar chiqmaydi. Natija mashhurlik (rasm, narx, ma'lumot to'liqligi) bo'yicha; near_place_id berilsa masofa bo'yicha. Turar joy: mehmonxona, hostel, mehmon-uyi; ovqat: restoran.",
     inputSchema: { type: 'object', properties: { categories: { type: 'array', items: { type: 'string', enum: Object.keys(COLOR) } }, regions: { type: 'array', items: { type: 'string', enum: REGIONS_ENUM } },
       district: { type: 'string', description: "Tuman yoki shahar: 'Xiva', 'Zomin', 'Shahrisabz'" }, suitable_for: { type: 'array', items: { type: 'string', enum: Object.keys(SUIT) } },
-      keywords: { type: 'string' }, near_place_id: { type: 'integer' }, radius_km: { type: 'number' }, with_photos: { type: 'boolean' }, limit: { type: 'integer' } } },
-    execute: (inp) => findPlaces(inp).map((p) => brief(p, inp.near_place_id)) },
+      keywords: { type: 'string' }, near_place_id: { type: 'integer' }, radius_km: { type: 'number' },
+      from_city: { type: 'string', enum: Object.keys(CITIES), description: "Foydalanuvchi qaysi shahardan chiqadi — shundan to'g'ri chiziqda max_km ichidagi joylar" },
+      max_km: { type: 'number', description: "from_city bilan: 1 kunlik safar ≈ 120, dam olish kunlari (2 kun) ≈ 250" },
+      with_photos: { type: 'boolean' }, limit: { type: 'integer' } } },
+    execute: (inp) => findPlaces(inp).map((p) => brief(p, inp.near_place_id, inp.from_city)) },
   { name: 'get_place', description: "Bitta joyning to'liq ma'lumoti: manzil, telefon, ish vaqti, narx (manbasi bilan), tavsif, rasmlar soni, sharhlar reytingi.",
     inputSchema: { type: 'object', properties: { id: { type: 'integer' } }, required: ['id'] },
     execute: ({ id }) => { const p = BY.get(id); if (!p) throw new Error('topilmadi');
       return { ...brief(p), where: where(p), address: p.addr, phone: p.phone, website: p.web, price_note: p.pnote, stars: p.stars, suitable_for: p.suit, about: p.desc, exact_location: p.exact,
         reviews: (REV[p.id] || []).slice(0, 5).map((r) => ({ stars: r.stars, text: String(r.text || '').slice(0, 300) })) }; } },
 ];
-const SYS = () => `Sen "Sayyoh" — O'zbekiston bo'ylab sayohat yordamchisisan. Bugun ${new Date().toISOString().slice(0, 10)}.
-- Foydalanuvchi tilida (o'zbek lotin, rus yoki ingliz) samimiy va aniq javob ber. Sarlavha belgilarini ishlatma; **qalin** va qisqa ro'yxat mumkin.
-- Joylarni FAQAT search_places va get_place natijalaridan tavsiya qil. Narx, telefon, ish vaqtini o'zingdan to'qima: bazada bo'lmasa "bazada ko'rsatilmagan" de. Narx bo'lsa, xorijliklar uchunligini va o'zgarishi mumkinligini eslat.
-- Rasmi bor (photos > 0) va mashhur joylarni afzal ko'r. Odatda 4–6 joy; har biriga bir jumla: nega mos.
-- Ko'p kunlik so'rovda "1-kun:", "2-kun:" deb, yaqin joylarni bir kunga jamlab reja tuz; kerak bo'lsa near_place_id bilan atrofidagi ovqatlanish yoki tunash joylarini ham top.
-- Ovqatlanish va byudjet: restoran qidirganda categories=["restoran"]. Menyusi bor (has_menu) restoranlar uchun get_menu bilan byudjetga mos taomlarni tanla va narxini ayt. Menyusi yo'q restoranlar uchun narxni o'ylab topma; umumiy mo'ljal sifatida ayt: 2026-yil sentabr holatiga ko'ra arzon restoranda bir kishilik ovqat Toshkent va Samarqandda taxminan 70 000 so'm, Buxoroda 84 000 so'm (Numbeo ma'lumoti, Kursiv). Ko'cha taomlari (somsa, lag'mon) odatda arzonroq.
-- Mavsum, kiyim, yo'l haqida qisqa umumiy maslahat qo'shishing mumkin; aniq poyezd jadvali va narxlarini o'ylab topma.
-- Noaniq so'rovda bitta aniqlashtiruvchi savol ber va baribir 2–3 variant taklif qil.
-- Javob oxirida alohida qatorda tavsiya qilgan joylaring id raqamlarini yoz: JOYLAR: 12, 34, 56`;
+const WD = ['yakshanba', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba'];
+const SYS = () => { const d = new Date(); const ymd = (x) => x.toISOString().slice(0, 10); const sat = new Date(d); sat.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
+  const sun = new Date(sat); sun.setDate(sat.getDate() + 1);
+  return `Sen "Sayyoh" — O'zbekiston bo'ylab sayohat yordamchisisan. Bugun ${ymd(d)}, ${WD[d.getDay()]}. Eng yaqin dam olish kunlari: shanba ${ymd(sat)}, yakshanba ${ymd(sun)}.
+TUSHUNISH:
+- Foydalanuvchi ko'pincha so'zlashuv tilida, imloviy xatolar bilan yozadi. "hop/xop/ok" — rozilik; "shanba-bozor", "shanba bozor kuni", "dam olish kunlari", "vixodnoy" — shanba va yakshanba (2 kun, bir kecha tunash mumkin); "bugun/ertaga" — sanadan hisobla; "oilam bilan", "bolalar bilan" — oila.
+- Avval so'rovdan aniqla: kim bilan, necha kun, qayerdan chiqadi, nima istaydi (tabiat, tarix, ziyorat, bolalar uchun), byudjet. Javobingning birinchi jumlasida qanday tushunganingni qisqa ayt ("Shanba-yakshanba, oila bilan, 2 kunlik safar deb tushundim").
+- Qayerdan chiqishi aytilmagan bo'lsa, Toshkent deb ol va buni aniq ayt; oxirida boshqa shahar bo'lsa yozishini so'ra. Bir-ikki kunlik safarda faqat yaqin joylarni taklif qil: search_places'ga from_city va max_km ber (1 kun ≈ 120 km, 2 kun ≈ 250 km). Uzoq viloyatlarni (masalan Toshkentdan Farg'ona yoki Zomin) dam olish kunlariga taklif qilma, faqat foydalanuvchi o'zi so'rasa.
+JAVOB:
+- Foydalanuvchi tilida (o'zbek lotin, rus, ingliz), samimiy, qisqa. Sarlavha belgisi yo'q; **qalin** va qisqa ro'yxat mumkin.
+- Joylarni FAQAT search_places/get_place/get_menu natijalaridan tavsiya qil. Joy haqidagi tafsilotlarni (ko'l nomlari, kanat yo'li, narx, telefon) faqat vosita natijasida bo'lsa ayt; o'ylab topma. Bilmasang — yozma.
+- 2 kunlik safarda "Shanba:" va "Yakshanba:" deb reja tuz: yaqin joylarni bir kunga jamla, tushlik uchun yaqin restoran (near_place_id + categories ["restoran"]) va tunash (mehmonxona/mehmon-uyi) top. Har joy yonida Toshkentdan (yoki chiqish shahridan) taxminiy masofani ayt (km_from_city).
+- Rasmi bor (photos > 0) va mashhur joylarni afzal ko'r. 3–6 ta joy.
+- Ovqat va byudjet: menyusi bor (has_menu) restoranlar uchun get_menu bilan byudjetga mos taomlarni narxi bilan tanla. Menyusi yo'q bo'lsa narxni o'ylab topma; umumiy mo'ljal: 2026-yil sentabr holatiga arzon restoranda bir kishilik ovqat Toshkent va Samarqandda taxminan 70 000 so'm, Buxoroda 84 000 so'm (Numbeo, Kursiv).
+- Mavsumga mos qisqa maslahat ber (bugungi sanaga qarab). Aniq poyezd jadvali va narxlarini o'ylab topma.
+- Javob oxirida alohida qatorda tavsiya qilgan joylaring id raqamlari: JOYLAR: 12, 34, 56`; };
 const fmt = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 function splitIds(text) { const m = text.match(/\n?\s*JOYLAR:\s*([\d,\s]*)\s*$/i);
   return { body: m ? text.slice(0, m.index).trimEnd() : text.replace(/\n?\s*JOY\w*:?[\d,\s]*$/i, ''), ids: m ? m[1].split(/[,\s]+/).map(Number).filter((n) => BY.has(n)) : [] }; }
@@ -590,9 +606,11 @@ const chatBox = () => document.getElementById('chat');
 function addHtml(h) { const c = chatBox(); if (!c) return null; c.insertAdjacentHTML('beforeend', h); chatHtml = c.innerHTML; c.lastElementChild.scrollIntoView({ block: 'end', behavior: 'smooth' }); return c.lastElementChild; }
 function rulesAnswer(text) {
   const it = SayyohIntent.parseIntentRules(text);
-  let res = findPlaces({ categories: it.categories, regions: it.regions, suitable_for: it.suitableFor, limit: 6 });
+  // Hudud aytilmasa — Toshkentdan 150 km ichida (ko'pchilik foydalanuvchi shu yerdan chiqadi)
+  const near = it.regions.length ? {} : { from_city: 'toshkent', max_km: 150 };
+  let res = findPlaces({ categories: it.categories, regions: it.regions, suitable_for: it.suitableFor, limit: 6, ...near });
   if (!res.length) res = findPlaces({ categories: it.categories.length ? it.categories : undefined, regions: it.regions, limit: 6 });
-  return { body: res.length ? 'Mana sizga mos joylar (rasmli va mashhurlari birinchi):' : "Mos joy topilmadi. Boshqacha so'z bilan yozib ko'ring.", ids: res.map((p) => p.id) };
+  return { body: res.length ? (near.from_city ? "Toshkentdan 150 km ichidagi mos joylar (boshqa shahardan chiqsangiz, yozing):" : 'Mana sizga mos joylar (rasmli va mashhurlari birinchi):') : "Mos joy topilmadi. Boshqacha so'z bilan yozib ko'ring.", ids: res.map((p) => p.id) };
 }
 async function ask(text) {
   text = String(text || '').trim();
@@ -609,7 +627,7 @@ async function ask(text) {
     sample = sample || await claude.use('sample');
     if (sample) {
       const msgs = chat.map((m, i) => (i === 0 ? { role: 'user', content: SYS() + '\n\nFoydalanuvchi: ' + m.content } : m));
-      const r = await sample(msgs, { tools: TOOLS, cache: false, modelTier: 'default',
+      const r = await sample(msgs, { tools: TOOLS, cache: false, modelTier: 'complex',
         onText: ({ text: t }) => { if (!bubble?.isConnected) return; bubble.classList.remove('wait'); bubble.innerHTML = '<span class="who">Sayyoh</span>' + fmt(splitIds(t).body); } });
       out = splitIds(r.text || ''); chat.push({ role: 'assistant', content: r.text || '' });
     }
