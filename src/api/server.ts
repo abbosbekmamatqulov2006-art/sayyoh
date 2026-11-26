@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z, ZodError } from 'zod';
 import { recommend } from '../ai/recommend.js';
+import { call as callLLM, llmEnabled } from '../ai/llm.js';
+import fs from 'node:fs';
 import {
   approveSubmission, createSubmission, setMenu, listAdminPlaces, listSubmissions, patchPlace, placeInput, rejectSubmission,
   upsertPlace,
@@ -77,7 +79,14 @@ export async function buildServer() {
   });
 
   const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../public');
-  await app.register(fastifyStatic, { root: publicDir, maxAge: '1h' });
+  // Asosiy sayt — demo/ (bo'limlar, galereya, AI chat). Eski oddiy sahifa /v1/ da qoladi.
+  const webDir = path.join(publicDir, '../demo');
+  if (fs.existsSync(path.join(webDir, 'index.html'))) {
+    await app.register(fastifyStatic, { root: webDir, maxAge: '1h' });
+    await app.register(fastifyStatic, { root: publicDir, prefix: '/v1/', decorateReply: false, maxAge: '1h' });
+  } else {
+    await app.register(fastifyStatic, { root: publicDir, maxAge: '1h' });
+  }
   // Xarita kutubxonasi CDN'siz, o'zimizdan beriladi
   await app.register(fastifyStatic, {
     root: path.join(publicDir, '../node_modules/leaflet/dist'),
@@ -94,6 +103,25 @@ export async function buildServer() {
     if (/Noma'lum (kategoriya|hudud)/.test(e.message ?? '')) return reply.code(400).send({ error: e.message });
     app.log.error(err);
     return reply.code(500).send({ error: 'internal' });
+  });
+
+  // ---------- AI chat (saytdagi yordamchi uchun Anthropic proksi) ----------
+  // Har IP uchun soatiga 60 ta so'rov; javob uzunligi va kontekst cheklangan — xarajat nazorat ostida
+  const aiHits = new Map<string, { n: number; t: number }>();
+  const AiBody = z.object({
+    messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.any() })).min(1).max(40),
+    tools: z.array(z.object({ name: z.string().max(64), description: z.string().max(2000), input_schema: z.any() })).max(8).optional(),
+  });
+  app.post('/api/ai/chat', { bodyLimit: 400_000 }, async (req, reply) => {
+    if (!llmEnabled()) return reply.code(503).send({ error: 'ai_disabled' });
+    const ip = req.ip, now = Date.now(), h = aiHits.get(ip);
+    if (!h || now - h.t > 3_600_000) aiHits.set(ip, { n: 1, t: now });
+    else if (++h.n > 60) return reply.code(429).send({ error: 'rate_limited' });
+    if (aiHits.size > 50_000) aiHits.clear();
+    const b = AiBody.parse(req.body);
+    const r = await callLLM({ max_tokens: 1500, messages: b.messages, ...(b.tools?.length ? { tools: b.tools } : {}) }, 60_000);
+    if (!r) return reply.code(502).send({ error: 'ai_failed' });
+    return { content: r.content, stop_reason: r.stop_reason };
   });
 
   app.get('/health', async () => {

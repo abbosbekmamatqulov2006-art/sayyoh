@@ -2,9 +2,3 @@ node_modules/
 .env
 *.log
 dist/
-demo/places.json
-demo/meta.json
-demo/intent.js
-demo/photos.json
-demo/c/
-demo/g/

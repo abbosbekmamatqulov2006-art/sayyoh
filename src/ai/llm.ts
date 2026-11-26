@@ -12,7 +12,7 @@ export function llmEnabled() {
   return Boolean(config.anthropicKey);
 }
 
-async function call(body: Record<string, unknown>): Promise<any | null> {
+export async function call(body: Record<string, unknown>, timeoutMs = 20_000): Promise<any | null> {
   if (!llmEnabled()) return null;
   try {
     const res = await fetch(API_URL, {
@@ -23,7 +23,7 @@ async function call(body: Record<string, unknown>): Promise<any | null> {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({ model: config.anthropicModel, ...body }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) {
       console.warn('[llm] HTTP', res.status, (await res.text()).slice(0, 300));
