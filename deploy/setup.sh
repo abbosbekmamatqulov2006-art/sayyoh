@@ -12,10 +12,12 @@ fi
 apt-get install -y git >/dev/null 2>&1 || true
 # Firewall faqat yoqilgan bo'lsa portlar ochiladi (serverdagi boshqa xizmatlarga tegmaymiz)
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; fi
-# 80-port band bo'lsa ogohlantirish
-if ss -ltn | grep -qE ':80\s' && ! docker ps --format '{{.Names}}' | grep -q caddy; then
-  echo "DIQQAT: 80-portni boshqa dastur egallagan:"; ss -ltnp | grep -E ':80\s'; echo "Uni to'xtating yoki menga yozing."; exit 1
-fi
+# 80/443 boshqa dastur (masalan nginx) band qilgan bo'lsa — Sayyoh 8080/8443 da ishlaydi
+busy() { ss -ltn | grep -qE "[:.]$1\\s" && ! docker ps --filter name=deploy-caddy --format '{{.Ports}}' | grep -q ":$1->"; }
+export HTTP_PORT=80 HTTPS_PORT=443
+if busy 80; then export HTTP_PORT=8080; echo "80-port band — Sayyoh 8080-portda ochiladi"; fi
+if busy 443; then export HTTPS_PORT=8443; fi
+if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow $HTTP_PORT/tcp >/dev/null; ufw allow $HTTPS_PORT/tcp >/dev/null; fi
 # Kam xotirali serverda qurish to'xtab qolmasligi uchun 2 GB swap
 if [ "$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)" -lt 1900 ] && ! swapon --show | grep -q .; then
   echo "== 2 GB swap qo'shilmoqda"; fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab
@@ -49,6 +51,9 @@ fi
 cd deploy
 PROFILE=""; grep -q '^TELEGRAM_BOT_TOKEN=.\+' ../.env && PROFILE="--profile bot"
 docker compose $PROFILE -f docker-compose.prod.yml up -d --build
-echo; echo "== Tayyor: $(grep PUBLIC_BASE_URL ../.env | cut -d= -f2)"
+docker compose -f docker-compose.prod.yml stop caddy >/dev/null 2>&1 || true
+docker compose $PROFILE -f docker-compose.prod.yml up -d caddy
+URL=$(grep PUBLIC_BASE_URL ../.env | cut -d= -f2); [ "$HTTP_PORT" != 80 ] && URL="$URL:$HTTP_PORT"
+echo; echo "== Tayyor: $URL"
 echo "Admin token: $(grep ADMIN_TOKEN ../.env | cut -d= -f2)  (saqlab qo'ying)"
 echo "Loglar: cd $DIR/deploy && docker compose logs -f api"
