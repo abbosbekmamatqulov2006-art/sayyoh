@@ -1,0 +1,40 @@
+# Render Blueprint: GitHub'dagi repo -> Render "New + > Blueprint" -> shu fayl
+services:
+  - type: web
+    name: sayyoh-api
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: MODE
+        value: api
+      - key: DATABASE_URL
+        fromDatabase: { name: sayyoh-db, property: connectionString }
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false
+  - type: worker
+    name: sayyoh-bot
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    envVars:
+      - key: MODE
+        value: bot
+      - key: DATABASE_URL
+        fromDatabase: { name: sayyoh-db, property: connectionString }
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+databases:
+  - name: sayyoh-db
+    plan: basic-256mb
+    region: frankfurt
+    postgresMajorVersion: "16"
