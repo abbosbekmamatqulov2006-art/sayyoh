@@ -130,7 +130,7 @@ describe('API: tumanlar, taxminiy joylashuv, qamrov', () => {
     const ds = (await app.inject('/api/regions/toshkent-v/districts')).json();
     expect(ds.map((d: any) => d.count)).toEqual([3, 1]);
     const r = (await app.inject(`/api/places?district=${ds[0].slug}`)).json();
-    expect(r.total).toBe(2);
+    expect(r.total).toBe(3);
     expect(r.items[0].district.name).toBe('Bo‘stonliq tumani');
   });
 
@@ -151,7 +151,7 @@ describe('API: tumanlar, taxminiy joylashuv, qamrov', () => {
 
   it('qamrov hisoboti', async () => {
     expect((await app.inject('/api/admin/coverage')).statusCode).toBe(401);
-    const rows = (await app.inject({ url: '/api/admin/coverage?target=2', headers: ADMIN })).json();
+    const rows = (await app.inject({ url: '/api/admin/coverage?target=3', headers: ADMIN })).json();
     const b = rows.find((x: any) => x.district_name === 'Bo‘stonliq tumani');
     expect(b).toMatchObject({ region: 'toshkent-v', attractions: 2, accommodation: 2, approx_location: 1, belowTarget: true });
   });
