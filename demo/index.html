@@ -99,6 +99,7 @@ select,.fin{background:var(--bg);border:1px solid var(--line);border-radius:999p
 .gal .arr{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#0b1630aa;color:#fff;font-size:22px}
 .gal .arr.l{left:10px}.gal .arr.r{right:10px}
 .gal .credit{font-size:12px;color:var(--soft);margin-top:6px}
+.gal p{overflow-wrap:anywhere}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:thin}
 .thumbs button{flex:none;width:92px;height:64px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:var(--card)}
 .thumbs button.on{border-color:var(--lapis)}
@@ -158,6 +159,19 @@ form.cin input{flex:1;border:0;background:transparent;font-size:16px;padding:10p
 .menu h4{margin:12px 0 2px;font:700 14px Inter;color:var(--soft)}
 form.mf{display:grid;gap:8px;background:var(--card);border-radius:14px;padding:12px;margin-top:10px}
 form.mf textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:110px;font:14px/1.5 Inter,system-ui,sans-serif}
+.own{max-width:860px;margin:0 auto;padding:26px max(4vw,16px) 30px}
+.own h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+.own form{display:grid;gap:12px;background:var(--card);border-radius:16px;padding:16px;margin-top:14px}
+.own label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.own input[type=text],.own textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;color:var(--ink)}
+.own textarea{min-height:110px}
+.own .chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}
+.res{display:grid;gap:6px;margin-top:8px}
+.res button{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.res button.on{border-color:var(--lapis);background:color-mix(in srgb,var(--lapis) 8%,transparent)}
+.sub{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:var(--bg)}
+.sub .acts{margin:10px 0 0}
+.tagok{color:#16a34a;font-weight:600}.tagno{color:#dc2626;font-weight:600}.tagwait{color:var(--saff);font-weight:600}
 .foot{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 26px;color:var(--soft);font-size:13px}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:6px 22px}
 .foot b{color:var(--ink);font-weight:600}
@@ -172,7 +186,7 @@ form.mf textarea{background:var(--bg);border:1px solid var(--line);border-radius
   <a class="logo" href="#home">Say<span>yoh</span></a>
   <nav class="nav" aria-label="Bo'limlar">
     <a href="#home" data-r="home">Bosh sahifa</a><a href="#regions" data-r="regions">Hududlar</a><a href="#catalog" data-r="catalog">Joylar</a>
-    <a href="#ai" data-r="ai">AI yordamchi</a><a href="#saved" data-r="saved">Saqlangan <span id="favN"></span></a>
+    <a href="#ai" data-r="ai">AI yordamchi</a><a href="#saved" data-r="saved">Saqlangan <span id="favN"></span></a><a href="#owner" data-r="owner">Joy egalari uchun</a>
   </nav>
 </div></header>
 <main id="view"><p class="wrap empty">Yuklanmoqda…</p></main>
@@ -249,7 +263,8 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => e
 function hydrate(root = document) { root.querySelectorAll('img[data-c],img[data-g]').forEach((el) => (io && !el.dataset.now ? io.observe(el) : fill(el))); }
 new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) hydrate(n); }).observe(document.body, { childList: true, subtree: true });
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-const cover = (p) => photos(p).length ? `<img alt="" src="${BLANK}" data-c="${p.id}">` : null;
+const cover = (p) => photos(p).length ? `<img alt="" src="${BLANK}" data-c="${p.id}">` :
+  (typeof ownPhotos === 'function' && ownPhotos(p).find((m) => m.t !== 'v') ? `<img alt="" loading="lazy" src="/_blob/${esc(ownPhotos(p).find((m) => m.t !== 'v').id)}">` : null);
 const gimg = (p, n, attrs = '') => `<img alt="" src="${BLANK}" data-g="${p.id}-${n}" ${attrs}>`;
 const rank = (p) => p.q + (photos(p).length ? 25 : 0) + (p.pmin != null ? 5 : 0);
 
@@ -306,6 +321,31 @@ function renderMenu(p) {
     catch { msg.textContent = "Saqlab bo'lmadi."; } };
 }
 
+/* ---------- owner materials (gallery/<pid>, info/<pid>, approved/<uid~pid>, submissions/<uid>) ---------- */
+let OWNG = {}, OWNI = {}, APPR = {}, SUBS = null, isAdmin = false;
+const ownPhotos = (p) => (OWNG[p.id] && Array.isArray(OWNG[p.id].items) ? OWNG[p.id].items.filter((m) => m && okId(m.id)) : []);
+(async () => {
+  try {
+    if (typeof claude === 'undefined') return;
+    const d = await claude.use('db'), u = await claude.use('user'); if (!d) return;
+    isAdmin = u ? await u.canEdit() : false;
+    const rer = () => { if (cur) { renderOwnerBlock(cur); } if (location.hash === '#owner') pageOwner(true); };
+    d.collection('gallery').onSnapshot((sn) => { OWNG = {}; sn.docs.forEach((x) => (OWNG[x.id] = x.data() || {})); rer(); }, () => {});
+    d.collection('info').onSnapshot((sn) => { OWNI = {}; sn.docs.forEach((x) => (OWNI[x.id] = x.data() || {})); rer(); }, () => {});
+    d.collection('approved').onSnapshot((sn) => { APPR = {}; sn.docs.forEach((x) => (APPR[x.id] = x.data() || {})); rer(); }, () => {});
+    if (isAdmin) d.collection('submissions').onSnapshot((sn) => { SUBS = sn.docs.map((x) => ({ uid: x.id, items: (x.data() || {}).items || {} })); rer(); }, () => {});
+  } catch {}
+})();
+function renderOwnerBlock(p) {
+  const box = document.getElementById('ownBox'); if (!box || cur !== p) return;
+  const ph = ownPhotos(p), inf = OWNI[p.id] || {};
+  const tel = typeof inf.phone === 'string' ? inf.phone.slice(0, 40) : '';
+  box.innerHTML = (ph.length ? `<h3>Joy egasidan rasm va videolar</h3><div class="media">${ph.slice(0, 12).map((m) => m.t === 'v'
+      ? `<video controls preload="metadata" src="/_blob/${esc(m.id)}"></video>` : `<img alt="" loading="lazy" src="/_blob/${esc(m.id)}">`).join('')}</div>` : '') +
+    (tel || inf.tg || inf.web ? `<p class="note">Joy egasi tasdiqlagan aloqa: ${[tel && esc(tel), inf.tg && esc(String(inf.tg).slice(0, 60)), inf.web && /^https:\/\//.test(inf.web) ? `<a href="${esc(inf.web)}" target="_blank" rel="noopener">sayt</a>` : ''].filter(Boolean).join(' · ')}</p>` : '');
+  box.querySelectorAll('.media img').forEach((im) => (im.onclick = () => lightbox(im.getAttribute('src'), 'Joy egasi rasmi')));
+}
+
 /* ---------- cards ---------- */
 function card(p, extra = '') {
   const src = cover(p), a = avgOf(p.id), pr = priceText(p);
@@ -329,6 +369,7 @@ function route() {
   if (h === 'catalog') { setNav('catalog'); return pageCatalog(); }
   if (h === 'ai') { setNav('ai'); return pageAI(); }
   if (h === 'saved') { setNav('saved'); return pageSaved(); }
+  if (h === 'owner') { setNav('owner'); return pageOwner(); }
   setNav('home'); pageHome();
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
@@ -415,6 +456,76 @@ function pageRegion(slug) {
       <section class="sec"><div class="h"><h2>Hududdagi barcha joylar</h2></div><div id="cat"></div></section></div>`;
   catalog($('#cat'), { region: slug });
 }
+let ownSel = null;
+async function pageOwner(refresh) {
+  if (refresh && document.activeElement && view.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  let d = null, uid2 = null, as = null;
+  try { if (typeof claude !== 'undefined') { d = await claude.use('db'); const u = await claude.use('user'); uid2 = u ? await u.id() : null; as = await claude.use('assets'); } } catch {}
+  const intro = `<h2>Joy egalari uchun</h2><p>Mehmonxona, restoran, dam olish maskani yoki muzey egasimisiz? Joyingizni tanlang va o'zingizga tegishli rasm, video va menyuni yuboring. Ma'mur tekshirgach, ular joy sahifasida "Joy egasidan" belgisi bilan chiqadi.</p>`;
+  if (!d || !uid2) { view.innerHTML = `<div class="own">${intro}<p class="warn">Kabinet sahifa claude.ai'da, akkauntga kirgan holda ochilganda ishlaydi. Yuborish uchun sahifa egasi sizga «Contributor» huquqini bergan bo'lishi kerak.</p></div>`; return; }
+  let html = `<div class="own">${intro}
+    <form id="of"><label>Joyingiz nomi<input type="text" id="oq" autocomplete="off" placeholder="Masalan: Sangardak, Hotel Asia, Besh Qozon"></label><div class="res" id="ores"></div>
+    <div id="ofx" ${ownSel ? '' : 'hidden'}>
+      <p><b id="osel">${ownSel ? esc(BY.get(ownSel)?.name || '') : ''}</b></p>
+      ${as ? '<label>Rasm va videolar (10 tagacha, har biri 20 MB gacha)<input type="file" name="f" accept="image/*,video/*" multiple></label>' : '<p class="note">Rasm yuklash uchun Contributor huquqi kerak.</p>'}
+      <label>Menyu (restoranlar uchun): har qatorda "Taom — narx", bo'lim nomini alohida qatorga yozing<textarea name="m" placeholder="Issiq taomlar\nOsh — 45000\nLag'mon — 38000"></textarea></label>
+      <label>Telefon<input type="text" name="ph" maxlength="40"></label>
+      <label>Telegram<input type="text" name="tg" maxlength="60" placeholder="@sizning_kanal"></label>
+      <label>Rasmiy sayt<input type="text" name="web" maxlength="120" placeholder="https://..."></label>
+      <label>Izoh (narxlar, ish vaqti, bron qilish tartibi)<textarea name="note" maxlength="1500"></textarea></label>
+      <label class="chk"><input type="checkbox" name="ok" required> <span>Yuborilayotgan rasm, video va menyu menga yoki tashkilotimga tegishli. Ularni Sayyoh'da muallif sifatida joy nomi ko'rsatilgan holda e'lon qilishga ruxsat beraman.</span></label>
+      <button class="go" type="submit">Yuborish</button><span class="note" id="omsg"></span></div></form>`;
+  if (isAdmin && SUBS) {
+    const pend = [];
+    for (const sb of SUBS) for (const [pid, it] of Object.entries(sb.items)) { const st = APPR[sb.uid + '~' + pid]; pend.push({ uid: sb.uid, pid, it, st: st && st.status }); }
+    pend.sort((a, b) => (a.st ? 1 : 0) - (b.st ? 1 : 0) || (b.it.at || 0) - (a.it.at || 0));
+    html += `<h2 class="blk">Kelgan arizalar (${pend.filter((x) => !x.st).length} ta yangi)</h2>` + (pend.length ? pend.map((x, i) => {
+      const p = BY.get(Number(x.pid)), ph = (Array.isArray(x.it.photos) ? x.it.photos : []).filter((m) => m && okId(m.id)).slice(0, 10);
+      return `<div class="sub"><b>${p ? `<a href="#place-${p.id}">${esc(p.name)}</a>` : 'Joy #' + esc(x.pid)}</b> · ${x.st === 'ok' ? '<span class="tagok">tasdiqlangan</span>' : x.st === 'no' ? '<span class="tagno">rad etilgan</span>' : '<span class="tagwait">kutmoqda</span>'}
+        ${ph.length ? `<div class="media">${ph.map((m) => m.t === 'v' ? `<video controls preload="metadata" src="/_blob/${esc(m.id)}"></video>` : `<img alt="" src="/_blob/${esc(m.id)}">`).join('')}</div>` : ''}
+        ${x.it.menu ? `<p class="note">Menyu: ${esc(String(x.it.menu).slice(0, 300))}${String(x.it.menu).length > 300 ? '…' : ''}</p>` : ''}
+        <p class="note">${[x.it.phone && 'Tel: ' + esc(String(x.it.phone).slice(0, 40)), x.it.tg && 'Telegram: ' + esc(String(x.it.tg).slice(0, 60)), x.it.web && 'Sayt: ' + esc(String(x.it.web).slice(0, 120)), x.it.note && esc(String(x.it.note).slice(0, 400))].filter(Boolean).join(' · ')}</p>
+        ${x.it.consent ? '' : '<p class="warn">Ruxsat belgisi yo\'q</p>'}
+        ${x.st ? '' : `<div class="acts"><button type="button" class="pri" data-ok="${i}">Tasdiqlash</button><button type="button" data-no="${i}">Rad etish</button></div>`}</div>`; }).join('') : '<p class="empty">Hali ariza yo\'q.</p>');
+    view.innerHTML = html + '</div>';
+    view.querySelectorAll('[data-ok],[data-no]').forEach((b) => b.onclick = async () => {
+      const x = pend[Number(b.dataset.ok ?? b.dataset.no)]; b.disabled = true;
+      try {
+        if (b.dataset.ok != null) {
+          const ph = (Array.isArray(x.it.photos) ? x.it.photos : []).filter((m) => m && okId(m.id)).map((m) => ({ id: m.id, t: m.t === 'v' ? 'v' : 'i' }));
+          if (ph.length) { const old = (OWNG[x.pid] && OWNG[x.pid].items) || []; await d.doc('gallery/' + x.pid).set({ items: [...old.filter((o) => !ph.some((n) => n.id === o.id)), ...ph].slice(-40), at: Date.now() }); }
+          if (x.it.menu) await d.doc('menus/' + x.pid).set({ items: parseMenu(String(x.it.menu)), at: Date.now() });
+          const inf = {}; ['phone', 'tg', 'web'].forEach((k) => { if (x.it[k]) inf[k] = String(x.it[k]).slice(0, 120); });
+          if (Object.keys(inf).length) await d.doc('info/' + x.pid).set({ ...(OWNI[x.pid] || {}), ...inf, at: Date.now() });
+        }
+        await d.doc('approved/' + x.uid + '~' + x.pid).set({ status: b.dataset.ok != null ? 'ok' : 'no', at: Date.now() });
+      } catch { b.disabled = false; alertMsg(b, "Saqlab bo'lmadi"); }
+    });
+  } else view.innerHTML = html + '</div>';
+  const q = $('#oq'), res = $('#ores');
+  q.oninput = () => { const t = SayyohIntent.normalize(q.value); if (t.length < 3) { res.innerHTML = ''; return; }
+    const hits = P.filter((p) => p.hay.includes(t)).sort((a, b) => rank(b) - rank(a)).slice(0, 8);
+    res.innerHTML = hits.map((p) => `<button type="button" data-p="${p.id}">${esc(p.name)} <span class="note">· ${esc(CAT[p.cat])} · ${esc(where(p))}</span></button>`).join('') || '<p class="note">Topilmadi.</p>'; };
+  res.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; ownSel = Number(b.dataset.p); $('#osel').textContent = BY.get(ownSel).name; $('#ofx').hidden = false; res.innerHTML = ''; };
+  $('#of').onsubmit = async (e) => {
+    e.preventDefault(); const f = e.target, msg = $('#omsg'), btn = f.querySelector('.go');
+    if (!ownSel) { msg.textContent = 'Avval joyni tanlang.'; return; }
+    btn.disabled = true; msg.textContent = 'Yuklanmoqda…';
+    try {
+      const up = [];
+      for (const file of [...(f.f?.files || [])].slice(0, 10)) { if (file.size > 20 * 1024 * 1024) continue; const r = await as.upload(file); up.push({ id: r.id, t: String(r.contentType || file.type).startsWith('video') ? 'v' : 'i' }); }
+      const ref = d.doc('submissions/' + uid2); const cur0 = await ref.get(); const items = { ...((cur0.exists && cur0.data().items) || {}) };
+      const prev = items[ownSel] || {};
+      items[ownSel] = { photos: [...(prev.photos || []), ...up].slice(-20), menu: f.m.value.trim().slice(0, 8000) || prev.menu || '', phone: f.ph.value.trim().slice(0, 40), tg: f.tg.value.trim().slice(0, 60),
+        web: f.web.value.trim().slice(0, 120), note: f.note.value.trim().slice(0, 1500), consent: f.ok.checked, at: Date.now() };
+      await ref.set({ items });
+      msg.textContent = "Rahmat! Ariza yuborildi — ma'mur tekshirgach saytda chiqadi."; f.reset(); ownSel = null; $('#ofx').hidden = true;
+    } catch (err) { msg.textContent = err && err.code === 'invalid_argument' ? 'Yuborish uchun sahifa egasi sizga «Contributor» huquqini berishi kerak.' : "Yuborib bo'lmadi, qayta urinib ko'ring."; }
+    finally { btn.disabled = false; }
+  };
+}
+function alertMsg(el, t) { el.insertAdjacentHTML('afterend', `<span class="note"> ${esc(t)}</span>`); }
+
 function pageSaved() {
   const items = favs.map((id) => BY.get(id)).filter(Boolean);
   view.innerHTML = `<section class="sec wrap"><div class="h"><h2>Sayohat ro'yxatim</h2></div>${items.length ? `<p class="note">Shu brauzerda saqlanadi.</p><div class="grid">${items.map((p) => card(p)).join('')}</div>` :
@@ -449,6 +560,7 @@ function pagePlace(p) {
     <div class="gal">${ph.length ? `<div class="main">${gimg(p, 0, 'id="gImg" data-now="1"')}${ph.length > 1 ? '<button class="arr l" type="button" aria-label="Oldingi">‹</button><button class="arr r" type="button" aria-label="Keyingi">›</button>' : ''}</div>
       <div class="credit" id="gCred"></div>${ph.length > 1 ? `<div class="thumbs">${ph.map((x, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="Rasm ${i + 1}">${gimg(p, i)}</button>`).join('')}</div>` : ''}`
       : `<div class="noph" style="background:linear-gradient(135deg,${COLOR[p.cat]},#0b1630)">${esc(p.name)}</div><p class="note">Bu joyning ochiq litsenziyali rasmi hali yo'q. Pastdagi sharhlar bo'limida o'z rasmingiz yoki videongizni qo'shishingiz mumkin.</p>`}
+      <section class="blk" id="ownBox"></section>
       ${p.desc ? `<section class="blk"><h3>Joy haqida</h3><p>${esc(p.desc)}${p.desc.length >= 320 ? '…' : ''}</p></section>` : ''}
       ${isFood ? '<section class="blk"><h3>Menyu va narxlar</h3><div id="menuBox"></div></section>' : ''}
       <section class="blk"><h3>Sharhlar, rasm va videolar</h3><div id="rev"></div></section>
@@ -480,7 +592,7 @@ function pagePlace(p) {
   }
   view.querySelector('.sv').onclick = (e) => { favs = favs.includes(p.id) ? favs.filter((x) => x !== p.id) : [...favs, p.id]; saveFavs();
     const on = favs.includes(p.id); e.target.setAttribute('aria-pressed', String(on)); e.target.textContent = on ? '★ Saqlangan' : '☆ Saqlash'; };
-  renderReviews(p); if (isFood) renderMenu(p);
+  renderReviews(p); if (isFood) renderMenu(p); renderOwnerBlock(p);
   if (p.exact && window.L) {
     mini = L.map('mini', { scrollWheelZoom: false, attributionControl: true }).setView([p.lat, p.lon], 12);
     mini.attributionControl.setPrefix(false).addAttribution('© OpenStreetMap contributors');
