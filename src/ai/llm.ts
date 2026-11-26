@@ -60,6 +60,8 @@ export async function parseIntentLLM(
         nearMe: { type: 'boolean', description: 'Foydalanuvchi o‘ziga yaqin joyni so‘rayaptimi' },
         radiusKm: { type: 'number' },
         keywords: { type: 'string', description: "Agar aniq joy nomi aytilgan bo'lsa" },
+        fromCity: { type: 'string', enum: ['toshkent', 'samarqand', 'buxoro', 'xiva', 'urganch', 'nukus', 'termiz', 'qarshi', 'jizzax', 'guliston', 'navoiy', 'andijon', 'fargona', 'namangan', 'qoqon'], description: 'Foydalanuvchi qayerdan chiqadi (aytilgan bo‘lsa)' },
+        days: { type: 'integer', description: 'Safar necha kun: shanba-yakshanba / dam olish kunlari = 2, bugun/ertaga = 1' },
       },
       required: ['categories', 'regions', 'suitableFor', 'tags'],
     },
@@ -68,7 +70,10 @@ export async function parseIntentLLM(
     "Sen O'zbekiston bo'yicha sayohat yordamchisining filtr ajratuvchi qismisan. Faqat set_filters asbobini chaqir.\n" +
     `Kategoriyalar: ${categories.map((c) => `${c.slug}=${c.name}`).join('; ')}\n` +
     `Hududlar: ${regions.map((r) => `${r.slug}=${r.name}`).join('; ')}\n` +
-    "Aytilmagan narsani taxmin qilma. 'Toshkent' deyilsa va viloyat aytilmasa — toshkent-sh.";
+    `Bugun ${new Date().toISOString().slice(0, 10)}. Foydalanuvchi so'zlashuv tilida, xato bilan yozishi mumkin: "hop/xop" — rozilik, ` +
+    `"shanba-bozor", "dam olish kunlari", "vixodnoy" — 2 kunlik safar (days=2), "oilam bilan" — family, "bolalar bilan" — kids.\n` +
+    "Aytilmagan narsani taxmin qilma. 'Toshkent' deyilsa va viloyat aytilmasa — toshkent-sh. " +
+    "Agar u qayerdan chiqishini aytsa (\"Samarqanddan\"), fromCity'ni to'ldir, regions'ga esa qo'shma.";
   const out = await call({
     max_tokens: 400,
     system,
@@ -89,6 +94,8 @@ export async function parseIntentLLM(
     nearMe: i.nearMe === true || undefined,
     radiusKm: typeof i.radiusKm === 'number' ? i.radiusKm : undefined,
     keywords: typeof i.keywords === 'string' && i.keywords.trim() ? i.keywords.trim() : undefined,
+    fromCity: typeof i.fromCity === 'string' ? i.fromCity : undefined,
+    days: typeof i.days === 'number' && i.days > 0 ? i.days : undefined,
   };
 }
 
@@ -102,7 +109,9 @@ export async function explainLLM(
   const system =
     `Sen O'zbekiston bo'yicha sayohat maslahatchisisan. ${langName} tilida javob ber. ` +
     "FAQAT quyida berilgan joylar ro'yxatidan foydalan, yangi joy, narx, telefon yoki ish vaqtini o'ylab topma. " +
-    "Har bir joy uchun bitta qisqa jumla: nega bu so'rovga mos. Jami 120 so'zdan oshmasin. Markdown ishlatma.";
+    "Birinchi jumlada so'rovni qanday tushunganingni ayt (masalan: 'Shanba-yakshanba, oila bilan, Toshkentdan 2 kunlik safar deb tushundim'). " +
+    "Qayerdan chiqishi aytilmagan bo'lsa, Toshkent deb olganingni ayt. Har bir joy uchun bitta qisqa jumla: nega mos. " +
+    "Joy haqida ro'yxatda yo'q tafsilot (ko'l, kanat yo'li, narx) yozma. Jami 150 so'zdan oshmasin. Markdown ishlatma.";
   const list = places
     .map((p, i) => `${i + 1}. ${p.name} — ${p.category}, ${p.region}${p.distanceKm != null ? `, ${p.distanceKm} km` : ''}; narx: ${p.price}; ${p.description ?? ''}`)
     .join('\n');

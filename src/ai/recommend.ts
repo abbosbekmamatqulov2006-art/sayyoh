@@ -1,7 +1,7 @@
 import { formatPrice } from '../core/format.js';
 import { listCategories, listRegions, logEvent, searchPlaces } from '../core/places.js';
 import type { Lang, PlaceDto, PlaceFilters } from '../core/types.js';
-import { findCities, normalize, parseIntentRules, type Intent } from './intent.js';
+import { CITY_COORDS, findCities, maxKmForDays, normalize, parseIntentRules, type Intent } from './intent.js';
 import { explainLLM, llmEnabled, parseIntentLLM } from './llm.js';
 
 export interface RecommendInput {
@@ -53,6 +53,13 @@ function score(p: PlaceDto, intent: Intent, cities: string[] = []): number {
   return s;
 }
 
+function origin(intent: Intent, hasPoint: boolean) {
+  const maxKm = maxKmForDays(intent.days);
+  if (!maxKm || intent.regions.length || (intent.nearMe && hasPoint)) return null;
+  const c = CITY_COORDS[intent.fromCity ?? 'toshkent'] ?? CITY_COORDS.toshkent;
+  return { fromLat: c[0], fromLon: c[1], maxKm };
+}
+
 function toFilters(intent: Intent, input: RecommendInput): PlaceFilters {
   const hasPoint = input.lat != null && input.lon != null;
   return {
@@ -68,6 +75,8 @@ function toFilters(intent: Intent, input: RecommendInput): PlaceFilters {
     lat: hasPoint ? input.lat : undefined,
     lon: hasPoint ? input.lon : undefined,
     radiusKm: hasPoint && intent.nearMe ? intent.radiusKm ?? 15 : undefined,
+    // Qisqa safar va hudud aytilmagan: chiqish shahridan (aytilmasa Toshkent) safar kuniga mos masofa ichida
+    ...(origin(intent, hasPoint) ?? {}),
     limit: 50,
   };
 }
@@ -81,6 +90,7 @@ const RELAX_STEPS: RelaxStep[] = [
   { key: 'freeOnly', label: 'faqat bepul' },
   { key: 'radiusKm', label: 'masofa' },
   { key: 'q', label: "kalit so'z" },
+  { key: 'maxKm', label: 'masofa', onlyIfEmpty: true },
   // Foydalanuvchi aniq hududni aytgan bo'lsa, boshqa hududni faqat umuman natija bo'lmasa ko'rsatamiz
   { key: 'region', label: 'hudud', onlyIfEmpty: true },
 ];

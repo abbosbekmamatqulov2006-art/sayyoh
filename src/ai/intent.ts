@@ -15,7 +15,20 @@ export interface Intent {
   nearMe?: boolean;
   radiusKm?: number;
   keywords?: string;
+  /** Foydalanuvchi qaysi shahardan chiqadi (CITY_COORDS kaliti) */
+  fromCity?: string;
+  /** Safar necha kunlik (dam olish kunlari = 2) */
+  days?: number;
 }
+
+/** Chiqish shaharlari markazi: qisqa safarlarda masofani cheklash uchun */
+export const CITY_COORDS: Record<string, [number, number]> = {
+  toshkent: [41.311, 69.28], samarqand: [39.654, 66.975], buxoro: [39.768, 64.421], xiva: [41.378, 60.364], urganch: [41.55, 60.631],
+  nukus: [42.46, 59.61], termiz: [37.224, 67.278], qarshi: [38.86, 65.79], jizzax: [40.116, 67.842], guliston: [40.49, 68.78],
+  navoiy: [40.103, 65.374], andijon: [40.783, 72.344], fargona: [40.384, 71.786], namangan: [40.998, 71.672], qoqon: [40.528, 70.943],
+};
+/** Safar davomiyligiga qarab chiqish shahridan maksimal masofa (to'g'ri chiziqda, km) */
+export const maxKmForDays = (days?: number) => (days == null ? undefined : days <= 1 ? 120 : days <= 2 ? 250 : undefined);
 
 type Rule = { re: RegExp; categories?: string[]; tags?: string[]; suitableFor?: SuitableFor[]; regions?: string[] };
 
@@ -149,6 +162,11 @@ export function parseIntentRules(text: string): Intent {
   }
   const km = t.match(/(\d+)\s*(km|км)/);
   if (km) intent.radiusKm = Number(km[1]);
+
+  // So'zlashuv: "shanba-bozor", "dam olish kunlari", "vixodnoy" — 2 kun; "bugun/ertaga/bir kunga" — 1 kun
+  if (/shanba.?(bozor|yakshanba)|dam olish kun|vixod|выходн|weekend|2 kun|ikki kun/.test(t)) intent.days = 2;
+  else if (/bugun|ertaga|bir kun|1 kun|сегодня|завтра|one day/.test(t)) intent.days = 1;
+  for (const c of findCities(text)) { const k = c.replace(/[^a-z]/g, ''); if (CITY_COORDS[k] && /dan\b|из\s|from\s/.test(t)) intent.fromCity = k; }
 
   intent.categories = uniq(intent.categories);
   intent.regions = uniq(intent.regions);

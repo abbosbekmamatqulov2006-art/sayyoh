@@ -90,3 +90,12 @@ describe('intent — 26-noyabr tuzatishlari', () => {
     expect(parseIntentRules("Xivada nima ko'rish mumkin").categories).toEqual(['diqqatga-sazovor', 'tarixiy', 'muzey']);
   });
 });
+
+describe("intent — so'zlashuv va qisqa safar", () => {
+  it('shanba-bozor = 2 kun, chiqish shahri', () => {
+    const it1 = parseIntentRules('hop shanba bozor kunga togirlab dam olishga chiqmoqchiman oilam bilan');
+    expect(it1.days).toBe(2);
+    expect(it1.suitableFor).toContain('family');
+    expect(parseIntentRules('Samarqanddan ertaga bir kunga qayerga borsak').fromCity).toBe('samarqand');
+  });
+});

@@ -3,7 +3,7 @@ import { recommend } from '../ai/recommend.js';
 import { config } from '../core/config.js';
 import { query } from '../core/db.js';
 import {
-  districtCategories, getPlace, listCategories, listDistrictsWithIds, listRegions, logEvent, searchPlaces,
+  districtCategories, getMenu, getPlace, listCategories, listDistrictsWithIds, listRegions, logEvent, searchPlaces,
 } from '../core/places.js';
 import { esc, PAGE, placeCard, placeListKeyboard } from './render.js';
 
@@ -191,6 +191,13 @@ export function createBot(token = config.telegramToken) {
         .catch(() => ctx.reply(text, { parse_mode: 'HTML', reply_markup: keyboard }));
     } else {
       await ctx.reply(text, { parse_mode: 'HTML', reply_markup: keyboard });
+    }
+    if (place.category.slug === 'restoran') {
+      const m = await getMenu(place.id);
+      if (m.items.length) {
+        const rows = m.items.slice(0, 25).map((x) => `• ${esc(x.name)}${x.price ? ` — ${x.price.toLocaleString('ru-RU')} so'm` : ''}`);
+        await ctx.reply(`🍽 <b>Menyu</b>\n${rows.join('\n')}${m.avgPrice ? `\n\nO'rtacha taom narxi: ${m.avgPrice.toLocaleString('ru-RU')} so'm` : ''}`, { parse_mode: 'HTML' });
+      }
     }
     if (place.locationPrecision === 'exact') await ctx.replyWithLocation(place.lat, place.lon).catch(() => {});
   });

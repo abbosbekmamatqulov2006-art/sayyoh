@@ -201,3 +201,14 @@ describe('menyu', () => {
     expect(m.avgPrice).toBe(40000);
   });
 });
+
+describe('qisqa safar masofasi', () => {
+  it("hudud aytilmagan dam olish kunlari so'rovi Toshkentdan 250 km ichidagi joylarni beradi", async () => {
+    const r = (await app.inject({ method: 'POST', url: '/api/recommend', payload: { text: 'shanba-bozor oilam bilan dam olish' } })).json();
+    expect(r.intent.days).toBe(2);
+    for (const p of r.places) {
+      const d = Math.hypot((p.lat - 41.311) * 111, (p.lon - 69.28) * 84);
+      expect(d).toBeLessThan(260);
+    }
+  });
+});

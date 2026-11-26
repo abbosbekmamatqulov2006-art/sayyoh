@@ -93,6 +93,10 @@ export async function searchPlaces(f: PlaceFilters, lang: Lang = 'uz'): Promise<
   if (f.freeOnly) where.push(`p.price_min = 0`);
   if (f.maxPrice != null) where.push(`(p.price_min IS NULL OR p.price_min <= ${add(f.maxPrice)})`);
 
+  if (f.fromLat != null && f.fromLon != null && f.maxKm != null) {
+    const a = add(f.fromLat), o = add(f.fromLon), m = add(f.maxKm);
+    where.push(`p.location_precision = 'exact' AND distance_km(${a}, ${o}, p.lat, p.lon) <= ${m}`);
+  }
   let distanceExpr = 'NULL::double precision';
   const hasPoint = f.lat != null && f.lon != null;
   if (hasPoint) {

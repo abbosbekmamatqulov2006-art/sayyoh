@@ -8,6 +8,10 @@ export interface PlaceFilters {
   category?: string[];       // kategoriya sluglari
   /** Bu kategoriyalar chiqarib tashlanadi (masalan, umumiy so'rovda restoran va mehmonxonalar) */
   excludeCategory?: string[];
+  /** Chiqish nuqtasidan maksimal masofa (tartib o'zgarmaydi, faqat filtr) */
+  fromLat?: number;
+  fromLon?: number;
+  maxKm?: number;
   region?: string[];         // hudud sluglari
   district?: string[];       // tuman sluglari
   districtId?: number[];
