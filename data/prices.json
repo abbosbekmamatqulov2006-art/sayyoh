@@ -1,0 +1,18 @@
+{
+  "_izoh": "Kirish chiptalari, xorijiy kattalar uchun, 2026-yil holati. O'zbekiston fuqarolari uchun narx boshqacha bo'lishi mumkin. Har bir yozuvda manba bor; narx o'zgarsa shu faylni yangilang.",
+  "items": [
+    { "id": 25, "min": 100000, "note": "Registon ansambliga kirish", "src": "https://uz.kursiv.media/en/2026-09-04/uzbekistan-travel-cost-budget-2026/", "date": "2026-09" },
+    { "id": 26, "min": 80000, "note": "Shohi Zinda majmuasi", "src": "https://uz.kursiv.media/en/2026-09-04/uzbekistan-travel-cost-budget-2026/", "date": "2026-09" },
+    { "id": 27, "min": 75000, "note": "Go'ri Amir maqbarasi", "src": "https://uz.kursiv.media/en/2026-09-04/uzbekistan-travel-cost-budget-2026/", "date": "2026-09" },
+    { "id": 38, "min": 75000, "note": "Bibixonim masjidi", "src": "https://www.saigatours.com/article/samarkand-increases-entry-fees", "date": "2026" },
+    { "id": 40, "min": 75000, "note": "Rasadxona va muzey", "src": "https://www.hostelworld.com/blog/?p=1303796", "date": "2026" },
+    { "id": 45, "min": 15000, "note": "\"Meros\" qog'oz ustaxonasi", "src": "https://www.hostelworld.com/blog/?p=1303796", "date": "2026" },
+    { "id": 30, "min": 250000, "note": "Ichan qal'a yagona chiptasi: 48 soat, 16–18 obyekt (Islomxo'ja minorasi alohida)", "src": "https://uz.kursiv.media/en/2026-09-04/uzbekistan-travel-cost-budget-2026/", "date": "2026-09" },
+    { "id": 61, "min": 250000, "note": "Ichan qal'a yagona chiptasiga kiradi", "src": "https://www.tripadvisor.com/--d321297.html", "date": "2026" },
+    { "id": 59, "min": 250000, "note": "Ichan qal'a yagona chiptasiga kiradi", "src": "https://www.tripadvisor.com/--d321297.html", "date": "2026" },
+    { "id": 29, "min": 40000, "max": 60000, "note": "Ark qal'asi; audiogid alohida", "src": "https://www.hostelworld.com/blog/?p=1303786", "date": "2026" },
+    { "id": 28, "min": 20000, "note": "Kalon masjidi", "src": "https://www.hostelworld.com/blog/?p=1303786", "date": "2026" },
+    { "id": 54, "min": 30000, "note": "Sitorai Mohi Xosa saroyi", "src": "https://www.hostelworld.com/blog/?p=1303786", "date": "2026" },
+    { "id": 7, "min": 100000, "note": "Teleminora kuzatuv maydoni", "src": "https://eurasia.travel/ru/forum/itineraries-uzbekistan/entry-fees-to-attractions-in-samarkand/", "date": "2026-02" }
+  ]
+}

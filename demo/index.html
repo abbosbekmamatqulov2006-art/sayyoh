@@ -3,409 +3,240 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sayyoh — sayohat yordamchisi</title>
+<title>Sayyoh — O'zbekiston bo'ylab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="leaflet.css">
 <style>
-/* VOICE: a calm, knowledgeable local friend — short answers, nothing extra
-   IDEA: a glazed-tile map of the country (lapis and turquoise), with a guide you can ask
-   PICTURE: the live map filling the first screen beside the guide's answers
+/* VOICE: a calm, knowledgeable local friend — photos first, facts that help you go
+   IDEA: a travel magazine of Uzbekistan: every place opens like a spread — gallery, price, how to get there, what people say
+   PICTURE: real photographs of the places (Wikimedia Commons, credited) filling each hero and card
    COLOUR and TYPE: white / lapis #1d3f8c dominant, turquoise #1a9aa6 support, saffron #e8a21a accent; Manrope + Inter
-   LAYOUT: slim header with season tip, one ask bar, five themes; map + tabbed panel (Yordamchi / Joylar / Saqlangan) */
+   LAYOUT: slim top bar with sections; home = photo hero + ask bar + rows of cards; place = gallery left, facts right */
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0c1730);--ink:light-dark(#14213d,#e9eef8);--soft:light-dark(#5b6782,#a7b3cc);
   --line:light-dark(#e3e8f2,#22325a);--card:light-dark(#f5f7fb,#13224a);--lapis:light-dark(#1d3f8c,#8fb0ff);
-  --tq:light-dark(#1a9aa6,#46c7d1);--saff:#e8a21a;--sea:light-dark(#f4f7fc,#08101f)}
+  --tq:light-dark(#1a9aa6,#46c7d1);--saff:#e8a21a;--onl:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,system-ui,sans-serif;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:Manrope,Inter,system-ui,sans-serif;margin:0;text-wrap:balance;line-height:1.12}
 a{color:var(--lapis)}
-button,select,input{font:500 15px Inter,system-ui,sans-serif;color:var(--ink)}
+button,select,input,textarea{font:500 15px Inter,system-ui,sans-serif;color:var(--ink)}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--saff);outline-offset:2px}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:14px max(4vw,16px) 0}
-.logo{font:800 26px/1 Manrope,Inter,sans-serif;color:var(--lapis);letter-spacing:-.01em}
-.logo span{color:var(--tq)}
-.season{flex:1 1 320px;font-size:14px;color:var(--soft)}
-.season b{color:var(--ink);font-weight:600}
-.count{font-size:14px;color:var(--soft);white-space:nowrap}.count b{color:var(--ink);font:800 18px Manrope,Inter,sans-serif}
-.ask{padding:14px max(4vw,16px) 0}
-.ask h1{font-size:clamp(24px,3vw,34px);line-height:1.1;margin-bottom:10px}
-form.q{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
-form.q:focus-within{border-color:var(--lapis)}
-form.q input{flex:1;border:0;background:transparent;font-size:16px;padding:10px 12px;outline:none}
-.go{background:var(--lapis);color:#fff;border:0;border-radius:10px;padding:0 20px;min-height:44px;font-weight:600}
+img{display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+/* top bar */
+.hd{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd .wrap{display:flex;align-items:center;gap:6px 18px;min-height:60px;flex-wrap:wrap}
+.logo{font:800 24px/1 Manrope,Inter,sans-serif;color:var(--lapis);text-decoration:none}.logo span{color:var(--tq)}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav a{flex:none;white-space:nowrap;text-decoration:none;color:var(--soft);font-weight:600;padding:10px 12px;border-radius:10px}
+.nav a.on{color:var(--lapis);background:color-mix(in srgb,var(--lapis) 9%,transparent)}
+/* hero */
+.hero{position:relative;min-height:min(560px,78vh);display:grid;align-items:end;color:#fff;overflow:hidden;background:#0d1b3a}
+.hero .slides{position:absolute;inset:0}
+.hero .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}
+.hero .slides img.on{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#0b1630e6 100%)}
+.hero .in{position:relative;z-index:2;padding-block:40px 34px;width:100%}
+.hero h1{font-size:clamp(30px,4.6vw,52px);max-width:16ch}
+.hero .cap{font-size:13px;opacity:.85;margin-top:8px}
+.hero .cap a{color:#fff}
+form.ask{display:flex;gap:8px;background:#fff;border-radius:16px;padding:6px;margin-top:18px;max-width:760px;box-shadow:0 10px 30px #0004}
+form.ask input{flex:1;border:0;background:transparent;font-size:16px;padding:10px 12px;outline:none;color:#14213d}
+.go{background:var(--lapis);color:#fff;border:0;border-radius:11px;padding:0 20px;min-height:46px;font-weight:600}
 .go:disabled{opacity:.6}
-.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(4vw,16px)}
-.chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);padding:0 14px;border-radius:999px;min-height:40px}
-.chip i{width:9px;height:9px;border-radius:50%}
-.chip[aria-pressed=true]{background:var(--lapis);border-color:var(--lapis);color:#fff}
-select{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:40px;max-width:240px}
-.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border-top:1px solid var(--line);height:calc(100vh - 205px);min-height:540px}
-.fig{position:relative;background:var(--sea)}
-#map{position:absolute;inset:0;background:var(--sea)}
-.leaflet-container{font:inherit;background:var(--sea)}
-.leaflet-tooltip{font:13px Inter,system-ui,sans-serif}
-.maptools{position:absolute;z-index:500;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
-.maptools button{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 14px;box-shadow:0 2px 8px #0002}
-.side{display:flex;flex-direction:column;border-left:1px solid var(--line);overflow:hidden;position:relative}
-.tabs{display:flex;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;min-height:48px;font-weight:600;color:var(--soft)}
-.tabs button[aria-selected=true]{color:var(--lapis);border-color:var(--lapis)}
-.pane{flex:1;overflow:auto}
-.chat{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
-.msg{max-width:92%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:999px;min-height:36px;padding:0 12px;font-size:14px}
+.season{font-size:14px;color:var(--soft);padding:14px 0 0}
+.season b{color:var(--ink)}
+/* sections */
+.sec{padding-top:30px;padding-bottom:6px}
+.sec .h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.sec h2{font-size:clamp(22px,2.6vw,30px)}
+.sec .h a{font-weight:600;text-decoration:none;white-space:nowrap}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,280px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.row>*{scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0;color:var(--ink);text-decoration:none}
+.card:hover{border-color:var(--lapis);box-shadow:0 6px 22px #1d3f8c1f}
+.ph{position:relative;aspect-ratio:4/3;background:var(--card);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .ph0{position:absolute;inset:0;display:grid;place-items:center;font:800 15px Manrope,Inter,sans-serif;color:#fff;text-align:center;padding:16px}
+.ph .tag{position:absolute;left:10px;top:10px;background:#0b1630b3;color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
+.card .b{padding:12px 14px 14px;display:grid;gap:4px}
+.card b{font:700 16px/1.25 Manrope,Inter,sans-serif}
+.card small{color:var(--soft);font-size:13px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px}
+.price{color:var(--tq);font-weight:600}.stars{color:var(--saff);font-weight:600}
+.rcard .ph{aspect-ratio:16/10}
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:18px;padding-bottom:6px}
+.fchip{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);padding:0 14px;border-radius:999px;min-height:40px}
+.fchip i{width:9px;height:9px;border-radius:50%}
+.fchip[aria-pressed=true]{background:var(--lapis);border-color:var(--lapis);color:#fff}
+select,.fin{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;max-width:240px}
+.fin{max-width:220px}
+.count{color:var(--soft);font-size:14px;padding:8px 0 14px}
+.more{display:block;margin:22px auto;background:none;border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 22px;font-weight:600}
+/* region page */
+.rhero{position:relative;min-height:340px;display:grid;align-items:end;color:#fff;background:#0d1b3a;overflow:hidden}
+.rhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 20%,#0b1630f0)}
+.rhero .in{position:relative;z-index:2;padding-block:28px;width:100%}
+.rhero h1{font-size:clamp(30px,4vw,46px)}
+.rhero p{max-width:60ch;margin:8px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.fact{background:var(--card);border-radius:14px;padding:12px 14px}
+.fact span{display:block;color:var(--soft);font-size:13px}
+.fact b{font-weight:600}
+/* place page */
+.pl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;padding-top:22px}
+.gal .main{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:var(--card)}
+.gal .main img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.gal .arr{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#0b1630aa;color:#fff;font-size:22px}
+.gal .arr.l{left:10px}.gal .arr.r{right:10px}
+.gal .credit{font-size:12px;color:var(--soft);margin-top:6px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:thin}
+.thumbs button{flex:none;width:92px;height:64px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:var(--card)}
+.thumbs button.on{border-color:var(--lapis)}
+.thumbs img,.thumbs video{width:100%;height:100%;object-fit:cover}
+.noph{aspect-ratio:16/10;border-radius:18px;display:grid;place-items:center;color:#fff;text-align:center;padding:24px;font:800 clamp(22px,3vw,32px)/1.15 Manrope,Inter,sans-serif}
+.side h1{font-size:clamp(26px,3vw,36px);margin:8px 0 6px}
+.badge{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--tq) 15%,transparent)}
+.where{color:var(--soft);font-size:15px}
+.pbox{margin:16px 0;padding:14px 16px;border-radius:14px;background:var(--card)}
+.pbox .v{font:800 24px Manrope,Inter,sans-serif;color:var(--lapis)}
+.pbox small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr);gap:7px 12px;font-size:15px;margin:12px 0}
+.kv dt{color:var(--soft)}.kv dd{margin:0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:11px;text-decoration:none;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.acts .pri{background:var(--lapis);color:#fff;border-color:var(--lapis)}
+.acts .sv[aria-pressed=true]{color:var(--saff)}
+.blk{margin-top:26px}
+.blk h3{font-size:20px;margin-bottom:10px}
+.warn{font-size:14px;background:color-mix(in srgb,var(--saff) 18%,transparent);padding:8px 12px;border-radius:8px;margin:10px 0}
+#mini{height:260px;border-radius:16px;overflow:hidden;background:var(--card)}
+.leaflet-container{font:inherit;background:light-dark(#eef3fb,#08101f)}
+.note{font-size:13px;color:var(--soft)}
+/* reviews */
+.avg{font:700 16px Inter;color:var(--saff)}
+.rv{border-top:1px solid var(--line);padding:12px 0}
+.rv .h2{display:flex;justify-content:space-between;gap:8px;font-size:14px}.rv .h2 b{font-weight:600}.rv .h2 span{color:var(--saff)}
+.rv p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.media img,.media video{width:100%;height:120px;object-fit:cover;border-radius:10px;background:var(--card)}
+form.rf{background:var(--card);border-radius:14px;padding:14px;margin-top:12px;display:grid;gap:10px}
+.rstars{display:flex;gap:2px}
+.rstars button{background:none;border:0;font-size:28px;line-height:1;color:var(--line);min-height:40px;min-width:38px;padding:0}
+.rstars button.on{color:var(--saff)}
+form.rf textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:80px;resize:vertical}
+form.rf .go{justify-self:start}
+/* chat */
+.chatwrap{max-width:860px;margin:0 auto;padding:22px max(4vw,16px) 30px}
+.chat{display:flex;flex-direction:column;gap:14px;min-height:40vh}
+.msg{max-width:92%;padding:12px 16px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.me{align-self:flex-end;background:var(--lapis);color:#fff;border-bottom-right-radius:4px}
 .msg.ai{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
-.msg.ai .who{display:block;font:700 12px Inter;color:var(--tq);margin-bottom:2px}
+.msg .who{display:block;font:700 12px Inter;color:var(--tq);margin-bottom:2px}
 .msg.wait{color:var(--soft)}
-.picks{display:grid;gap:8px;align-self:stretch}
-.pick{display:grid;grid-template-columns:10px minmax(0,1fr);gap:2px 10px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.pick:hover{border-color:var(--lapis)}
-.pick i{width:10px;height:10px;border-radius:50%;margin-top:6px}
-.pick b{font:700 15px/1.3 Manrope,Inter,sans-serif}
-.pick small{grid-column:2;color:var(--soft);font-size:13px}
-.sugg{display:flex;flex-wrap:wrap;gap:6px}
-.sugg button{background:none;border:1px dashed var(--line);border-radius:999px;min-height:36px;padding:0 12px;font-size:14px}
-.note{font-size:13px;color:var(--soft)}
-.info{margin:14px 18px 6px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--lapis) 10%,transparent),color-mix(in srgb,var(--tq) 12%,transparent))}
-.info h2{font-size:20px;line-height:1.2}
-.info p{margin:6px 0 0;font-size:15px}
-.info dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;margin:10px 0 0;font-size:14px}
-.info dt{color:var(--soft)}.info dd{margin:0}
-.lhead{padding:12px 18px 4px;color:var(--soft);font-size:14px}
-.item{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 18px}
-.item:hover{background:var(--card)}
-.item i{width:10px;height:10px;border-radius:50%;margin-top:7px}
-.item b{font:700 16px/1.3 Manrope,Inter,sans-serif}
-.item em{font-style:normal;font-size:13px;color:var(--soft);white-space:nowrap}
-.item small{grid-column:2/4;color:var(--soft);font-size:13px}
-.more{display:block;margin:14px auto;background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 18px}
-.empty{padding:28px 18px;color:var(--soft)}
-.det{position:absolute;inset:0;background:var(--bg);overflow:auto;padding:14px 18px 24px;z-index:5}
-.det .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.det .back,.det .save{background:none;border:0;color:var(--lapis);font-weight:600;min-height:40px;padding:0}
-.det .save[aria-pressed=true]{color:var(--saff)}
-.det h2{font-size:clamp(22px,2.4vw,28px);line-height:1.1;margin:8px 0 4px}
-.where{color:var(--soft);font-size:14px}
-.badge{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--tq) 15%,transparent)}
-.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 10px;font-size:15px;margin:14px 0}
-.kv dt{color:var(--soft)}.kv dd{margin:0;overflow-wrap:anywhere}
-.nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
-.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.nav a:first-child{background:var(--lapis);color:#fff;border-color:var(--lapis)}
-.warn{font-size:14px;background:color-mix(in srgb,var(--saff) 18%,transparent);padding:8px 12px;border-radius:8px;margin:10px 0}
-.det h3{font-size:16px;margin:20px 0 6px}
-.near{display:grid;gap:6px}
-.near button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:var(--card);border:0;border-radius:10px;padding:9px 12px;font-size:14px}
-.near button span:last-child{color:var(--soft);white-space:nowrap}
-.ext{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
-.ext a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink)}
-.ext a:hover{border-color:var(--lapis)}
-.avg{font:700 15px Inter;color:var(--saff)}
-.rv{border-top:1px solid var(--line);padding:10px 0}
-.rv .h{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-.rv .h b{font-weight:600}.rv .h span{color:var(--saff);white-space:nowrap}
-.rv p{margin:4px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:8px}
-.media img,.media video{width:100%;height:110px;object-fit:cover;border-radius:8px;background:var(--card)}
-.media img{cursor:zoom-in}
-form.rf{background:var(--card);border-radius:12px;padding:12px;margin-top:10px;display:grid;gap:8px}
-.stars{display:flex;gap:2px}
-.stars button{background:none;border:0;font-size:26px;line-height:1;color:var(--line);min-height:40px;min-width:36px;padding:0}
-.stars button.on{color:var(--saff)}
-form.rf textarea{font:15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:76px;resize:vertical}
-form.rf label{font-size:14px;color:var(--soft)}
-form.rf .send{justify-self:start}
-.lightbox{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:2000;padding:20px}
-.lightbox img{max-width:100%;max-height:90vh;border-radius:8px}
-.foot{padding:14px max(4vw,16px) 22px;color:var(--soft);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 22px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;align-self:stretch}
+.picks .ph{aspect-ratio:16/10}
+.follow{display:flex;flex-wrap:wrap;gap:6px}
+.follow button{background:none;border:1px dashed var(--line);border-radius:999px;min-height:36px;padding:0 12px;font-size:14px}
+form.cin{position:sticky;bottom:10px;display:flex;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:6px;margin-top:18px;box-shadow:0 6px 20px #0001}
+form.cin input{flex:1;border:0;background:transparent;font-size:16px;padding:10px 12px;outline:none}
+.lightbox{position:fixed;inset:0;background:#000e;display:grid;place-items:center;z-index:2000;padding:20px}
+.lightbox img{max-width:100%;max-height:86vh;border-radius:8px}
+.lightbox p{color:#ddd;font-size:13px;text-align:center}
+.foot{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 26px;color:var(--soft);font-size:13px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:6px 22px}
 .foot b{color:var(--ink);font-weight:600}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr);height:auto}.fig{height:52vh;min-height:320px}.side{border-left:0;border-top:1px solid var(--line);min-height:70vh}.det{position:static}.side.detail>.tabs,.side.detail>.pane{display:none}}
-@media(max-width:600px){.bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar>*{flex:none}.season{flex-basis:100%;order:3}}
+.empty{padding:28px 0;color:var(--soft)}
+@media(max-width:900px){.pl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hd .wrap{min-height:52px;padding-block:6px}.nav{flex-basis:100%;order:2}.hero .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hero .chips>*{flex:none}.nav a{padding:8px 9px;font-size:14px}.hero{min-height:480px}.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.filters>*{flex:none}.kv{grid-template-columns:7em minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.hero .slides img{transition:none}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="logo">Say<span>yoh</span></div>
-  <div class="season" id="season"></div>
-  <div class="count"><b id="nAll">…</b> joy · <b id="nDist">…</b> tuman</div>
-</header>
-<section class="ask">
-  <h1>Qayerga borishni o'ylayapsiz?</h1>
-  <form class="q" id="qf">
-    <input id="q" type="text" autocomplete="off" placeholder="Masalan: shanba kuni bolalar bilan Toshkent atrofida dam olish" aria-label="Savolingiz">
-    <button class="go" id="goBtn" type="submit">So'rash</button>
-  </form>
-</section>
-<nav class="bar" id="bar" aria-label="Filtrlar">
-  <select id="reg" aria-label="Hudud"><option value="">Butun O'zbekiston</option></select>
-  <select id="dist" aria-label="Tuman" hidden><option value="">Barcha tumanlar</option></select>
-</nav>
-<main class="main">
-  <div class="fig"><div id="map" role="application" aria-label="Xarita"></div>
-    <div class="maptools"><button type="button" id="near">Shu atrofda nima bor?</button><button type="button" id="reset">Butun mamlakat</button></div>
-  </div>
-  <aside class="side" id="side">
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" data-t="ai" aria-selected="true">Yordamchi</button>
-      <button type="button" role="tab" data-t="list" aria-selected="false">Joylar</button>
-      <button type="button" role="tab" data-t="fav" aria-selected="false">Saqlangan <span id="favN"></span></button>
-    </div>
-    <div class="pane" id="p-ai"><div class="chat" id="chat"></div></div>
-    <div class="pane" id="p-list" hidden></div>
-    <div class="pane" id="p-fav" hidden></div>
-    <div class="det" id="det" hidden></div>
-  </aside>
-</main>
-<footer class="foot">
+<header class="hd"><div class="wrap">
+  <a class="logo" href="#home">Say<span>yoh</span></a>
+  <nav class="nav" aria-label="Bo'limlar">
+    <a href="#home" data-r="home">Bosh sahifa</a><a href="#regions" data-r="regions">Hududlar</a><a href="#catalog" data-r="catalog">Joylar</a>
+    <a href="#ai" data-r="ai">AI yordamchi</a><a href="#saved" data-r="saved">Saqlangan <span id="favN"></span></a>
+  </nav>
+</div></header>
+<main id="view"><p class="wrap empty">Yuklanmoqda…</p></main>
+<footer class="foot"><div class="wrap">
   <span>Favqulodda: <b>101</b> yong'in · <b>102</b> politsiya · <b>103</b> tez yordam · <b>104</b> gaz</span>
-  <span>Ma'lumot: © OpenStreetMap contributors (ODbL), Wikidata (CC0), Turizm qo'mitasi reyestrlari · 26-noyabr 2026</span>
-</footer>
+  <span>Ma'lumot: © OpenStreetMap contributors (ODbL), Wikidata (CC0), Turizm qo'mitasi reyestrlari. Rasmlar: Wikimedia Commons, muallif va litsenziyasi har rasm ostida.</span>
+</div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="intent.js"></script>
 <script>
 {
-const $ = (s) => document.querySelector(s);
+const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const COLOR = { tarixiy: '#b45309', ziyoratgoh: '#047857', muzey: '#7c3aed', 'diqqatga-sazovor': '#dc2626', tabiat: '#0e9aa7',
-  'dam-olish': '#0284c7', park: '#16a34a', zoo: '#ca8a04', kongilochar: '#db2777', restoran: '#ea580c',
-  mehmonxona: '#475569', hostel: '#64748b', 'mehmon-uyi': '#8b95a7' };
-const THEMES = [
-  ['tarix', "Tarix va ziyorat", ['tarixiy', 'ziyoratgoh', 'muzey', 'diqqatga-sazovor'], '#b45309'],
-  ['tabiat', "Tabiat va tog'lar", ['tabiat', 'dam-olish'], '#0e9aa7'],
-  ['oila', "Oila va bolalar", ['park', 'zoo', 'kongilochar'], '#16a34a'],
-  ['ovqat', 'Ovqatlanish', ['restoran'], '#ea580c'],
-  ['tunash', 'Tunash', ['mehmonxona', 'hostel', 'mehmon-uyi'], '#475569'],
-];
-const STAY = ['mehmonxona', 'hostel', 'mehmon-uyi'], FOOD = ['restoran'];
-const NOT_DEFAULT = new Set([...STAY, ...FOOD]);
+  'dam-olish': '#0284c7', park: '#16a34a', zoo: '#ca8a04', kongilochar: '#db2777', restoran: '#ea580c', mehmonxona: '#475569', hostel: '#64748b', 'mehmon-uyi': '#8b95a7' };
+const THEMES = [['tarix', 'Tarix va ziyorat', ['tarixiy', 'ziyoratgoh', 'muzey', 'diqqatga-sazovor'], '#b45309'],
+  ['tabiat', "Tabiat va tog'lar", ['tabiat', 'dam-olish'], '#0e9aa7'], ['oila', 'Oila va bolalar', ['park', 'zoo', 'kongilochar'], '#16a34a'],
+  ['ovqat', 'Ovqatlanish', ['restoran'], '#ea580c'], ['tunash', 'Tunash', ['mehmonxona', 'hostel', 'mehmon-uyi'], '#475569']];
+const STAY = ['mehmonxona', 'hostel', 'mehmon-uyi'], FOOD = ['restoran'], NOT_DEFAULT = new Set([...STAY, ...FOOD]);
 const SUIT = { family: 'oila', kids: 'bolalar', couples: 'juftliklar', friends: "do'stlar", elderly: 'keksalar', solo: "yolg'iz" };
-const SEASON = ["Qish: shahar muzeylari va Chimyon, Amirsoy chang'i yo'llari uchun eng yaxshi payt.",
-  "Qish oxiri: tog'larda qor, shaharlarda turist kam — muzeylar bo'sh va sokin.",
-  "Bahor boshlanmoqda: 21-martda Navro'z, bog'lar gullaydi.",
-  "Aprel — sayohat uchun eng yoqimli oylardan biri: iliq, yashil, hali jazirama yo'q.",
-  "May: Samarqand, Buxoro, Xiva uchun ideal ob-havo; tog'larda lola dalalari.",
-  "Iyun: kunduzi issiq — sayrni ertalab va kechqurunga qo'ying, tog' va suv bo'yini tanlang.",
-  "Iyul: cho'l hududlarida 40°C dan oshadi — Chorvoq, Zomin, tog' oromgohlari qulay.",
-  "Avgust: hali issiq, lekin qovun-tarvuz mavsumi; kechki sayrlar yoqimli.",
-  "Sentyabr: issiq pasaydi — Samarqand, Buxoro, Xivaga borish uchun eng yaxshi oylar boshlandi.",
-  "Oktyabr: oltin kuz, mevalar va sayohat uchun ideal havo.",
-  "Noyabr: shaharlar bo'ylab sayr uchun salqin va qulay; tog'larda kechalari sovuq bo'ladi.",
-  "Dekabr: issiq kiyining; muzeylar, teatrlar va qishki dam olish maskanlari vaqti."];
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
+const SEASON = ["Qish: muzeylar va Chimyon, Amirsoy chang'i yo'llari uchun eng yaxshi payt.", "Qish oxiri: tog'larda qor, shaharlarda turist kam — muzeylar sokin.",
+  "Bahor boshlanmoqda: 21-martda Navro'z, bog'lar gullaydi.", "Aprel — sayohat uchun eng yoqimli oylardan biri: iliq, yashil, jazirama yo'q.",
+  "May: Samarqand, Buxoro, Xiva uchun ideal havo; tog'larda lola dalalari.", "Iyun: kunduzi issiq — sayrni ertalab va kechqurunga qo'ying.",
+  "Iyul: cho'l hududlarida 40°C dan oshadi — Chorvoq, Zomin, tog' oromgohlari qulay.", "Avgust: hali issiq, lekin qovun-tarvuz mavsumi; kechki sayrlar yoqimli.",
+  "Sentyabr: issiq pasaydi — Samarqand, Buxoro, Xivaga borish uchun eng yaxshi oylar.", "Oktyabr: oltin kuz, mevalar va sayohat uchun ideal havo.",
+  "Noyabr: shaharlar bo'ylab sayr uchun salqin va qulay; tog'larda kechalari sovuq.", "Dekabr: issiq kiyining; muzeylar, teatrlar va qishki dam olish vaqti."];
 const INFO = {
-  'toshkent-sh': ["Poytaxt: keng xiyobonlar, muzeylar, bezakli metro bekatlari va Chorsu bozori.", "Aprel–iyun, sentyabr–oktyabr", "Toshkent oshi, Chorsu bozori, metro bekatlari", "Metroning o'zi ham diqqatga sazovor — Kosmonavtlar va Alisher Navoiy bekatlarini ko'ring."],
-  'toshkent-v': ["Poytaxtga yaqin tog'lar: Chimyon, Amirsoy, Chorvoq suv ombori, Bo'stonliq daralari.", "Yoz — tog' va suv; qish — chang'i", "Chorvoq, Chimyon, Amirsoy", "Dam olish kunlari yo'l tirband bo'ladi — ertalab erta chiqing."],
-  samarqand: ["Registon, Shohi Zinda, Go'ri Amir — Amir Temur davri me'morchiligining yuragi.", "Aprel–may, sentyabr–oktyabr", "Samarqand noni, Siyob bozori", "Registonni kechqurun yoritilganda ham ko'ring — butunlay boshqacha ko'rinadi."],
+  'toshkent-sh': ["Poytaxt: keng xiyobonlar, muzeylar, bezakli metro bekatlari va Chorsu bozori.", "Aprel–iyun, sentyabr–oktyabr", "Toshkent oshi, Chorsu bozori, metro", "Metroning o'zi ham diqqatga sazovor — Kosmonavtlar va Alisher Navoiy bekatlarini ko'ring."],
+  'toshkent-v': ["Poytaxtga yaqin tog'lar: Chimyon, Amirsoy, Chorvoq suv ombori, Bo'stonliq daralari.", "Yoz — tog' va suv; qish — chang'i", "Chorvoq, Chimyon, Amirsoy", "Dam olish kunlari yo'l tirband — ertalab erta chiqing."],
+  samarqand: ["Registon, Shohi Zinda, Go'ri Amir — Amir Temur davri me'morchiligining yuragi.", "Aprel–may, sentyabr–oktyabr", "Samarqand noni, Siyob bozori", "Registonni kechqurun yoritilganda ham ko'ring."],
   buxoro: ["Piyoda aylansa bo'ladigan qadimiy shahar: Poi Kalon, Ark, Labi Hovuz, savdo gumbazlari.", "Aprel–may, sentyabr–oktyabr", "Zardo'zlik, savdo gumbazlari", "Eski shahar ixcham — bir kunni faqat piyoda sayrga ajrating."],
-  xorazm: ["Xiva — devorlar ichidagi Ichan qal'a, yopiq muzey-shahar.", "Aprel–may, sentyabr–oktyabr", "Shivit oshi, Ichan qal'a", "Ichan qal'aga yagona chipta ko'p muzeylarni o'z ichiga oladi."],
-  qoraqalpogiston: ["Savitskiy muzeyi, qadimiy qal'alar va Orol dengizi bo'yidagi Mo'ynoq.", "Aprel–may, sentyabr", "Savitskiy muzeyi, Mo'ynoq kemalari", "Masofalar katta — yo'lga suv va zaxira yoqilg'i oling."],
+  xorazm: ["Xiva — devorlar ichidagi Ichan qal'a, ochiq osmon ostidagi muzey-shahar.", "Aprel–may, sentyabr–oktyabr", "Shivit oshi, Ichan qal'a", "Ichan qal'aning yagona chiptasi 48 soat amal qiladi."],
+  qoraqalpogiston: ["Savitskiy muzeyi, qadimiy qal'alar va Orol bo'yidagi Mo'ynoq.", "Aprel–may, sentyabr", "Savitskiy muzeyi, Mo'ynoq kemalari", "Masofalar katta — yo'lga suv va zaxira yoqilg'i oling."],
   andijon: ["Bobur vatani: Bobur bog'i, Jome majmuasi, vodiy bozorlari.", "Aprel–iyun, sentyabr", "Bobur bog'i (Bog'ishamol)", "Vodiyning uch viloyatini bir safarda birlashtirish qulay."],
-  fargona: ["Marg'ilon atlasi, Rishton kulollari, Shohimardon tog'lari.", "Aprel–iyun, sentyabr–oktyabr", "Marg'ilon atlas fabrikasi, Rishton sopoli", "Ustaxonalarga oldindan qo'ng'iroq qilsangiz, ish jarayonini ko'rsatishadi."],
+  fargona: ["Marg'ilon atlasi, Rishton kulollari, Shohimardon tog'lari.", "Aprel–iyun, sentyabr–oktyabr", "Marg'ilon atlasi, Rishton sopoli", "Ustaxonalarga oldindan qo'ng'iroq qilsangiz, ish jarayonini ko'rsatishadi."],
   namangan: ["Gullar shahri: bog'lar, Mullo Qirg'iz madrasasi, Afsonalar vodiysi.", "Aprel–may (gullar bayrami)", "Gullar, Afsonalar vodiysi", "May oyidagi gullar bayramida shahar ayniqsa chiroyli."],
   qashqadaryo: ["Shahrisabz — Amir Temur vatani va Oqsaroy; Kitob tog'lari.", "Aprel–may, sentyabr–oktyabr", "Oqsaroy, Dor us-Saodat", "Samarqanddan Shahrisabzga tog' yo'li juda manzarali."],
   surxondaryo: ["Termiz ziyoratgohlari, qadimiy buddaviy yodgorliklar, Boysun tog'lari.", "Mart–may, oktyabr–noyabr", "Hakim at-Termiziy, Fayoztepa, Boysun", "Yozda juda issiq — bahor va kuz qulay."],
-  jizzax: ["Zomin milliy bog'i, archazorlar va Aydarko'l bo'yidagi yurtalar.", "May–sentyabr (tog'), aprel–may (ko'l)", "Zomin, Aydarko'l", "Zominda kechalari salqin — yoz bo'lsa ham kurtka oling."],
+  jizzax: ["Zomin milliy bog'i, archazorlar va Aydarko'l bo'yidagi yurtalar.", "May–sentyabr (tog'), aprel–may (ko'l)", "Zomin, Aydarko'l", "Zominda kechalari salqin — yozda ham kurtka oling."],
   sirdaryo: ["Kichik, sokin viloyat: Sardoba va dala manzaralari.", "Aprel–may, sentyabr", "Sardoba", "Toshkentdan bir kunlik safar uchun yaqin."],
   navoiy: ["Nurota chashmasi, Sarmishsoy qoya rasmlari, Rabot-i Malik karvonsaroyi.", "Aprel–may, sentyabr–oktyabr", "Nurota, Sarmishsoy", "Sarmishsoyga yo'lboshchi bilan borgan ma'qul."],
 };
 const TASHKENT = [41.3111, 69.2797];
-let P = [], BY = new Map(), CAT = {}, REG = {}, view = [], shown = 0, theme = null, home = null, sample = null;
-const state = { region: '', district: '' };
-let favs = []; try { favs = JSON.parse(localStorage.getItem('sayyoh-fav') || '[]'); } catch {}
+let P = [], BY = new Map(), CAT = {}, REG = {}, PH = {}, META = null, favs = [];
+try { favs = JSON.parse(localStorage.getItem('sayyoh-fav') || '[]'); } catch {}
 const saveFavs = () => { try { localStorage.setItem('sayyoh-fav', JSON.stringify(favs)); } catch {} $('#favN').textContent = favs.length ? `(${favs.length})` : ''; };
-
-const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
-const now = new Date();
-$('#season').innerHTML = `<b>${now.getDate()}-${MONTHS[now.getMonth()]}.</b> ${esc(SEASON[now.getMonth()])}`;
-
-function dark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
-const map = L.map('map', { preferCanvas: true, zoomSnap: 0.25, minZoom: 4.5 }).setView([41.4, 64.6], 6);
-map.attributionControl.setPrefix(false).addAttribution('© OpenStreetMap contributors');
-const dots = L.layerGroup().addTo(map), hits = L.layerGroup().addTo(map);
-
-function km(a, b) { const r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
-  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); }
+const km = (a, b) => { const r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 function rec(a) {
-  return { id: a[0], name: a[1], cat: a[2], region: a[3], district: a[4], lat: a[5], lon: a[6], exact: a[7], phone: a[8], web: a[9],
-    tg: a[10], ig: a[11], hours: a[12], pmin: a[13], pmax: a[14], pnote: a[15], q: a[16], tags: a[17] || [], suit: a[18] || [],
-    desc: a[19], stars: a[20], addr: a[21], photo: a[22], hay: SayyohIntent.normalize(`${a[1]} ${a[4] || ''} ${a[19] || ''}`) };
+  return { id: a[0], name: a[1], cat: a[2], region: a[3], district: a[4], lat: a[5], lon: a[6], exact: a[7], phone: a[8], web: a[9], tg: a[10], ig: a[11],
+    hours: a[12], pmin: a[13], pmax: a[14], pnote: a[15], q: a[16], tags: a[17] || [], suit: a[18] || [], desc: a[19], stars: a[20], addr: a[21], psrc: a[23],
+    hay: SayyohIntent.normalize(`${a[1]} ${a[4] || ''} ${a[19] || ''}`) };
 }
-
-Promise.all([fetch('meta.json').then((r) => r.json()), fetch('places.json').then((r) => r.json())]).then(([meta, rows]) => {
-  meta.categories.forEach(([s, n]) => (CAT[s] = n));
-  meta.regions.forEach(([s, n]) => (REG[s] = n));
-  P = rows.map(rec); P.forEach((p) => BY.set(p.id, p));
-  $('#nAll').textContent = P.length.toLocaleString('ru-RU');
-  $('#nDist').textContent = meta.districts.features.length;
-  const feats = meta.geo.features.sort((a, b) => (a.properties.slug === 'toshkent-sh') - (b.properties.slug === 'toshkent-sh'));
-  const rl = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
-    style: () => ({ color: dark() ? '#8fb0ff' : '#1d3f8c', weight: 1, opacity: 0.5, fillColor: dark() ? '#172a55' : '#d9e4f6', fillOpacity: 1 }),
-    onEachFeature: (f, l) => l.bindTooltip(esc(REG[f.properties.slug]), { sticky: true }).on('click', () => { $('#reg').value = f.properties.slug; onRegion(); }),
-  }).addTo(map);
-  L.geoJSON(meta.districts, { style: () => ({ color: dark() ? '#8fb0ff' : '#1d3f8c', weight: 0.6, opacity: 0.3, fill: false }), interactive: false }).addTo(map);
-  rl.bringToBack(); home = rl.getBounds(); map.fitBounds(home, { padding: [12, 12] });
-  for (const p of P) if (p.exact) L.circleMarker([p.lat, p.lon], { radius: 2.6, weight: 0, fillOpacity: 0.75, fillColor: COLOR[p.cat] || '#334155' })
-    .bindTooltip(esc(p.name)).on('click', () => openPlace(p)).addTo(dots);
-  $('#bar').insertAdjacentHTML('beforeend', THEMES.map(([k, n, , c]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}</button>`).join(''));
-  $('#reg').insertAdjacentHTML('beforeend', meta.regions.map(([s, n]) => `<option value="${esc(s)}">${esc(n)}</option>`).join(''));
-  saveFavs(); renderFavs(); applyFilters();
-}).catch(() => { $('#chat').innerHTML = '<p class="empty">Ma\'lumotni yuklab bo\'lmadi. Sahifani yangilang.</p>'; });
-
-/* ---------- Tabs ---------- */
-function tab(t) {
-  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === t)));
-  ['ai', 'list', 'fav'].forEach((x) => ($('#p-' + x).hidden = x !== t));
-  closeDet();
-}
-document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tab(b.dataset.t); });
-
-/* ---------- Search core (used by filters, the rules fallback and the AI tool) ---------- */
-function themeCats(k) { return (THEMES.find((t) => t[0] === k) || [])[2] || null; }
-function where(p) { return [p.district, REG[p.region]].filter(Boolean).join(', '); }
+const where = (p) => [p.district, REG[p.region]].filter(Boolean).join(', ');
+const money = (n) => n.toLocaleString('ru-RU') + " so'm";
 function priceText(p) {
-  const f = (n) => n.toLocaleString('ru-RU') + " so'm";
   if (p.pmin === 0 && !p.pmax) return 'Bepul';
-  if (p.pmin != null && p.pmax != null && p.pmax !== p.pmin) return `${f(p.pmin)} – ${f(p.pmax)}`;
-  if (p.pmin != null) return `${f(p.pmin)} dan`;
-  return p.pnote || '';
+  if (p.pmin != null && p.pmax != null && p.pmax !== p.pmin) return `${money(p.pmin)} – ${money(p.pmax)}`;
+  if (p.pmin != null) return money(p.pmin);
+  return '';
 }
-function findPlaces({ categories, regions, district, suitable_for, keywords, near_place_id, radius_km, limit } = {}) {
-  const center = near_place_id && BY.get(near_place_id);
-  const words = (keywords ? SayyohIntent.normalize(keywords).split(/\s+/) : []).filter((w) => w.length >= 3);
-  let res = P.filter((p) => (categories?.length ? categories.includes(p.cat) : !NOT_DEFAULT.has(p.cat)) &&
-    (!regions?.length || regions.includes(p.region)) && (!district || SayyohIntent.normalize(p.district || '').includes(SayyohIntent.normalize(district))) &&
-    (!suitable_for?.length || p.suit.some((x) => suitable_for.includes(x))) && (!words.length || words.some((w) => p.hay.includes(w))));
-  if (center) {
-    const R = radius_km || 15;
-    res = res.filter((p) => p.exact && p.id !== center.id).map((p) => ((p._d = km([center.lat, center.lon], [p.lat, p.lon])), p))
-      .filter((p) => p._d <= R).sort((a, b) => a._d - b._d - (b.q - a.q) / 40);
-  } else res.sort((a, b) => b.q - a.q);
-  return res.slice(0, Math.min(limit || 10, 15));
-}
+const photos = (p) => PH[p.id] || [];
+const img = (p, n = 0) => photos(p)[n] ? `img/${photos(p)[n][0]}` : null;
+const rank = (p) => p.q + (photos(p).length ? 25 : 0) + (p.pmin != null ? 5 : 0);
 
-/* ---------- Lists ---------- */
-const itemHtml = (p, extra = '') => `<button type="button" class="item" data-id="${p.id}"><i style="background:${COLOR[p.cat]}"></i><b>${esc(p.name)}</b>` +
-  `<em>${esc(extra || (p.stars ? '★'.repeat(p.stars) : ''))}</em><small>${esc(CAT[p.cat])} · ${esc(where(p))}</small></button>`;
-function showOnMap(items) {
-  hits.clearLayers();
-  const pts = items.slice(0, 60).filter((p) => p.exact);
-  for (const p of pts) L.circleMarker([p.lat, p.lon], { radius: 7, color: '#fff', weight: 2, fillColor: COLOR[p.cat], fillOpacity: 1 })
-    .bindTooltip(esc(p.name)).on('click', () => openPlace(p)).addTo(hits);
-  if (pts.length) map.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lon])).pad(0.15), { maxZoom: 13 });
-}
-function applyFilters() {
-  const cats = themeCats(theme);
-  view = P.filter((p) => (cats ? cats.includes(p.cat) : !NOT_DEFAULT.has(p.cat)) && (!state.region || p.region === state.region) &&
-    (!state.district || p.district === state.district)).sort((a, b) => b.q - a.q);
-  shown = 0;
-  const info = state.region && INFO[state.region];
-  const top = info ? P.filter((p) => p.region === state.region && !NOT_DEFAULT.has(p.cat)).sort((a, b) => b.q - a.q).slice(0, 3).map((p) => p.name) : [];
-  $('#p-list').innerHTML = (info ? `<section class="info"><h2>${esc(REG[state.region])}</h2><p>${esc(info[0])}</p><dl>
-      <dt>Eng yaxshi vaqt</dt><dd>${esc(info[1])}</dd><dt>Mashhur</dt><dd>${esc(info[2])}</dd>
-      <dt>Toshkentdan</dt><dd>${esc(distText(state.region))}</dd><dt>Maslahat</dt><dd>${esc(info[3])}</dd>
-      ${top.length ? `<dt>Albatta ko'ring</dt><dd>${esc(top.join(', '))}</dd>` : ''}</dl></section>` : '') +
-    `<p class="lhead">${view.length.toLocaleString('ru-RU')} ta joy${theme ? ' · ' + esc(THEMES.find((t) => t[0] === theme)[1]) : ''}${state.district ? ' · ' + esc(state.district) : ''} — avval eng mashhurlari</p><div id="items"></div>`;
-  more();
-  showOnMap(view);
-}
-function distText(region) {
-  if (region === 'toshkent-sh') return 'Shu yerning o\'zi';
-  const ps = P.filter((p) => p.region === region && p.exact);
-  if (!ps.length) return '';
-  const c = [ps.reduce((s, p) => s + p.lat, 0) / ps.length, ps.reduce((s, p) => s + p.lon, 0) / ps.length];
-  return `taxminan ${Math.round(km(TASHKENT, c) / 10) * 10} km (to'g'ri chiziqda)`;
-}
-function more() {
-  const box = $('#items'); if (!box) return;
-  const chunk = view.slice(shown, shown + 30); shown += chunk.length;
-  box.querySelector('.more')?.remove();
-  box.insertAdjacentHTML('beforeend', (view.length ? chunk.map((p) => itemHtml(p)).join('') : '<p class="empty">Bu yerda hali joy yo\'q.</p>') +
-    (shown < view.length ? `<button type="button" class="more">Yana ko'rsatish (${view.length - shown})</button>` : ''));
-}
-document.querySelector('.side').addEventListener('click', (e) => {
-  if (e.target.closest('.more')) return more();
-  const b = e.target.closest('[data-id]'); if (b) openPlace(BY.get(Number(b.dataset.id)));
-});
-$('#bar').addEventListener('click', (e) => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  theme = theme === b.dataset.k ? null : b.dataset.k;
-  document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.k === theme)));
-  applyFilters(); tab('list');
-});
-function onRegion() {
-  state.region = $('#reg').value; state.district = '';
-  const ds = [...new Set(P.filter((p) => p.region === state.region && p.district).map((p) => p.district))].sort((a, b) => a.localeCompare(b));
-  $('#dist').hidden = !state.region;
-  $('#dist').innerHTML = '<option value="">Barcha tumanlar</option>' + ds.map((d) => `<option>${esc(d)}</option>`).join('');
-  applyFilters(); tab('list');
-}
-$('#reg').addEventListener('change', onRegion);
-$('#dist').addEventListener('change', () => { state.district = $('#dist').value; applyFilters(); });
-$('#reset').addEventListener('click', () => home && map.fitBounds(home, { padding: [12, 12] }));
-$('#near').addEventListener('click', () => {
-  const c = map.getCenter(), cats = themeCats(theme);
-  view = P.filter((p) => p.exact && (cats ? cats.includes(p.cat) : !NOT_DEFAULT.has(p.cat))).map((p) => ((p._d = km([c.lat, c.lng], [p.lat, p.lon])), p))
-    .filter((p) => p._d <= 15).sort((a, b) => a._d - b._d - (b.q - a.q) / 40);
-  shown = 0;
-  $('#p-list').innerHTML = `<p class="lhead">Xarita markazidan 15 km ichida ${view.length} ta joy. Xaritani surib, qayta bosing.</p><div id="items"></div>`;
-  more(); showOnMap(view); tab('list');
-});
-
-/* ---------- Place detail ---------- */
-function closeDet() { cur = null; $('#det').hidden = true; $('#side').classList.remove('detail'); }
-function openPlace(p) {
-  if (!p) return;
-  const ll = `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`, qt = encodeURIComponent([p.name, p.addr, p.district, REG[p.region]].filter(Boolean).join(', '));
-  const nav = p.exact
-    ? [['Google Maps', `https://www.google.com/maps/dir/?api=1&destination=${ll}`], ['Yandex', `https://yandex.uz/maps/?rtext=~${p.lat.toFixed(6)}%2C${p.lon.toFixed(6)}&rtt=auto`], ['2GIS', `https://2gis.uz/geo/${p.lon.toFixed(6)}%2C${p.lat.toFixed(6)}`]]
-    : [['Google Maps', `https://www.google.com/maps/search/?api=1&query=${qt}`], ['Yandex', `https://yandex.uz/maps/?text=${qt}`], ['2GIS', `https://2gis.uz/search/${qt}`]];
-  const web = p.web && (/^https?:/.test(p.web) ? p.web : 'https://' + p.web);
-  const photo = p.photo && p.photo.match(/^(.*?) \((https:[^)]+)\)$/);
-  const kv = [['Manzil', esc(p.addr)], ['Telefon', p.phone && p.phone.split(';').map((t) => esc(t.trim())).join(', ')], ['Ish vaqti', esc(p.hours)],
-    ['Narx', esc(priceText(p))], ['Toshkentdan', p.exact && p.region !== 'toshkent-sh' ? `${Math.round(km(TASHKENT, [p.lat, p.lon]))} km (to'g'ri chiziqda)` : ''],
-    ['Sayt', web && /^https:\/\//.test(web) ? `<a href="${esc(web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a>` : esc(p.web)],
-    ['Telegram', esc(p.tg)], ['Instagram', esc(p.ig)], ['Kimlar uchun', esc(p.suit.map((x) => SUIT[x]).filter(Boolean).join(', '))],
-    ['Rasm', photo ? `<a href="${esc(photo[2])}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${esc(photo[1])}` : '']].filter((r) => r[1]);
-  const around = p.exact ? P.filter((x) => x.exact && x.id !== p.id).map((x) => [x, km([p.lat, p.lon], [x.lat, x.lon])]).filter(([, d]) => d <= 10) : [];
-  const group = (cats, n) => around.filter(([x]) => cats(x.cat)).sort((a, b) => a[1] - b[1] - (b[0].q - a[0].q) / 30).slice(0, n);
-  const nearHtml = (title, list) => list.length ? `<h3>${title}</h3><div class="near">${list.map(([x, d]) =>
-    `<button type="button" data-id="${x.id}"><span>${esc(x.name)}</span><span>${d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1) + ' km'}</span></button>`).join('')}</div>` : '';
-  const fav = favs.includes(p.id);
-  const d = $('#det'); d.hidden = false; $('#side').classList.add('detail');
-  d.innerHTML = `<div class="row"><button type="button" class="back">← Orqaga</button><button type="button" class="save" aria-pressed="${fav}">${fav ? '★ Saqlangan' : '☆ Saqlash'}</button></div>
-    <span class="badge">${esc(CAT[p.cat])}</span>
-    <h2>${esc(p.name)}</h2><div class="where">${esc(where(p))}${p.stars ? ' · ' + '★'.repeat(p.stars) : ''}</div>
-    ${p.desc ? `<p>${esc(p.desc)}${p.desc.length >= 320 ? '…' : ''}</p>` : ''}
-    ${p.exact ? '' : '<p class="warn">Aniq nuqta hali yo\'q — navigator joyni nomi va tumani bo\'yicha qidiradi.</p>'}
-    <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-    <div class="nav">${nav.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
-    <h3>Sharhlar, rasm va videolar</h3>
-    <div id="rev"></div>
-    <div class="ext">${[['Google: sharh va rasmlar', `https://www.google.com/maps/search/?api=1&query=${qt}`], ['Yandex sharhlari', `https://yandex.uz/maps/?text=${qt}`],
-      ['2GIS sharhlari', `https://2gis.uz/search/${qt}`], ['YouTube videolari', `https://www.youtube.com/results?search_query=${encodeURIComponent(p.name + ' ' + (REG[p.region] || ''))}`]]
-      .map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div>
-    ${nearHtml('Yaqin atrofda ko\'rsa bo\'ladi', group((c) => !NOT_DEFAULT.has(c), 5))}
-    ${nearHtml('Yaqin atrofda ovqatlanish', group((c) => FOOD.includes(c), 3))}
-    ${nearHtml('Yaqin atrofda tunash', group((c) => STAY.includes(c), 3))}`;
-  d.querySelector('.back').onclick = closeDet;
-  d.querySelector('.save').onclick = () => { favs = favs.includes(p.id) ? favs.filter((x) => x !== p.id) : [...favs, p.id]; saveFavs(); renderFavs(); openPlace(p); };
-  cur = p; renderReviews(p);
-  d.scrollTop = 0;
-  if (p.exact) map.setView([p.lat, p.lon], Math.max(map.getZoom(), 14));
-}
-document.getElementById('det').addEventListener('click', (e) => { const b = e.target.closest('.near [data-id]'); if (b) { e.stopPropagation(); openPlace(BY.get(Number(b.dataset.id))); } });
-function renderFavs() {
-  const items = favs.map((id) => BY.get(id)).filter(Boolean);
-  $('#p-fav').innerHTML = items.length ? `<p class="lhead">Sayohat ro'yxatingiz — shu brauzerda saqlanadi</p>${items.map((p) => itemHtml(p)).join('')}`
-    : '<p class="empty">Hali hech narsa saqlanmagan. Joy sahifasida «☆ Saqlash»ni bosing — sayohat ro\'yxatingiz shu yerda yig\'iladi.</p>';
-}
-
-/* ---------- Sayyoh reviews (shared db + uploaded photos/videos) ---------- */
-let cur = null, db = null, usr = null, assets = null, uid = null, REV = {}, revState = 'loading';
+/* ---------- reviews store (shared, claude.ai only) ---------- */
+let db = null, usr = null, assets = null, uid = null, REV = {}, revState = 'loading', cur = null;
 const okId = (x) => typeof x === 'string' && /^[\w.-]{1,120}$/.test(x);
+const avgOf = (id) => { const l = (REV[id] || []).filter((r) => r.stars >= 1 && r.stars <= 5); return l.length ? [l.reduce((s, r) => s + r.stars, 0) / l.length, l.length] : null; };
 (async () => {
   try {
     if (typeof claude === 'undefined') throw 0;
@@ -415,154 +246,329 @@ const okId = (x) => typeof x === 'string' && /^[\w.-]{1,120}$/.test(x);
     const t = setTimeout(() => { revState = 'slow'; if (cur) renderReviews(cur); }, 10000);
     db.collection('reviews').onSnapshot((snap) => {
       clearTimeout(t); revState = 'ok'; REV = {};
-      for (const d of snap.docs) {
-        const items = (d.data() || {}).items || {};
-        for (const [pid, r] of Object.entries(items)) if (r && typeof r === 'object') (REV[pid] ||= []).push({ ...r, uid: d.id });
-      }
+      for (const d of snap.docs) { const items = (d.data() || {}).items || {}; for (const [pid, r] of Object.entries(items)) if (r && typeof r === 'object') (REV[pid] ||= []).push({ ...r, uid: d.id }); }
       if (cur) renderReviews(cur);
     }, () => { clearTimeout(t); revState = 'off'; if (cur) renderReviews(cur); });
   } catch { revState = 'off'; if (cur) renderReviews(cur); }
 })();
-const starStr = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+
+/* ---------- cards ---------- */
+function card(p, extra = '') {
+  const src = img(p), a = avgOf(p.id), pr = priceText(p);
+  return `<a class="card" href="#place-${p.id}"><div class="ph">${src ? `<img loading="lazy" alt="" src="${src}">` :
+    `<div class="ph0" style="background:linear-gradient(135deg,${COLOR[p.cat]},#0b1630)">${esc(CAT[p.cat])}</div>`}<span class="tag">${esc(CAT[p.cat])}</span></div>
+    <div class="b"><b>${esc(p.name)}</b><small>${esc(where(p))}</small><div class="meta">${pr ? `<span class="price">${esc(pr)}</span>` : ''}${a ? `<span class="stars">★ ${a[0].toFixed(1)} (${a[1]})</span>` : ''}${p.stars ? `<span class="stars">${'★'.repeat(p.stars)}</span>` : ''}${extra}</div></div></a>`;
+}
+const regionPhoto = (slug) => { const p = P.filter((x) => x.region === slug && photos(x).length && !NOT_DEFAULT.has(x.cat)).sort((a, b) => b.q - a.q)[0]; return p ? img(p) : null; };
+
+/* ---------- views ---------- */
+const view = $('#view');
+let heroTimer = null, mini = null;
+function setNav(r) { document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', a.dataset.r === r)); }
+function route() {
+  clearInterval(heroTimer); if (mini) { mini.remove(); mini = null; } cur = null;
+  const h = location.hash.slice(1) || 'home';
+  if (h.startsWith('place-')) { setNav(''); return pagePlace(BY.get(Number(h.slice(6)))); }
+  if (h.startsWith('region-')) { setNav('regions'); return pageRegion(h.slice(7)); }
+  if (h === 'regions') { setNav('regions'); return pageRegions(); }
+  if (h === 'catalog') { setNav('catalog'); return pageCatalog(); }
+  if (h === 'ai') { setNav('ai'); return pageAI(); }
+  if (h === 'saved') { setNav('saved'); return pageSaved(); }
+  setNav('home'); pageHome();
+}
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+
+function pageHome() {
+  const top = P.filter((p) => photos(p).length && !NOT_DEFAULT.has(p.cat)).sort((a, b) => b.q - a.q);
+  const heroes = top.filter((p) => ['tarixiy', 'ziyoratgoh', 'diqqatga-sazovor', 'tabiat'].includes(p.cat)).slice(0, 8);
+  const row = (title, list, href) => list.length ? `<section class="sec wrap"><div class="h"><h2>${title}</h2>${href ? `<a href="${href}">Barchasi →</a>` : ''}</div><div class="row">${list.map((p) => card(p)).join('')}</div></section>` : '';
+  const pick = (cats, n = 12) => P.filter((p) => cats.includes(p.cat)).sort((a, b) => rank(b) - rank(a)).slice(0, n);
+  const now = new Date();
+  view.innerHTML = `<section class="hero"><div class="slides">${heroes.map((p, i) => `<img alt="" class="${i ? '' : 'on'}" src="${img(p)}">`).join('')}</div>
+    <div class="in wrap"><h1>Qayerga borishni o'ylayapsiz?</h1>
+      <form class="ask" id="ask"><input id="askIn" autocomplete="off" placeholder="Masalan: bolalar bilan Toshkent atrofida dam olish" aria-label="Savolingiz"><button class="go">So'rash</button></form>
+      <div class="chips">${["Samarqandda 2 kunlik reja", "Tog'da arzon dam olish", "Buxoroda nima ko'rish kerak?", "Что посмотреть в Хиве?"].map((s) => `<button type="button">${esc(s)}</button>`).join('')}</div>
+      <div class="cap" id="cap"></div></div></section>
+    <div class="wrap season"><b>${now.getDate()}-${MONTHS[now.getMonth()]}.</b> ${esc(SEASON[now.getMonth()])}</div>
+    ${row('Eng mashhur obidalar', pick(['tarixiy', 'ziyoratgoh', 'diqqatga-sazovor']), '#catalog')}
+    ${row('Muzeylar', pick(['muzey']))}
+    ${row("Tabiat va tog'lar", pick(['tabiat', 'dam-olish']))}
+    ${row('Oila va bolalar uchun', pick(['park', 'zoo', 'kongilochar']))}
+    <section class="sec wrap"><div class="h"><h2>Hududlar</h2><a href="#regions">Barchasi →</a></div><div class="row">${META.regions.map(([s, n]) => regionCard(s, n)).join('')}</div></section>`;
+  const caps = () => { const i = [...document.querySelectorAll('.hero .slides img')].findIndex((x) => x.classList.contains('on')); const p = heroes[i];
+    if (p) $('#cap').innerHTML = `Rasmda: <a href="#place-${p.id}">${esc(p.name)}</a> · ${esc(photos(p)[0][1])}, ${esc(photos(p)[0][2])}`; };
+  caps();
+  if (heroes.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroTimer = setInterval(() => {
+    const s = [...document.querySelectorAll('.hero .slides img')]; const i = s.findIndex((x) => x.classList.contains('on'));
+    s[i]?.classList.remove('on'); s[(i + 1) % s.length]?.classList.add('on'); caps(); }, 5500);
+  $('#ask').onsubmit = (e) => { e.preventDefault(); const t = $('#askIn').value.trim(); if (t) { location.hash = 'ai'; setTimeout(() => ask(t), 0); } };
+  view.querySelector('.chips').onclick = (e) => { const b = e.target.closest('button'); if (b) { location.hash = 'ai'; setTimeout(() => ask(b.textContent), 0); } };
+}
+function regionCard(s, n) {
+  const src = regionPhoto(s), cnt = P.filter((p) => p.region === s && !NOT_DEFAULT.has(p.cat)).length;
+  return `<a class="card rcard" href="#region-${s}"><div class="ph">${src ? `<img loading="lazy" alt="" src="${src}">` : `<div class="ph0" style="background:linear-gradient(135deg,#1a9aa6,#1d3f8c)">${esc(n)}</div>`}</div>
+    <div class="b"><b>${esc(n)}</b><small>${cnt.toLocaleString('ru-RU')} ta diqqatga sazovor joy</small></div></a>`;
+}
+function pageRegions() {
+  view.innerHTML = `<section class="sec wrap"><div class="h"><h2>14 hudud</h2></div><div class="grid">${META.regions.map(([s, n]) => regionCard(s, n)).join('')}</div></section>`;
+}
+
+/* catalog with filters (shared by catalog and region pages) */
+function catalog(host, opts) {
+  const st = { theme: opts.theme || null, region: opts.region || '', district: '', q: '', withPhoto: false, shown: 0, list: [] };
+  host.innerHTML = `<div class="filters">${THEMES.map(([k, n, , c]) => `<button type="button" class="fchip" data-k="${k}" aria-pressed="${st.theme === k}"><i style="background:${c}"></i>${n}</button>`).join('')}
+    ${opts.region ? '' : `<select id="fReg" aria-label="Hudud"><option value="">Butun O'zbekiston</option>${META.regions.map(([s, n]) => `<option value="${s}">${esc(n)}</option>`).join('')}</select>`}
+    <select id="fDist" aria-label="Tuman"><option value="">Barcha tumanlar</option></select>
+    <input class="fin" id="fQ" type="search" placeholder="Nomi bo'yicha" aria-label="Nomi bo'yicha qidirish">
+    <button type="button" class="fchip" id="fPh" aria-pressed="false">Faqat rasmlilar</button></div>
+    <div class="count" id="fCnt"></div><div class="grid" id="fGrid"></div><div id="fMore"></div>`;
+  const fillDist = () => { const ds = [...new Set(P.filter((p) => p.region === st.region && p.district).map((p) => p.district))].sort((a, b) => a.localeCompare(b));
+    $('#fDist', host).hidden = !st.region; $('#fDist', host).innerHTML = '<option value="">Barcha tumanlar</option>' + ds.map((d) => `<option>${esc(d)}</option>`).join(''); };
+  const apply = () => {
+    const cats = (THEMES.find((t) => t[0] === st.theme) || [])[2], q = SayyohIntent.normalize(st.q);
+    st.list = P.filter((p) => (cats ? cats.includes(p.cat) : !NOT_DEFAULT.has(p.cat)) && (!st.region || p.region === st.region) && (!st.district || p.district === st.district) &&
+      (!q || p.hay.includes(q)) && (!st.withPhoto || photos(p).length)).sort((a, b) => rank(b) - rank(a));
+    st.shown = 0; $('#fGrid', host).innerHTML = ''; $('#fCnt', host).textContent = `${st.list.length.toLocaleString('ru-RU')} ta joy — avval rasmli va mashhurlari`; more();
+  };
+  const more = () => { const ch = st.list.slice(st.shown, st.shown + 24); st.shown += ch.length; $('#fGrid', host).insertAdjacentHTML('beforeend', ch.map((p) => card(p)).join(''));
+    $('#fMore', host).innerHTML = st.shown < st.list.length ? `<button class="more" type="button">Yana ko'rsatish (${st.list.length - st.shown})</button>` : (st.list.length ? '' : '<p class="empty">Bu yerda hali joy yo\'q.</p>'); };
+  host.onclick = (e) => { if (e.target.closest('.more')) return more(); const b = e.target.closest('.fchip[data-k]');
+    if (b) { st.theme = st.theme === b.dataset.k ? null : b.dataset.k; host.querySelectorAll('.fchip[data-k]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.k === st.theme))); apply(); }
+    if (e.target.closest('#fPh')) { st.withPhoto = !st.withPhoto; $('#fPh', host).setAttribute('aria-pressed', String(st.withPhoto)); apply(); } };
+  if ($('#fReg', host)) $('#fReg', host).onchange = (e) => { st.region = e.target.value; st.district = ''; fillDist(); apply(); };
+  $('#fDist', host).onchange = (e) => { st.district = e.target.value; apply(); };
+  let tq; $('#fQ', host).oninput = (e) => { clearTimeout(tq); tq = setTimeout(() => { st.q = e.target.value; apply(); }, 200); };
+  fillDist(); apply();
+}
+function pageCatalog() { view.innerHTML = `<section class="sec wrap"><div class="h"><h2>Barcha joylar</h2></div><div id="cat"></div></section>`; catalog($('#cat'), {}); }
+function pageRegion(slug) {
+  const name = REG[slug]; if (!name) return pageRegions();
+  const info = INFO[slug] || ['', '', '', ''], src = regionPhoto(slug);
+  const ps = P.filter((p) => p.region === slug && p.exact);
+  const c = ps.length ? [ps.reduce((s, p) => s + p.lat, 0) / ps.length, ps.reduce((s, p) => s + p.lon, 0) / ps.length] : null;
+  const top = P.filter((p) => p.region === slug && !NOT_DEFAULT.has(p.cat)).sort((a, b) => rank(b) - rank(a)).slice(0, 3);
+  view.innerHTML = `<section class="rhero">${src ? `<img alt="" src="${src}">` : ''}<div class="in wrap"><h1>${esc(name)}</h1><p>${esc(info[0])}</p></div></section>
+    <div class="wrap"><div class="facts"><div class="fact"><span>Eng yaxshi vaqt</span><b>${esc(info[1])}</b></div><div class="fact"><span>Mashhur</span><b>${esc(info[2])}</b></div>
+      <div class="fact"><span>Toshkentdan</span><b>${slug === 'toshkent-sh' ? "Shu yerning o'zi" : c ? `taxminan ${Math.round(km(TASHKENT, c) / 10) * 10} km (to'g'ri chiziqda)` : ''}</b></div>
+      <div class="fact"><span>Maslahat</span><b>${esc(info[3])}</b></div></div>
+      ${top.length ? `<section class="sec"><div class="h"><h2>Albatta ko'ring</h2></div><div class="grid">${top.map((p) => card(p)).join('')}</div></section>` : ''}
+      <section class="sec"><div class="h"><h2>Hududdagi barcha joylar</h2></div><div id="cat"></div></section></div>`;
+  catalog($('#cat'), { region: slug });
+}
+function pageSaved() {
+  const items = favs.map((id) => BY.get(id)).filter(Boolean);
+  view.innerHTML = `<section class="sec wrap"><div class="h"><h2>Sayohat ro'yxatim</h2></div>${items.length ? `<p class="note">Shu brauzerda saqlanadi.</p><div class="grid">${items.map((p) => card(p)).join('')}</div>` :
+    '<p class="empty">Hali hech narsa saqlanmagan. Joy sahifasida «☆ Saqlash»ni bosing.</p>'}</section>`;
+}
+
+/* place page */
+function pagePlace(p) {
+  if (!p) { view.innerHTML = '<p class="wrap empty">Joy topilmadi.</p>'; return; }
+  cur = p;
+  const ph = photos(p), pr = priceText(p), fav = favs.includes(p.id), a = avgOf(p.id);
+  const ll = `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`, qt = encodeURIComponent([p.name, p.addr, p.district, REG[p.region]].filter(Boolean).join(', '));
+  const nav = p.exact ? [['Google Maps', `https://www.google.com/maps/dir/?api=1&destination=${ll}`], ['Yandex', `https://yandex.uz/maps/?rtext=~${p.lat.toFixed(6)}%2C${p.lon.toFixed(6)}&rtt=auto`], ['2GIS', `https://2gis.uz/geo/${p.lon.toFixed(6)}%2C${p.lat.toFixed(6)}`]]
+    : [['Google Maps', `https://www.google.com/maps/search/?api=1&query=${qt}`], ['Yandex', `https://yandex.uz/maps/?text=${qt}`], ['2GIS', `https://2gis.uz/search/${qt}`]];
+  const web = p.web && (/^https?:/.test(p.web) ? p.web : 'https://' + p.web);
+  const tel = p.phone && p.phone.split(';')[0].replace(/[^\d+]/g, '');
+  const tg = p.tg && 'https://t.me/' + p.tg.replace(/^@|^https?:\/\/t\.me\//, '');
+  const ig = p.ig && 'https://instagram.com/' + p.ig.replace(/^@|^https?:\/\/(www\.)?instagram\.com\//, '');
+  const isStay = STAY.includes(p.cat), isFood = FOOD.includes(p.cat);
+  const extLink = (n, u, cls = '') => /^https:\/\//.test(u || '') ? `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>` : '';
+  const book = isStay ? [tel && `<a class="pri" href="tel:${esc(tel)}">Qo'ng'iroq qilib bron qilish</a>`, extLink('Telegram orqali', tg),
+    extLink("Booking.com'da narx va bron", `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(p.name + ' ' + (p.district || REG[p.region] || ''))}`),
+    extLink('Sayti', web)].filter(Boolean).join('') : '';
+  const menu = isFood ? [extLink('Sayt va menyu', web), extLink('Instagram', ig), extLink('Google: menyu va rasmlar', `https://www.google.com/maps/search/?api=1&query=${qt}`)].filter(Boolean).join('') : '';
+  const kv = [['Manzil', esc(p.addr)], ['Telefon', p.phone && p.phone.split(';').map((t) => esc(t.trim())).join(', ')], ['Ish vaqti', esc(p.hours)],
+    ['Toshkentdan', p.exact && p.region !== 'toshkent-sh' ? `${Math.round(km(TASHKENT, [p.lat, p.lon]))} km (to'g'ri chiziqda)` : ''],
+    ['Kimlar uchun', esc(p.suit.map((x) => SUIT[x]).filter(Boolean).join(', '))], ['Telegram', tg ? extLink(esc(p.tg), tg) : ''], ['Instagram', ig ? extLink(esc(p.ig), ig) : '']].filter((r) => r[1]);
+  const around = p.exact ? P.filter((x) => x.exact && x.id !== p.id).map((x) => [x, km([p.lat, p.lon], [x.lat, x.lon])]).filter(([, d]) => d <= 10) : [];
+  const near = (cats, n) => around.filter(([x]) => cats(x.cat)).sort((a1, b1) => a1[1] - b1[1] - (rank(b1[0]) - rank(a1[0])) / 30).slice(0, n);
+  const nearRow = (t, l) => l.length ? `<section class="blk"><h3>${t}</h3><div class="row">${l.map(([x, d]) => card(x, `<span>${d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1) + ' km'}</span>`)).join('')}</div></section>` : '';
+  view.innerHTML = `<div class="wrap"><div class="pl">
+    <div class="gal">${ph.length ? `<div class="main"><img id="gImg" alt="${esc(p.name)}" src="img/${ph[0][0]}">${ph.length > 1 ? '<button class="arr l" type="button" aria-label="Oldingi">‹</button><button class="arr r" type="button" aria-label="Keyingi">›</button>' : ''}</div>
+      <div class="credit" id="gCred"></div>${ph.length > 1 ? `<div class="thumbs">${ph.map((x, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="Rasm ${i + 1}"><img loading="lazy" alt="" src="img/${x[0]}"></button>`).join('')}</div>` : ''}`
+      : `<div class="noph" style="background:linear-gradient(135deg,${COLOR[p.cat]},#0b1630)">${esc(p.name)}</div><p class="note">Bu joyning ochiq litsenziyali rasmi hali yo'q. Pastdagi sharhlar bo'limida o'z rasmingiz yoki videongizni qo'shishingiz mumkin.</p>`}
+      ${p.desc ? `<section class="blk"><h3>Joy haqida</h3><p>${esc(p.desc)}${p.desc.length >= 320 ? '…' : ''}</p></section>` : ''}
+      <section class="blk"><h3>Sharhlar, rasm va videolar</h3><div id="rev"></div></section>
+    </div>
+    <aside class="side"><span class="badge">${esc(CAT[p.cat])}</span><h1>${esc(p.name)}</h1>
+      <div class="where">${esc(where(p))}${p.stars ? ` · <span class="stars">${'★'.repeat(p.stars)}</span>` : ''}${a ? ` · <span class="stars">★ ${a[0].toFixed(1)}</span> (${a[1]} sharh)` : ''}</div>
+      ${pr ? `<div class="pbox"><span class="note">Kirish narxi</span><div class="v">${esc(pr)}</div><small>${esc(p.pnote || '')}${p.psrc && /^https:/.test(p.psrc) ? ` · <a href="${esc(p.psrc)}" target="_blank" rel="noopener">manba</a>` : ''}</small></div>`
+        : `<div class="pbox"><span class="note">Narx</span><div><b>${isStay ? "Narxni bron saytida yoki qo'ng'iroq qilib bilib oling" : isFood ? "Narxlar menyuda" : "Bazada hali ko'rsatilmagan"}</b></div></div>`}
+      ${p.exact ? '' : '<p class="warn">Aniq nuqta hali yo\'q — navigator joyni nomi va tumani bo\'yicha qidiradi.</p>'}
+      <div class="acts">${nav.map(([n, u], i) => `<a class="${i ? '' : 'pri'}" href="${esc(u)}" target="_blank" rel="noopener">${i ? n : "Yo'l ko'rsatish · " + n}</a>`).join('')}</div>
+      ${book ? `<h3 class="blk">Bron qilish</h3><div class="acts">${book}</div>` : ''}
+      ${menu ? `<h3 class="blk">Menyu</h3><div class="acts">${menu}</div>` : ''}
+      <div class="acts">${tel && !isStay ? `<a href="tel:${esc(tel)}">Qo'ng'iroq: ${esc(p.phone.split(';')[0])}</a>` : ''}${!isStay && !isFood ? extLink('Sayti', web) : ''}
+        <button type="button" class="sv" aria-pressed="${fav}">${fav ? '★ Saqlangan' : '☆ Saqlash'}</button></div>
+      <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      ${p.exact ? '<div id="mini" aria-label="Joylashuv xaritasi"></div>' : ''}
+    </aside></div>
+    ${nearRow("Yaqin atrofda ko'rsa bo'ladi", near((c) => !NOT_DEFAULT.has(c), 10))}${nearRow('Yaqin atrofda ovqatlanish', near((c) => FOOD.includes(c), 8))}${nearRow('Yaqin atrofda tunash', near((c) => STAY.includes(c), 8))}</div>`;
+  // gallery
+  let gi = 0;
+  const show = (i) => { gi = (i + ph.length) % ph.length; $('#gImg').src = `img/${ph[gi][0]}`; document.querySelectorAll('.thumbs button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === gi));
+    const x = ph[gi]; $('#gCred').innerHTML = `Rasm: ${esc(x[1])} · ${esc(x[2])} · ${/^https:/.test(x[3]) ? `<a href="${esc(x[3])}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ''}`; };
+  if (ph.length) {
+    show(0);
+    view.querySelector('.arr.l')?.addEventListener('click', () => show(gi - 1));
+    view.querySelector('.arr.r')?.addEventListener('click', () => show(gi + 1));
+    view.querySelector('.thumbs')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(Number(b.dataset.i)); });
+    $('#gImg').onclick = () => lightbox(`img/${ph[gi][0]}`, `${ph[gi][1]} · ${ph[gi][2]}`);
+  }
+  view.querySelector('.sv').onclick = (e) => { favs = favs.includes(p.id) ? favs.filter((x) => x !== p.id) : [...favs, p.id]; saveFavs();
+    const on = favs.includes(p.id); e.target.setAttribute('aria-pressed', String(on)); e.target.textContent = on ? '★ Saqlangan' : '☆ Saqlash'; };
+  renderReviews(p);
+  if (p.exact && window.L) {
+    mini = L.map('mini', { scrollWheelZoom: false, attributionControl: true }).setView([p.lat, p.lon], 12);
+    mini.attributionControl.setPrefix(false).addAttribution('© OpenStreetMap contributors');
+    const dk = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light';
+    L.geoJSON(META.districts, { style: () => ({ color: dk ? '#8fb0ff' : '#1d3f8c', weight: 1, opacity: 0.5, fillColor: dk ? '#172a55' : '#dfe8f7', fillOpacity: 0.9 }), interactive: false }).addTo(mini);
+    around.filter(([x]) => !NOT_DEFAULT.has(x.cat)).slice(0, 200).forEach(([x]) => L.circleMarker([x.lat, x.lon], { radius: 4, weight: 0, fillOpacity: 0.8, fillColor: COLOR[x.cat] })
+      .bindTooltip(esc(x.name)).on('click', () => (location.hash = 'place-' + x.id)).addTo(mini));
+    L.circleMarker([p.lat, p.lon], { radius: 9, color: '#fff', weight: 3, fillColor: '#e8a21a', fillOpacity: 1 }).bindTooltip(esc(p.name)).addTo(mini);
+  }
+}
+function lightbox(src, cap) {
+  document.body.insertAdjacentHTML('beforeend', `<div class="lightbox" role="dialog" aria-label="Rasm"><div><img alt="" src="${esc(src)}"><p>${esc(cap || '')}</p></div></div>`);
+  const lb = document.querySelector('.lightbox:last-of-type'); lb.onclick = () => lb.remove();
+}
+
 async function renderReviews(p) {
   const box = document.getElementById('rev'); if (!box || cur !== p) return;
   const list = (REV[p.id] || []).filter((r) => r.stars >= 1 && r.stars <= 5).sort((a, b) => (b.at || 0) - (a.at || 0));
   const names = usr && list.length ? await usr.profiles(list.map((r) => r.uid)) : {};
   if (cur !== p) return;
-  const avg = list.length ? list.reduce((s, r) => s + r.stars, 0) / list.length : 0;
+  const a = avgOf(p.id), starStr = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
   const media = (r) => (Array.isArray(r.media) ? r.media : []).filter((m) => m && okId(m.id)).slice(0, 4)
     .map((m) => m.t === 'v' ? `<video controls preload="metadata" src="/_blob/${esc(m.id)}"></video>` : `<img alt="" loading="lazy" src="/_blob/${esc(m.id)}">`).join('');
   const mine = uid && list.find((r) => r.uid === uid);
-  let html = list.length ? `<div class="avg">${starStr(avg)} ${avg.toFixed(1)} · ${list.length} ta sharh</div>` +
-    list.map((r) => `<div class="rv"><div class="h"><b>${esc((names[r.uid] || {}).name || 'Sayyoh foydalanuvchisi')}</b><span>${starStr(r.stars)}</span></div>` +
+  let html = list.length ? `<div class="avg">${starStr(a[0])} ${a[0].toFixed(1)} · ${a[1]} ta sharh</div>` + list.map((r) => `<div class="rv"><div class="h2"><b>${esc((names[r.uid] || {}).name || 'Sayyoh foydalanuvchisi')}</b><span>${starStr(r.stars)}</span></div>` +
       (r.text ? `<p>${esc(String(r.text).slice(0, 2000))}</p>` : '') + (media(r) ? `<div class="media">${media(r)}</div>` : '') + '</div>').join('')
-    : `<p class="note">${revState === 'loading' ? 'Sharhlar yuklanmoqda…' : revState === 'slow' ? "Sharhlarga hozircha ulanib bo'lmadi." : revState === 'off' ? "Sayyoh sharhlari shu sahifa claude.ai'da ochilganda ishlaydi." : "Hali sharh yo'q — birinchi bo'lib taassurotingizni yozing."}</p>`;
-  if (db && uid && revState === 'ok') html += `<form class="rf" id="rf"><div class="stars" role="radiogroup" aria-label="Baho">${[1, 2, 3, 4, 5].map((n) =>
+    : `<p class="note">${revState === 'loading' ? 'Sharhlar yuklanmoqda…' : revState === 'slow' ? "Sharhlarga hozircha ulanib bo'lmadi." : revState === 'off' ? "Sharh, rasm va video qoldirish sahifa claude.ai'da ochilganda ishlaydi." : "Hali sharh yo'q — birinchi bo'lib taassurot, rasm yoki video qoldiring."}</p>`;
+  if (db && uid && revState === 'ok') html += `<form class="rf" id="rf"><b>${mine ? 'Sharhingizni yangilang' : 'Sharh qoldiring'}</b><div class="rstars" role="radiogroup" aria-label="Baho">${[1, 2, 3, 4, 5].map((n) =>
       `<button type="button" data-s="${n}" aria-label="${n} yulduz" class="${mine && mine.stars >= n ? 'on' : ''}">★</button>`).join('')}</div>
-    <textarea name="t" maxlength="2000" placeholder="Taassurotingiz: nima yoqdi, nimaga e'tibor berish kerak?">${esc(mine ? mine.text || '' : '')}</textarea>
-    ${assets ? '<label>Rasm yoki video (4 tagacha, har biri 20 MB gacha) <input type="file" name="f" accept="image/*,video/*" multiple></label>' : ''}
-    <button class="go send" type="submit">${mine ? 'Sharhni yangilash' : 'Sharh qoldirish'}</button><span class="note" id="rfMsg"></span></form>`;
+    <textarea name="t" maxlength="2000" placeholder="Nima yoqdi, nimaga e'tibor berish kerak, narxlar qanday?">${esc(mine ? mine.text || '' : '')}</textarea>
+    ${assets ? '<label class="note">Rasm yoki video (4 tagacha, har biri 20 MB gacha) <input type="file" name="f" accept="image/*,video/*" multiple></label>' : ''}
+    <button class="go" type="submit">Yuborish</button><span class="note" id="rfMsg"></span></form>`;
   box.innerHTML = html;
-  box.querySelectorAll('.media img').forEach((im) => (im.onclick = () => {
-    document.body.insertAdjacentHTML('beforeend', `<div class="lightbox" role="dialog"><img alt="" src="${esc(im.getAttribute('src'))}"></div>`);
-    document.querySelector('.lightbox').onclick = (e) => e.currentTarget.remove();
-  }));
+  box.querySelectorAll('.media img').forEach((im) => (im.onclick = () => lightbox(im.getAttribute('src'), '')));
   const f = document.getElementById('rf'); if (!f) return;
   let stars = mine ? mine.stars : 0;
-  f.querySelector('.stars').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; stars = Number(b.dataset.s);
-    f.querySelectorAll('.stars button').forEach((x) => x.classList.toggle('on', Number(x.dataset.s) <= stars)); };
+  f.querySelector('.rstars').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; stars = Number(b.dataset.s); f.querySelectorAll('.rstars button').forEach((x) => x.classList.toggle('on', Number(x.dataset.s) <= stars)); };
   f.onsubmit = async (e) => {
-    e.preventDefault();
-    const msg = document.getElementById('rfMsg'), btn = f.querySelector('.send');
+    e.preventDefault(); const msg = document.getElementById('rfMsg'), btn = f.querySelector('.go');
     if (!stars) { msg.textContent = 'Avval yulduz bilan baholang.'; return; }
     btn.disabled = true; msg.textContent = 'Yuborilmoqda…';
     try {
-      const files = [...(f.f?.files || [])].slice(0, 4);
       const up = [];
-      for (const file of files) {
-        if (file.size > 20 * 1024 * 1024) continue;
-        const a = await assets.upload(file);
-        up.push({ id: a.id, t: String(a.contentType || file.type).startsWith('video') ? 'v' : 'i' });
-      }
-      const mineAll = {};
-      for (const [pid, rs] of Object.entries(REV)) for (const r of rs) if (r.uid === uid) { const { uid: _, ...rest } = r; mineAll[pid] = rest; }
-      const old = mineAll[p.id];
-      mineAll[p.id] = { stars, text: f.t.value.trim().slice(0, 2000), media: [...(up.length ? up : (old?.media || []))], at: Date.now() };
-      await db.doc('reviews/' + uid).set({ items: mineAll });
+      for (const file of [...(f.f?.files || [])].slice(0, 4)) { if (file.size > 20 * 1024 * 1024) continue; const r = await assets.upload(file); up.push({ id: r.id, t: String(r.contentType || file.type).startsWith('video') ? 'v' : 'i' }); }
+      const all = {}; for (const [pid, rs] of Object.entries(REV)) for (const r of rs) if (r.uid === uid) { const { uid: _u, ...rest } = r; all[pid] = rest; }
+      const old = all[p.id];
+      all[p.id] = { stars, text: f.t.value.trim().slice(0, 2000), media: up.length ? up : (old?.media || []), at: Date.now() };
+      await db.doc('reviews/' + uid).set({ items: all });
       msg.textContent = 'Rahmat! Sharhingiz saqlandi.';
-    } catch (err) {
-      msg.textContent = err && err.code === 'invalid_argument' ? "Sharh yozish uchun sahifa egasi sizga «Contributor» huquqini berishi kerak." : "Saqlab bo'lmadi, birozdan keyin qayta urinib ko'ring.";
-    } finally { btn.disabled = false; }
+    } catch (err) { msg.textContent = err && err.code === 'invalid_argument' ? "Sharh yozish uchun sahifa egasi sizga «Contributor» huquqini berishi kerak." : "Saqlab bo'lmadi, birozdan keyin qayta urinib ko'ring."; }
+    finally { btn.disabled = false; }
   };
 }
 
 /* ---------- AI assistant ---------- */
-const chat = [];
-const chatBox = $('#chat');
-const SUGG = ["Shanba kuni bolalar bilan Toshkent atrofida qayerga borsak bo'ladi?", "Samarqandda 2 kunda nimalarni ko'rish kerak?",
-  "Tog'da arzon dam olish joyi kerak", "Что посмотреть в Бухаре за один день?"];
-const toEnd = () => { const pane = $('#p-ai'); pane.scrollTop = pane.scrollHeight; };
-function addMsg(cls, html) { chatBox.insertAdjacentHTML('beforeend', `<div class="msg ${cls}">${html}</div>`); toEnd(); return chatBox.lastElementChild; }
-addMsg('ai', `<span class="who">Sayyoh</span>Salom! Men sayohat yordamchisiman. Kim bilan, qachon va qanday dam olmoqchi ekaningizni yozing — bazadagi ${'9 500'}+ joydan mosini topib, xaritada ko'rsataman.`);
-chatBox.insertAdjacentHTML('beforeend', `<div class="sugg">${SUGG.map((s) => `<button type="button">${esc(s)}</button>`).join('')}</div>`);
-chatBox.querySelector('.sugg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
-
-const CATS_ENUM = Object.keys(COLOR);
+const chat = []; let chatHtml = '', sample = null, busy = false;
+const GREET = `<div class="msg ai"><span class="who">Sayyoh</span>Salom! Men sayohat yordamchisiman. Kim bilan, qachon, qancha kun va qanday dam olmoqchi ekaningizni yozing — bazadagi 10 000 dan ortiq joydan mosini tanlab, rasmi, narxi va yo'li bilan ko'rsataman. Kunlik reja ham tuzib beraman.</div>`;
+function findPlaces({ categories, regions, district, suitable_for, keywords, near_place_id, radius_km, with_photos, limit } = {}) {
+  const center = near_place_id && BY.get(near_place_id);
+  const words = (keywords ? SayyohIntent.normalize(keywords).split(/\s+/) : []).filter((w) => w.length >= 3);
+  const dn = district && SayyohIntent.normalize(district);
+  let res = P.filter((p) => (categories?.length ? categories.includes(p.cat) : !NOT_DEFAULT.has(p.cat)) && (!regions?.length || regions.includes(p.region)) &&
+    (!dn || SayyohIntent.normalize(p.district || '').includes(dn) || p.hay.includes(dn)) && (!suitable_for?.length || p.suit.some((x) => suitable_for.includes(x))) &&
+    (!words.length || words.some((w) => p.hay.includes(w))) && (!with_photos || photos(p).length));
+  if (center) res = res.filter((p) => p.exact && p.id !== center.id).map((p) => ((p._d = km([center.lat, center.lon], [p.lat, p.lon])), p)).filter((p) => p._d <= (radius_km || 15)).sort((a, b) => a._d - b._d - (rank(b) - rank(a)) / 40);
+  else res.sort((a, b) => rank(b) - rank(a));
+  return res.slice(0, Math.min(limit || 10, 15));
+}
+const brief = (p, near) => ({ id: p.id, name: p.name, category: p.cat, region: p.region, district: p.district, distance_km: near && p._d != null ? Math.round(p._d * 10) / 10 : undefined,
+  price: priceText(p) || undefined, hours: p.hours || undefined, photos: photos(p).length, popularity: p.q, rating: avgOf(p.id)?.[0], about: p.desc ? p.desc.slice(0, 140) : undefined });
+const REGIONS_ENUM = ['toshkent-sh', 'toshkent-v', 'samarqand', 'buxoro', 'xorazm', 'qoraqalpogiston', 'andijon', 'fargona', 'namangan', 'qashqadaryo', 'surxondaryo', 'jizzax', 'sirdaryo', 'navoiy'];
 const TOOLS = [
-  { name: 'search_places', description: "Sayyoh bazasidan joy qidirish. Kategoriya aytilmasa, ovqatlanish va turar joylar chiqmaydi. Natija sifat (mashhurlik) bo'yicha tartiblangan; near_place_id berilsa — masofa bo'yicha.",
-    inputSchema: { type: 'object', properties: {
-      categories: { type: 'array', items: { type: 'string', enum: CATS_ENUM } },
-      regions: { type: 'array', items: { type: 'string', enum: ['toshkent-sh', 'toshkent-v', 'samarqand', 'buxoro', 'xorazm', 'qoraqalpogiston', 'andijon', 'fargona', 'namangan', 'qashqadaryo', 'surxondaryo', 'jizzax', 'sirdaryo', 'navoiy'] } },
-      district: { type: 'string', description: "Tuman yoki shahar nomi, masalan 'Xiva', 'Zomin'" },
-      suitable_for: { type: 'array', items: { type: 'string', enum: Object.keys(SUIT) } },
-      keywords: { type: 'string', description: "Nomida yoki tavsifida bo'lishi kerak bo'lgan so'zlar" },
-      near_place_id: { type: 'integer', description: "Shu joy atrofidan qidirish" }, radius_km: { type: 'number' },
-      limit: { type: 'integer', description: '1–15, standart 10' } } },
-    execute: (inp) => findPlaces(inp).map((p) => ({ id: p.id, name: p.name, category: p.cat, region: p.region, district: p.district,
-      distance_km: p._d != null && inp.near_place_id ? Math.round(p._d * 10) / 10 : undefined, price: priceText(p) || undefined,
-      hours: p.hours || undefined, popularity: p.q, about: p.desc ? p.desc.slice(0, 140) : undefined })) },
-  { name: 'get_place', description: "Bitta joyning to'liq ma'lumoti (telefon, narx, ish vaqti, manzil, tavsif) id bo'yicha.",
+  { name: 'search_places', description: "Sayyoh bazasidan joy qidirish. Kategoriya berilmasa ovqatlanish va turar joylar chiqmaydi. Natija mashhurlik (rasm, narx, ma'lumot to'liqligi) bo'yicha; near_place_id berilsa masofa bo'yicha. Turar joy: mehmonxona, hostel, mehmon-uyi; ovqat: restoran.",
+    inputSchema: { type: 'object', properties: { categories: { type: 'array', items: { type: 'string', enum: Object.keys(COLOR) } }, regions: { type: 'array', items: { type: 'string', enum: REGIONS_ENUM } },
+      district: { type: 'string', description: "Tuman yoki shahar: 'Xiva', 'Zomin', 'Shahrisabz'" }, suitable_for: { type: 'array', items: { type: 'string', enum: Object.keys(SUIT) } },
+      keywords: { type: 'string' }, near_place_id: { type: 'integer' }, radius_km: { type: 'number' }, with_photos: { type: 'boolean' }, limit: { type: 'integer' } } },
+    execute: (inp) => findPlaces(inp).map((p) => brief(p, inp.near_place_id)) },
+  { name: 'get_place', description: "Bitta joyning to'liq ma'lumoti: manzil, telefon, ish vaqti, narx (manbasi bilan), tavsif, rasmlar soni, sharhlar reytingi.",
     inputSchema: { type: 'object', properties: { id: { type: 'integer' } }, required: ['id'] },
     execute: ({ id }) => { const p = BY.get(id); if (!p) throw new Error('topilmadi');
-      return { id: p.id, name: p.name, category: CAT[p.cat], where: where(p), address: p.addr, phone: p.phone, hours: p.hours, price: priceText(p),
-        website: p.web, stars: p.stars, suitable_for: p.suit, about: p.desc, exact_location: p.exact }; } },
+      return { ...brief(p), where: where(p), address: p.addr, phone: p.phone, website: p.web, price_note: p.pnote, stars: p.stars, suitable_for: p.suit, about: p.desc, exact_location: p.exact,
+        reviews: (REV[p.id] || []).slice(0, 5).map((r) => ({ stars: r.stars, text: String(r.text || '').slice(0, 300) })) }; } },
 ];
 const SYS = () => `Sen "Sayyoh" — O'zbekiston bo'ylab sayohat yordamchisisan. Bugun ${new Date().toISOString().slice(0, 10)}.
-Qoidalar:
-- Foydalanuvchi qaysi tilda yozsa (o'zbek lotin, rus yoki ingliz), o'sha tilda qisqa, samimiy va aniq javob ber. Markdown sarlavha ishlatma; zarur bo'lsa **qalin** va oddiy ro'yxat.
-- Joylarni FAQAT search_places va get_place vositalari qaytargan ma'lumotlardan tavsiya qil. Narx, telefon, ish vaqtini o'zingdan to'qima: bazada bo'lmasa "bazada ko'rsatilmagan" de.
-- Odatda 3–6 ta joy tanla, har biriga bir jumla: nega mos. Ko'p kunlik so'rovda kunlarga bo'lib ber.
-- Mavsum, kiyim, yo'l vaqti haqida qisqa umumiy maslahat qo'shishing mumkin, lekin aniq jadval va narxlarni o'ylab topma.
-- Juda noaniq so'rovda bitta aniqlashtiruvchi savol ber va baribir 2–3 ta umumiy variant taklif qil.
-- Javobning eng oxirida alohida qatorda tavsiya qilgan joylaring id raqamlarini yoz: JOYLAR: 12, 34, 56`;
-
-function fmt(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
-function splitIds(text) {
-  const m = text.match(/\n?\s*JOYLAR:\s*([\d,\s]*)\s*$/i);
-  return { body: m ? text.slice(0, m.index).trimEnd() : text.replace(/\n?\s*JOY\w*:?[\d,\s]*$/i, ''), ids: m ? m[1].split(/[,\s]+/).map(Number).filter((n) => BY.has(n)) : [] };
+- Foydalanuvchi tilida (o'zbek lotin, rus yoki ingliz) samimiy va aniq javob ber. Sarlavha belgilarini ishlatma; **qalin** va qisqa ro'yxat mumkin.
+- Joylarni FAQAT search_places va get_place natijalaridan tavsiya qil. Narx, telefon, ish vaqtini o'zingdan to'qima: bazada bo'lmasa "bazada ko'rsatilmagan" de. Narx bo'lsa, xorijliklar uchunligini va o'zgarishi mumkinligini eslat.
+- Rasmi bor (photos > 0) va mashhur joylarni afzal ko'r. Odatda 4–6 joy; har biriga bir jumla: nega mos.
+- Ko'p kunlik so'rovda "1-kun:", "2-kun:" deb, yaqin joylarni bir kunga jamlab reja tuz; kerak bo'lsa near_place_id bilan atrofidagi ovqatlanish yoki tunash joylarini ham top.
+- Mavsum, kiyim, yo'l haqida qisqa umumiy maslahat qo'shishing mumkin; aniq poyezd jadvali va narxlarini o'ylab topma.
+- Noaniq so'rovda bitta aniqlashtiruvchi savol ber va baribir 2–3 variant taklif qil.
+- Javob oxirida alohida qatorda tavsiya qilgan joylaring id raqamlarini yoz: JOYLAR: 12, 34, 56`;
+const fmt = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function splitIds(text) { const m = text.match(/\n?\s*JOYLAR:\s*([\d,\s]*)\s*$/i);
+  return { body: m ? text.slice(0, m.index).trimEnd() : text.replace(/\n?\s*JOY\w*:?[\d,\s]*$/i, ''), ids: m ? m[1].split(/[,\s]+/).map(Number).filter((n) => BY.has(n)) : [] }; }
+function pageAI() {
+  view.innerHTML = `<div class="chatwrap"><div class="chat" id="chat">${chatHtml || GREET + `<div class="follow">${["Shanba kuni bolalar bilan Toshkent atrofida qayerga borsak bo'ladi?", "Samarqandda 2 kunlik reja tuzib ber", "Tog'da arzon dam olish joyi kerak", "Что посмотреть в Бухаре за один день?"].map((s) => `<button type="button">${esc(s)}</button>`).join('')}</div>`}</div>
+    <form class="cin" id="cin"><input id="cq" autocomplete="off" placeholder="Savolingizni yozing…" aria-label="Savol"><button class="go" id="cgo" type="submit">Yuborish</button></form></div>`;
+  $('#cin').onsubmit = (e) => { e.preventDefault(); const t = $('#cq').value; $('#cq').value = ''; ask(t); };
+  $('#chat').onclick = (e) => { const b = e.target.closest('.follow button'); if (b) ask(b.textContent); };
+  $('#cgo').disabled = busy;
 }
-function renderPicks(ids) {
-  const items = [...new Set(ids)].map((id) => BY.get(id)).filter(Boolean);
-  if (!items.length) return;
-  chatBox.insertAdjacentHTML('beforeend', `<div class="picks">${items.map((p) => `<button type="button" class="pick" data-id="${p.id}"><i style="background:${COLOR[p.cat]}"></i><b>${esc(p.name)}</b><small>${esc(CAT[p.cat])} · ${esc(where(p))}</small></button>`).join('')}</div>`);
-  toEnd();
-  showOnMap(items);
-}
+const chatBox = () => document.getElementById('chat');
+function addHtml(h) { const c = chatBox(); if (!c) return null; c.insertAdjacentHTML('beforeend', h); chatHtml = c.innerHTML; c.lastElementChild.scrollIntoView({ block: 'end', behavior: 'smooth' }); return c.lastElementChild; }
 function rulesAnswer(text) {
   const it = SayyohIntent.parseIntentRules(text);
   let res = findPlaces({ categories: it.categories, regions: it.regions, suitable_for: it.suitableFor, limit: 6 });
   if (!res.length) res = findPlaces({ categories: it.categories.length ? it.categories : undefined, regions: it.regions, limit: 6 });
-  if (!res.length) res = findPlaces({ categories: it.categories, limit: 6 });
-  return { body: res.length ? 'Mana sizga mos joylar (eng mashhurlari birinchi):' : "Mos joy topilmadi. Boshqacha so'z bilan yozib ko'ring.", ids: res.map((p) => p.id) };
+  return { body: res.length ? 'Mana sizga mos joylar (rasmli va mashhurlari birinchi):' : "Mos joy topilmadi. Boshqacha so'z bilan yozib ko'ring.", ids: res.map((p) => p.id) };
 }
-let busy = false;
 async function ask(text) {
-  if (busy || !text.trim() || !P.length) return;
-  busy = true; $('#goBtn').disabled = true; tab('ai');
-  chatBox.querySelector('.sugg')?.remove();
-  addMsg('me', esc(text));
-  const bubble = addMsg('ai wait', '<span class="who">Sayyoh</span>Bazadan qidiryapman…');
+  text = String(text || '').trim();
+  if (busy || text.length < 2 || !P.length) return;
+  if (!chatBox()) { location.hash = 'ai'; await new Promise((r) => setTimeout(r, 0)); }
+  busy = true; const g = $('#cgo'); if (g) g.disabled = true;
+  chatBox()?.querySelectorAll('.follow').forEach((x) => x.remove());
+  addHtml(`<div class="msg me">${esc(text)}</div>`);
+  const bubble = addHtml('<div class="msg ai wait"><span class="who">Sayyoh</span>Bazadan qidiryapman…</div>');
   chat.push({ role: 'user', content: text });
   let out = null;
   try {
+    if (typeof claude === 'undefined') throw 0;
     sample = sample || await claude.use('sample');
     if (sample) {
       const msgs = chat.map((m, i) => (i === 0 ? { role: 'user', content: SYS() + '\n\nFoydalanuvchi: ' + m.content } : m));
       const r = await sample(msgs, { tools: TOOLS, cache: false, modelTier: 'default',
-        onText: ({ text: t }) => { bubble.classList.remove('wait'); bubble.innerHTML = '<span class="who">Sayyoh</span>' + fmt(splitIds(t).body); toEnd(); } });
-      out = splitIds(r.text || '');
-      chat.push({ role: 'assistant', content: r.text || '' });
+        onText: ({ text: t }) => { if (!bubble?.isConnected) return; bubble.classList.remove('wait'); bubble.innerHTML = '<span class="who">Sayyoh</span>' + fmt(splitIds(t).body); } });
+      out = splitIds(r.text || ''); chat.push({ role: 'assistant', content: r.text || '' });
     }
-  } catch (e) {
-    if (e && e.code === 'not_granted') sample = null;
-  }
+  } catch (e) { if (e && e.code === 'not_granted') sample = null; }
   if (!out) { out = rulesAnswer(text); chat.pop(); }
-  bubble.classList.remove('wait');
-  bubble.innerHTML = '<span class="who">Sayyoh</span>' + fmt(out.body);
-  renderPicks(out.ids);
-  busy = false; $('#goBtn').disabled = false;
+  const b2 = chatBox()?.querySelector('.msg.ai:last-of-type') || bubble;
+  if (b2) { b2.classList.remove('wait'); b2.innerHTML = '<span class="who">Sayyoh</span>' + fmt(out.body); }
+  const items = [...new Set(out.ids)].map((id) => BY.get(id)).filter(Boolean);
+  if (items.length) addHtml(`<div class="picks">${items.map((p) => card(p)).join('')}</div>`);
+  const first = items[0];
+  addHtml(`<div class="follow">${[first && `${first.name} atrofida qayerda ovqatlansa bo'ladi?`, first && `${first.name} yaqinida tunash joylari`, 'Narxlari qancha?', 'Buni 2 kunlik rejaga aylantir']
+    .filter(Boolean).map((s) => `<button type="button">${esc(s)}</button>`).join('')}</div>`);
+  const c = chatBox(); if (c) chatHtml = c.innerHTML;
+  busy = false; const g2 = $('#cgo'); if (g2) g2.disabled = false;
 }
-$('#qf').addEventListener('submit', (e) => { e.preventDefault(); const t = $('#q').value; $('#q').value = ''; ask(t); });
+
+/* ---------- load ---------- */
+Promise.all(['meta.json', 'places.json', 'photos.json'].map((f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null))).then(([meta, rows, ph]) => {
+  if (!meta || !rows) throw 0;
+  META = meta; PH = ph || {};
+  meta.categories.forEach(([s, n]) => (CAT[s] = n)); meta.regions.forEach(([s, n]) => (REG[s] = n));
+  P = rows.map(rec); P.forEach((p) => BY.set(p.id, p));
+  saveFavs(); route();
+}).catch(() => { view.innerHTML = '<p class="wrap empty">Ma\'lumotni yuklab bo\'lmadi. Sahifani yangilang.</p>'; });
 }
 </script>
 </body>

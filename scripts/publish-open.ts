@@ -17,7 +17,17 @@ const WHERE = `
   AND location_precision = 'exact'
   AND lat IS NOT NULL AND lon IS NOT NULL
   AND length(btrim(name_uz)) >= 4
-  AND name_uz !~ '^[0-9\\s№#-]+$'`;
+  AND name_uz !~ '^[0-9\\s№#-]+$'
+  AND NOT ('local' = ANY(tags))`;
+
+// Joy kam tumanlar (10 tadan kam diqqatga sazovor joy) — u yerda mahalla masjidlari va yodgorliklar ham ko'rsatiladi
+const LOCAL_FILL = `
+  UPDATE places p SET status = 'published', updated_at = now()
+  WHERE p.status = 'draft' AND p.source = 'osm' AND 'local' = ANY(p.tags) AND p.location_precision = 'exact'
+    AND p.district_id IN (
+      SELECT d.id FROM districts d LEFT JOIN places q ON q.district_id = d.id AND q.status = 'published'
+        AND q.category_id IN (SELECT id FROM categories WHERE slug NOT IN ('restoran','mehmonxona','hostel','mehmon-uyi'))
+      GROUP BY d.id HAVING count(q.id) < 10)`;
 
 async function main() {
   if (!dry) {
@@ -31,6 +41,8 @@ async function main() {
   if (!dry) {
     const res = await query(`UPDATE places SET status = 'published', updated_at = now() WHERE ${WHERE}`);
     console.log(`✓ ${res.rowCount} ta joy e'lon qilindi`);
+    const fill = await query(LOCAL_FILL);
+    console.log(`✓ joy kam tumanlarda ${fill.rowCount} ta mahalliy masjid va yodgorlik qo'shildi`);
   }
   if (!dry) {
     await query('SELECT recompute_quality()');

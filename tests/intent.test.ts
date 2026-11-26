@@ -67,7 +67,10 @@ describe('yordamchi funksiyalar', () => {
   it('OSM teglarini moslash', () => {
     expect(mapCategory({ tourism: 'zoo' })).toBe('zoo');
     expect(mapCategory({ amenity: 'place_of_worship', historic: 'yes' })).toBe('ziyoratgoh');
-    expect(mapCategory({ amenity: 'place_of_worship' })).toBeNull();
+    // Oddiy masjid ham olinadi, lekin 'local' tegi bilan (faqat joy kam tumanlarda e'lon qilinadi)
+    expect(mapCategory({ amenity: 'place_of_worship' })).toBe('ziyoratgoh');
+    expect(toPlace({ type: 'node', id: 8, lat: 41.3, lon: 69.2, tags: { amenity: 'place_of_worship', name: 'Ko‘kcha masjidi' } }, 'toshkent-sh')?.tags).toContain('local');
+    expect(toPlace({ type: 'node', id: 9, lat: 41.3, lon: 69.2, tags: { amenity: 'place_of_worship', historic: 'yes', name: 'Juma masjidi' } }, 'toshkent-sh')?.tags).not.toContain('local');
     expect(mapCategory({ leisure: 'park' })).toBe('park');
     const p = toPlace({ type: 'way', id: 7, center: { lat: 41.3, lon: 69.2 }, tags: { tourism: 'museum', name: 'Muzey', 'name:ru': 'Музей' } }, 'toshkent-sh');
     expect(p).toMatchObject({ category: 'muzey', source: 'osm', source_ref: 'way/7', status: 'draft', lat: 41.3 });

@@ -56,9 +56,11 @@ export function mapCategory(t: Record<string, string>): string | null {
   if (t.tourism === 'theme_park' || t.leisure === 'water_park' || t.leisure === 'amusement_arcade') return 'kongilochar';
   if (t.tourism === 'museum') return 'muzey';
   // Oddiy mahalla masjidlari emas — faqat tarixiy/meros/turistik belgisi borlari
-  if (t.amenity === 'place_of_worship') return t.historic || t.tourism || t.heritage || t.wikidata || t.wikipedia ? 'ziyoratgoh' : null;
+  // (oddiylari 'local' tegi bilan keladi va faqat joy kam tumanlarda e'lon qilinadi — publish-open.ts)
+  if (t.amenity === 'place_of_worship') return 'ziyoratgoh';
   if (t.historic === 'tomb' || t.historic === 'mausoleum' || t.building === 'mausoleum') return 'ziyoratgoh';
-  if (t.historic && !['memorial', 'wayside_cross', 'boundary_stone', 'milestone'].includes(t.historic)) return 'tarixiy';
+  if (t.historic === 'memorial' || t.historic === 'monument') return 'diqqatga-sazovor';
+  if (t.historic && !['wayside_cross', 'boundary_stone', 'milestone'].includes(t.historic)) return 'tarixiy';
   if (t.tourism === 'hostel') return 'hostel';
   if (t.tourism === 'guest_house') return 'mehmon-uyi';
   if (t.tourism === 'hotel' || t.tourism === 'motel' || t.tourism === 'apartment') return 'mehmonxona';
@@ -199,6 +201,10 @@ export function toPlace(el: OsmElement, region: string) {
   const addr = [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(', ') || null;
   const site = t.website ?? t['contact:website'];
   const { tags, suitable_for } = enrich(t, category);
+  // Mahalla masjidlari va oddiy yodgorlik lavhalari: turistik ahamiyati kamroq — 'local' belgisi bilan
+  const isLocal = (t.amenity === 'place_of_worship' && !(t.historic || t.tourism || t.heritage || t.wikidata || t.wikipedia)) ||
+    (t.historic === 'memorial' && !(t.tourism || t.heritage || t.wikidata || t.wikipedia));
+  if (isLocal) tags.push('local');
   return {
     category,
     region,

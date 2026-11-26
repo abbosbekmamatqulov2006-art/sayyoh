@@ -54,13 +54,14 @@ describe('transliteratsiya', () => {
 });
 
 describe('OSM dump importi (tumanlar bilan)', () => {
-  it('tumanlar faqat obyekt bo‘lsa yaratiladi, dublikat va oddiy masjid o‘tkaziladi', async () => {
+  it('tumanlar faqat obyekt bo‘lsa yaratiladi, dublikat o‘tkaziladi, oddiy masjid local tegi bilan keladi', async () => {
     const r = await processRegionDump('toshkent-v', DUMP as any);
-    expect(r.ok).toBe(3);
+    expect(r.ok).toBe(4);
     const ds = (await query(`SELECT name_uz FROM districts ORDER BY name_uz`)).rows.map((x) => x.name_uz);
     expect(ds).toEqual(['Bo‘stonliq tumani', 'Qibray tumani']);
     const p = (await query(`SELECT p.name_uz, d.name_uz d FROM places p JOIN districts d ON d.id = p.district_id WHERE p.source = 'osm' ORDER BY 1`)).rows;
     expect(p).toEqual([
+      { name_uz: 'Mahalla masjidi', d: 'Bo‘stonliq tumani' },
       { name_uz: 'Mountain Hostel', d: 'Bo‘stonliq tumani' },
       { name_uz: 'Paltov sharsharasi', d: 'Bo‘stonliq tumani' },
       { name_uz: 'Qibray bog‘i', d: 'Qibray tumani' },
@@ -127,7 +128,7 @@ describe('API: tumanlar, taxminiy joylashuv, qamrov', () => {
   it('tuman bo‘yicha filtr va ro‘yxat', async () => {
     await query(`UPDATE places SET status = 'published' WHERE source = 'osm'`);
     const ds = (await app.inject('/api/regions/toshkent-v/districts')).json();
-    expect(ds.map((d: any) => d.count)).toEqual([2, 1]);
+    expect(ds.map((d: any) => d.count)).toEqual([3, 1]);
     const r = (await app.inject(`/api/places?district=${ds[0].slug}`)).json();
     expect(r.total).toBe(2);
     expect(r.items[0].district.name).toBe('Bo‘stonliq tumani');
@@ -152,6 +153,6 @@ describe('API: tumanlar, taxminiy joylashuv, qamrov', () => {
     expect((await app.inject('/api/admin/coverage')).statusCode).toBe(401);
     const rows = (await app.inject({ url: '/api/admin/coverage?target=2', headers: ADMIN })).json();
     const b = rows.find((x: any) => x.district_name === 'Bo‘stonliq tumani');
-    expect(b).toMatchObject({ region: 'toshkent-v', attractions: 1, accommodation: 2, approx_location: 1, belowTarget: true });
+    expect(b).toMatchObject({ region: 'toshkent-v', attractions: 2, accommodation: 2, approx_location: 1, belowTarget: true });
   });
 });

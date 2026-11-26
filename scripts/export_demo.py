@@ -21,6 +21,14 @@ SELECT json_agg(json_build_array(p.id, p.name_uz, c.slug, r.slug, d.name_uz,
   ORDER BY p.quality DESC, p.id)
 FROM places p JOIN categories c ON c.id = p.category_id JOIN regions r ON r.id = p.region_id
 LEFT JOIN districts d ON d.id = p.district_id WHERE p.status = 'published'""")
+# Rasmiy bo'lmagan, lekin manbali kirish narxlari (data/prices.json) — joyning o'z narxi bo'lmasa qo'shiladi
+pr = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'data', 'prices.json')))['items']
+pmap = {x['id']: x for x in pr}
+for row in places:
+    x = pmap.get(row[0])
+    row.append(None)
+    if x and row[13] is None:
+        row[13], row[14], row[15], row[23] = x['min'], x.get('max'), f"{x['note']} · xorijliklar uchun, {x['date']}", x['src']
 with open(os.path.join(out, 'places.json'), 'w') as f:
     f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in places) + '\n]\n')
 
