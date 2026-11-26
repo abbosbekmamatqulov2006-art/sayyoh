@@ -99,7 +99,8 @@ npm run import:osm -- --region samarqand   # bitta hudud
 npm run import:osm -- --link-only          # faqat bog'lash qadami
 ```
 
-- OSM'dan kelgan joylar `draft` holatida tushadi; moderator ko'rib `published` qiladi.
+- OSM'dan kelgan joylar `draft` holatida tushadi. `npm run publish:open` aniq koordinatali OSM/Wikidata joylarini
+  `published` qiladi (ochiq litsenziya); reyestr yozuvlari esa egasi tasdiqlaguncha `draft` qoladi.
 - "Masjid", "Park" kabi umumiy nomli obyektlar o'tkazib yuboriladi; teglar va "kimlar uchun" OSM teglaridan to'ldiriladi.
 - Import oxirida **bog'lash** ishlaydi: qo'lda kiritilgan joy bir hududda, 5 km ichida va nomi o'xshash OSM obyekti
   topilsa, koordinatasi OSM'dan olinib tasdiqlanadi, OSM dublikati arxivlanadi.
@@ -139,7 +140,7 @@ saytda hamda botda rasm ostida ko'rsatiladi — CC BY/BY-SA litsenziyasi shuni t
 Butun importni bir buyruqda (tartib muhim):
 
 ```bash
-OSM_DIR=~/Downloads npm run import:all   # migrate → seed → wikidata → osm → reyestrlar
+OSM_DIR=~/Downloads npm run import:all   # migrate → seed → wikidata → osm → reyestrlar → publish:open
 ```
 
 ### Tumanlar va qamrov
@@ -150,7 +151,18 @@ OSM importi har bir obyektni tumanga (admin_level=6) bog'laydi. Qaysi tumanda jo
 curl -H "Authorization: Bearer $ADMIN_TOKEN" "http://localhost:3000/api/admin/coverage?target=10"
 ```
 
-Brauzer orqali OSM yuklab olingan bo'lsa (`sayyoh_osmv2_<hudud>.json`): `npm run import:osm -- --from-dir ~/Downloads`.
+**To'liq OSM (tavsiya):** Overpass og'ir so'rovlarda tez-tez to'xtaydi, shuning uchun Geofabrik'ning
+butun O'zbekiston faylidan (~120 MB) foydalaning:
+
+```bash
+pip install osmium shapely
+# https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf
+python3 scripts/pbf_to_regions.py uzbekistan-latest.osm.pbf osm/regions   # ~4 daqiqa, 14 hudud fayli
+OSM_DIR=osm/regions npm run import:all
+```
+
+Qoraqalpog'iston OSM'da `admin_level=3`, Farg'ona chegarasi esa a'zo chiziqlardan zaxira usulda tiklanadi.
+Tumanlar kesimidagi qamrov jadvali: `data/coverage/tumanlar.csv`.
 
 **Joy egalari:** `/add.html` formasi yoki botdagi "➕ Joy qo'shish". **Qo'lda:** admin API.
 

@@ -30,7 +30,7 @@ export const REGION_AREAS: Record<string, string> = {
   samarqand: 'Samarqand Region',
   buxoro: 'Bukhara Region',
   xorazm: 'Xorazm Region',
-  qoraqalpogiston: 'Karakalpakstan',
+  qoraqalpogiston: 'Republic of Karakalpakstan',
   andijon: 'Andijan Region',
   fargona: 'Fergana Region',
   namangan: 'Namangan Region',
@@ -106,7 +106,7 @@ export function buildQuery(areaName: string, opts: { withFood?: boolean } = {}):
   // 1) hududdagi tumanlar chegarasi (geometriya bilan), 2) hududdagi obyektlar.
   // Qaysi tumanga tegishliligi bizning tomonda hisoblanadi — server uchun yengil so'rov.
   return `[out:json][timeout:600];
-area["name:en"="${areaName}"]["admin_level"="4"]->.r;
+area["name:en"="${areaName}"]["admin_level"~"^[34]$"]->.r;
 rel(area.r)["boundary"="administrative"]["admin_level"="6"];
 out geom;
 ( nwr["tourism"~"^(museum|attraction|zoo|theme_park|viewpoint|hotel|guest_house|hostel|motel|camp_site|chalet|apartment)$"]["name"](area.r);
